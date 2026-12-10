@@ -7,7 +7,11 @@ import { truncateAdd } from "~/app/_utils/helpers";
 
 const ConnectBtn = () => {
   const modalRef = useRef<HTMLDivElement | null>(null);
+
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const [isCopied, setIsCopied] = useState(false);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { address, isConnected, ready, connect, authenticated, logout } =
@@ -20,7 +24,11 @@ const ConnectBtn = () => {
       await navigator.clipboard.writeText(address);
       setIsCopied(true);
 
-      setTimeout(() => setIsCopied(false), 2000);
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+      }
+
+      timerRef.current = setTimeout(() => setIsCopied(false), 2000);
     } catch (error) {
       console.error("Failed to copy address:", error);
     }
@@ -55,6 +63,14 @@ const ConnectBtn = () => {
       document.removeEventListener("click", handleOutsideClick);
     };
   }, [isModalOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="relative">
