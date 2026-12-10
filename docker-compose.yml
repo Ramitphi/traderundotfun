@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: coinclash_pg
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:5432:5432
+    environment:
+      POSTGRES_USER: harsh
+      POSTGRES_PASSWORD: coinclash
+      POSTGRES_DB: coinclash
+    volumes:
+      - coinclash_data:/var/lib/postgresql/data
+
+
+volumes:
+  coinclash_data:

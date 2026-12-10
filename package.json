@@ -1,0 +1,11 @@
+{
+  "name": "coinclash",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "web": "cd apps/web && bun run dev"
+  }
+}
