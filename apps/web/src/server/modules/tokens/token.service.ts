@@ -2,5 +2,14 @@ import type { TTokenPagination } from "@coinclash/packages";
 import { fetchSolanaTokens } from "./token.repository";
 
 export const getSolanaTokens = async (inputData: TTokenPagination) => {
-  return await fetchSolanaTokens(inputData);
+  const { cursor, limit } = inputData;
+
+  const tokens = await fetchSolanaTokens(inputData);
+
+  const nextCursor = tokens.length === limit ? cursor + 1 : null;
+
+  return {
+    nextCursor,
+    tokens,
+  };
 };

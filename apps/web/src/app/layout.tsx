@@ -25,7 +25,9 @@ export default function RootLayout({
       <body>
         <TRPCReactProvider>
           <HydrateClient>
-            <main>{children}</main>
+            <main className="bg-[#09090b] min-h-screen  text-white">
+              {children}
+            </main>
           </HydrateClient>
         </TRPCReactProvider>
       </body>
