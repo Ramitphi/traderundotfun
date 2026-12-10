@@ -126,7 +126,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/harshbisht/Desktop/Hackathon/coinclash/apps/web/generated/prisma",
+      "value": "/Users/harshbisht/Desktop/Hackathon/Trade-Run/apps/web/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -140,7 +140,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/harshbisht/Desktop/Hackathon/coinclash/apps/web/prisma/schema.prisma",
+    "sourceFilePath": "/Users/harshbisht/Desktop/Hackathon/Trade-Run/apps/web/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

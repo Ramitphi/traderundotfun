@@ -6,15 +6,15 @@ import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "coin-images.coingecko.com",
-        pathname: "/coins/images/**",
-      },
-    ],
-  },
+	images: {
+		remotePatterns: [
+			{
+				protocol: "https",
+				hostname: "coin-images.coingecko.com",
+				pathname: "/coins/images/**",
+			},
+		],
+	},
 };
 
 export default config;
