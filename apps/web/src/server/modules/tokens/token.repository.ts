@@ -1,6 +1,8 @@
+import type { TTokens } from "@coinclash/packages";
+import { tokensSchema } from "@coinclash/packages";
 import { env } from "~/env";
 
-export const fetchSolanaTokens = async () => {
+export const fetchSolanaTokens = async (): Promise<TTokens> => {
   try {
     const resp = await fetch(
       `${env.COINGECKO_API_URL}/coins/markets?vs_currency=usd&category=solana-ecosystem`,
@@ -19,7 +21,9 @@ export const fetchSolanaTokens = async () => {
 
     const data = await resp.json();
 
-    return data;
+    const parsedData = tokensSchema.parse(data);
+
+    return parsedData;
   } catch (error) {
     console.log("error", error);
 

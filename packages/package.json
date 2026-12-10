@@ -1,0 +1,11 @@
+{
+  "name": "@coinclash/packages",
+  "version": "0.0.1",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

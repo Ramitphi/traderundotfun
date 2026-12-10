@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect } from "react";
+import { useSolanaTokens } from "~/app/_hooks/useSolanaTokens";
+
 const tokens = [
   {
     name: "Solana",
@@ -43,6 +48,12 @@ const contests = [
 ];
 
 export default function Home() {
+  const { data } = useSolanaTokens();
+
+  useEffect(() => {
+    console.log({ data });
+  }, [data]);
+
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
       <header className="border-b border-zinc-800">
