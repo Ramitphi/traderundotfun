@@ -1,11 +1,22 @@
-import type { TTokens } from "@coinclash/packages";
+import type { TTokenPagination, TTokens } from "@coinclash/packages";
 import { tokensSchema } from "@coinclash/packages";
 import { env } from "~/env";
 
-export const fetchSolanaTokens = async (): Promise<TTokens> => {
+export const fetchSolanaTokens = async (
+  inputData: TTokenPagination,
+): Promise<TTokens> => {
+  const { cursor, limit } = inputData;
+
+  const params = new URLSearchParams({
+    vs_currency: "usd",
+    category: "solana-ecosystem",
+    page: String(cursor),
+    per_page: String(limit),
+  });
+
   try {
     const resp = await fetch(
-      `${env.COINGECKO_API_URL}/coins/markets?vs_currency=usd&category=solana-ecosystem`,
+      `${env.COINGECKO_API_URL}/coins/markets?${params.toString()}`,
       {
         headers: {
           "x-cg-pro-api-key": env.COINGECKO_API_KEY,
