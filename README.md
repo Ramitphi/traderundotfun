@@ -1,4 +1,4 @@
-# coinclash
+# Trade-Run
 
 To install dependencies:
 
