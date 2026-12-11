@@ -121,9 +121,105 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.PostScalarFieldEnum = {
+exports.Prisma.UserScalarFieldEnum = {
+  id: 'id',
+  privyId: 'privyId',
+  walletAddress: 'walletAddress',
+  userName: 'userName',
+  email: 'email',
+  avatarUrl: 'avatarUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TeamScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  userId: 'userId',
+  teamSize: 'teamSize',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TokenScalarFieldEnum = {
+  id: 'id',
+  coinGeckoId: 'coinGeckoId',
+  name: 'name',
+  symbol: 'symbol',
+  image: 'image',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TokenMarketDataScalarFieldEnum = {
+  id: 'id',
+  tokenId: 'tokenId',
+  currentPrice: 'currentPrice',
+  ath: 'ath',
+  atl: 'atl',
+  totalVolume: 'totalVolume',
+  high24h: 'high24h',
+  low24h: 'low24h',
+  marketCap: 'marketCap',
+  marketCapRank: 'marketCapRank',
+  totalSupply: 'totalSupply',
+  maxSupply: 'maxSupply',
+  capturedAt: 'capturedAt'
+};
+
+exports.Prisma.TeamTokenScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  tokenId: 'tokenId'
+};
+
+exports.Prisma.ContestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  onChainAddress: 'onChainAddress',
+  format: 'format',
+  size: 'size',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ContestTokenScalarFieldEnum = {
+  id: 'id',
+  tokenId: 'tokenId',
+  contestId: 'contestId'
+};
+
+exports.Prisma.ContestEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  teamId: 'teamId',
+  contestId: 'contestId',
+  totalPoints: 'totalPoints',
+  joinedAt: 'joinedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TokenScoreScalarFieldEnum = {
+  id: 'id',
+  tokenId: 'tokenId',
+  contestId: 'contestId',
+  points: 'points',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  teamId: 'teamId',
+  lamports: 'lamports',
+  signature: 'signature',
+  status: 'status',
+  confirmationTimeStamp: 'confirmationTimeStamp',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -138,9 +234,40 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+exports.ContestFormat = exports.$Enums.ContestFormat = {
+  MINI: 'MINI',
+  VOLLEY: 'VOLLEY',
+  FULL: 'FULL'
+};
+
+exports.ContestStatus = exports.$Enums.ContestStatus = {
+  UPCOMING: 'UPCOMING',
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.TransactionStatus = exports.$Enums.TransactionStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED'
+};
 
 exports.Prisma.ModelName = {
-  Post: 'Post'
+  User: 'User',
+  Team: 'Team',
+  Token: 'Token',
+  TokenMarketData: 'TokenMarketData',
+  TeamToken: 'TeamToken',
+  Contest: 'Contest',
+  ContestToken: 'ContestToken',
+  ContestEntry: 'ContestEntry',
+  TokenScore: 'TokenScore',
+  Transaction: 'Transaction'
 };
 
 /**

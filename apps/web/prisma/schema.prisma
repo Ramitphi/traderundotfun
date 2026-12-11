@@ -1,21 +1,179 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-    provider = "prisma-client-js"
-    output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+model User {
+  id             String         @id @default(uuid())
+  privyId        String         @unique
+  walletAddress  String         @unique
+  userName       String?        @unique
+  email          String?        @unique
+  avatarUrl      String?
+  teams          Team[]
+  contestEntries ContestEntry[]
+  transactions   Transaction[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
 
-    @@index([name])
+model Team {
+  id             String         @id @default(uuid())
+  name           String
+  userId         String
+  teamSize       Int
+  user           User           @relation(fields: [userId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  teamTokens     TeamToken[]
+  transaction    Transaction?
+  contestEntries ContestEntry[]
+
+  @@index([userId])
+}
+
+model Token {
+  id              String            @id @default(uuid())
+  coinGeckoId     String            @unique
+  name            String
+  symbol          String
+  image           String
+  teamTokens      TeamToken[]
+  tokenMarketData TokenMarketData[]
+  contestTokens   ContestToken[]
+  tokenScores     TokenScore[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model TokenMarketData {
+  id            String   @id @default(uuid())
+  tokenId       String
+  currentPrice  Decimal?
+  ath           Decimal?
+  atl           Decimal?
+  totalVolume   Decimal?
+  high24h       Decimal?
+  low24h        Decimal?
+  marketCap     Decimal?
+  marketCapRank Int?
+  totalSupply   Decimal?
+  maxSupply     Decimal?
+  token         Token    @relation(fields: [tokenId], references: [id])
+  capturedAt    DateTime @default(now())
+
+  @@unique([tokenId, capturedAt])
+}
+
+model TeamToken {
+  id      String @id @default(uuid())
+  teamId  String
+  team    Team   @relation(fields: [teamId], references: [id])
+  tokenId String
+  token   Token  @relation(fields: [tokenId], references: [id])
+
+  @@unique([teamId, tokenId])
+  @@index([tokenId])
+}
+
+enum ContestFormat {
+  MINI
+  VOLLEY
+  FULL
+}
+
+enum ContestStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Contest {
+  id             String         @id @default(uuid())
+  name           String
+  onChainAddress String         @unique
+  format         ContestFormat
+  size           Int
+  startTime      DateTime
+  endTime        DateTime
+  status         ContestStatus  @default(UPCOMING)
+  contestTokens  ContestToken[]
+  contestEntries ContestEntry[]
+  tokenScores    TokenScore[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, startTime])
+  @@index([format])
+}
+
+model ContestToken {
+  id        String  @id @default(uuid())
+  tokenId   String
+  token     Token   @relation(fields: [tokenId], references: [id])
+  contestId String
+  contest   Contest @relation(fields: [contestId], references: [id])
+
+  @@unique([contestId, tokenId])
+  @@index([tokenId])
+}
+
+model ContestEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id])
+  contestId   String
+  contest     Contest  @relation(fields: [contestId], references: [id])
+  totalPoints Int      @default(0)
+  joinedAt    DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([teamId, contestId])
+  @@index([contestId, totalPoints])
+  @@index([userId])
+}
+
+model TokenScore {
+  id        String   @id @default(uuid())
+  tokenId   String
+  token     Token    @relation(fields: [tokenId], references: [id])
+  contestId String
+  contest   Contest  @relation(fields: [contestId], references: [id])
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([contestId, tokenId])
+  @@index([tokenId])
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+model Transaction {
+  id                    String            @id @default(uuid())
+  userId                String
+  user                  User              @relation(fields: [userId], references: [id])
+  teamId                String            @unique
+  team                  Team              @relation(fields: [teamId], references: [id])
+  lamports              BigInt
+  signature             String            @unique
+  status                TransactionStatus @default(PENDING)
+  confirmationTimeStamp DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  @@index([userId])
 }
