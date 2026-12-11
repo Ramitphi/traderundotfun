@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiCheck, FiChevronDown, FiCopy } from "react-icons/fi";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { useWalletBalance } from "~/app/_hooks/useWalletBalance";
 import { truncateAdd } from "~/app/_utils/helpers";
 
 const ConnectBtn = () => {
@@ -16,6 +17,12 @@ const ConnectBtn = () => {
 
   const { address, isConnected, ready, connect, authenticated, logout } =
     useTradeWallet();
+
+  const {
+    data: balance,
+    isLoading: isBalanceLoading,
+    isError: isBalanceError,
+  } = useWalletBalance();
 
   const handleCopyAddress = async () => {
     if (!address) return;
@@ -108,16 +115,19 @@ const ConnectBtn = () => {
                 <p className="text-xs text-zinc-400">Available balance</p>
 
                 <p className="mt-2 text-2xl font-semibold tracking-tight">
-                  2.450 SOL
+                  {isBalanceLoading
+                    ? "loading..."
+                    : isBalanceError
+                      ? "Error in loading balance"
+                      : typeof balance === "number" &&
+                        `${balance?.toFixed(3)} SOL`}
                 </p>
-
-                <p className="mt-1 text-xs text-zinc-500">Solana Devnet</p>
               </div>
 
               <div className="my-3 h-px bg-zinc-800" />
 
               <button
-                className="w-full cursor-pointer rounded-lg px-3 py-3 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800 flex items-center gap-2"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-3 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
                 onClick={handleCopyAddress}
                 type="button"
               >

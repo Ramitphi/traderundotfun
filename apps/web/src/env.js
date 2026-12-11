@@ -7,6 +7,8 @@ export const env = createEnv({
 	 * isn't built with invalid env vars.
 	 */
 	server: {
+		SOLANA_WSS_RPC_URL: z.string().url(),
+		SOLANA_RPC_URL: z.string().url(),
 		PRIVY_APP_SECRET: z.string(),
 		COINGECKO_API_URL: z.string().url(),
 		COINGECKO_API_KEY: z.string(),
@@ -30,6 +32,8 @@ export const env = createEnv({
 	 * middlewares) or client-side so we need to destruct manually.
 	 */
 	runtimeEnv: {
+		SOLANA_WSS_RPC_URL: process.env.SOLANA_WSS_RPC_URL,
+		SOLANA_RPC_URL: process.env.SOLANA_RPC_URL,
 		PRIVY_APP_SECRET: process.env.PRIVY_APP_SECRET,
 		NEXT_PUBLIC_PRIVY_APP_ID: process.env.NEXT_PUBLIC_PRIVY_APP_ID,
 		COINGECKO_API_URL: process.env.COINGECKO_API_URL,
