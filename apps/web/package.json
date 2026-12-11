@@ -22,6 +22,7 @@
 	"dependencies": {
 		"@coinclash/packages": "workspace:*",
 		"@prisma/client": "^6.6.0",
+		"@privy-io/node": "^0.43.0",
 		"@privy-io/react-auth": "^3.53.0",
 		"@solana-program/memo": "^0.16.0",
 		"@solana-program/system": "^0.16.0",
