@@ -1,10 +1,12 @@
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 import { tokensRouter } from "./routers/tokens";
+import { userRouter } from "./routers/user";
 import { walletRouter } from "./routers/wallet";
 
 export const appRouter = createTRPCRouter({
 	tokens: tokensRouter,
 	wallet: walletRouter,
+	user: userRouter,
 });
 
 export type AppRouter = typeof appRouter;

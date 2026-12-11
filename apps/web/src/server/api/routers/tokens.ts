@@ -1,6 +1,6 @@
 import { tokenPaginationSchema } from "@coinclash/packages";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
-import { getSolanaTokens } from "~/server/modules/tokens/token.service";
+import { getSolanaTokens } from "../services/token.service";
 
 export const tokensRouter = createTRPCRouter({
 	getSolanaTokens: publicProcedure
