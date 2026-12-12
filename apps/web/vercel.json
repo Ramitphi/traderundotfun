@@ -1,0 +1,9 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync-tokens",
+      "schedule": "0 0 * * *",
+      "maxDuration": 5
+    }
+  ]
+}

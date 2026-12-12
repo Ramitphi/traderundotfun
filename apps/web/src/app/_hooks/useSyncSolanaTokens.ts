@@ -2,7 +2,7 @@ import { api } from "~/trpc/react";
 
 export const useSyncSolanaTokens = () => {
 	const { mutate, data, isError, isPending, isSuccess, error } =
-		api.tokens.syncAllSolanaTokens.useMutation();
+		api.admin.syncAllSolanaTokens.useMutation();
 
 	return {
 		syncTokens: mutate,
