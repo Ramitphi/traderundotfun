@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useGenerateCreationQuote } from "~/app/_hooks/useGenerateCreationQuote";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
+import { useTeamCreationFee } from "~/app/_hooks/useTeamCreationFee";
+import { useTeamPayment } from "~/app/_hooks/useTeamPayment";
 import { useTokensByIds } from "~/app/_hooks/useTokensByIds";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
-import { useTeamCreationFee } from "../../_hooks/useTeamCreationFee";
 
 const TEAM_SLOTS = [
 	{ id: "slot-one", label: "01" },
@@ -18,6 +20,8 @@ const TEAM_SLOTS = [
 const TeamPreview = () => {
 	const [teamName, setTeamName] = useState("");
 
+	const [isCreatingTeam, setIsCreatingTeam] = useState(false);
+
 	const { address, isConnected } = useTradeWallet();
 
 	const isAuth = !!address && isConnected;
@@ -28,8 +32,13 @@ const TeamPreview = () => {
 		isError: isFeeError,
 	} = useTeamCreationFee(isAuth);
 
+	const { executeTeamPayment } = useTeamPayment();
+
 	const { uniqueTokenIds, unselectToken, clearSelectedTokens } =
 		useSelectedTokens();
+
+	const { generateCreationQuote, isQuoteError, isQuotePending } =
+		useGenerateCreationQuote();
 
 	const selectedTokens = uniqueTokenIds.length;
 
@@ -44,14 +53,31 @@ const TeamPreview = () => {
 		!isFetching &&
 		!isError &&
 		isConnected &&
-		!!address;
+		!!address &&
+		!isCreatingTeam &&
+		!isQuotePending;
 
-	const handleCreateTeam = () => {
+	const handleCreateTeam = async () => {
 		if (!canCreateTeam) return;
 
-		const ids = data.map(({ id }) => id);
+		setIsCreatingTeam(true);
 
-		console.log(teamName.trim(), address, ids);
+		try {
+			const tokenIds = data.map(({ id }) => id);
+
+			const { quote, signature } = await generateCreationQuote({
+				tokenIds,
+				teamName: teamName.trim(),
+			});
+
+			const base58Sign = await executeTeamPayment({ quote });
+
+			console.log({ base58Sign, signature });
+		} catch (error) {
+			console.log(error);
+		} finally {
+			setIsCreatingTeam(false);
+		}
 	};
 	return (
 		<aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
@@ -213,13 +239,19 @@ const TeamPreview = () => {
 					onClick={handleCreateTeam}
 					type="button"
 				>
-					{isFeeLoading
-						? "Fetching fee..."
-						: isFeeError
-							? "Unable to fetch fee"
-							: feeData
-								? `Create Team ${feeData.feeSol.toFixed(6)} SOL`
-								: "Create Team"}
+					{isQuotePending
+						? "Preparing payment..."
+						: isCreatingTeam
+							? "Processing payment..."
+							: isFeeLoading
+								? "Fetching fee..."
+								: isQuoteError
+									? "Unable to fetch payment"
+									: isFeeError
+										? "Unable to fetch fee"
+										: feeData
+											? `Create Team ${feeData.feeSol.toFixed(6)} SOL`
+											: "Create Team"}
 				</button>
 
 				<p className="mt-3 text-center text-xs text-zinc-500">

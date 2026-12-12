@@ -1,3 +1,4 @@
+export * from "./types/payment";
 export * from "./types/tokens";
 export * from "./types/user";
 export * from "./utils/utils";

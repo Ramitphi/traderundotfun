@@ -7,6 +7,8 @@ export const env = createEnv({
 	 * isn't built with invalid env vars.
 	 */
 	server: {
+		PAYMENT_QUOTE_SECRET: z.string(),
+		TREASURY_WALLET_ADDRESS: z.string(),
 		SOLANA_WSS_RPC_URL: z.string().url(),
 		SOLANA_RPC_URL: z.string().url(),
 		PRIVY_APP_SECRET: z.string(),
@@ -32,6 +34,8 @@ export const env = createEnv({
 	 * middlewares) or client-side so we need to destruct manually.
 	 */
 	runtimeEnv: {
+		PAYMENT_QUOTE_SECRET: process.env.PAYMENT_QUOTE_SECRET,
+		TREASURY_WALLET_ADDRESS: process.env.TREASURY_WALLET_ADDRESS,
 		SOLANA_WSS_RPC_URL: process.env.SOLANA_WSS_RPC_URL,
 		SOLANA_RPC_URL: process.env.SOLANA_RPC_URL,
 		PRIVY_APP_SECRET: process.env.PRIVY_APP_SECRET,

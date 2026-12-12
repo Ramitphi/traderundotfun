@@ -5,8 +5,6 @@ import {
 	fetchTokensByIds,
 } from "../modules/token.repository";
 
-export const PLATFORM_CREATION_FEE = 0.5;
-
 export const getSolanaTokens = async (inputData: TTokenPagination) => {
 	const { cursor, limit } = inputData;
 
@@ -25,12 +23,14 @@ export const calculateTeamCreationFee = async () => {
 
 	const LAMPORTS_PER_SOL = 1_000_000_000;
 
-	const feeSol = PLATFORM_CREATION_FEE / solUsdPrice;
+	const feeUsd = 0.5;
+
+	const feeSol = feeUsd / solUsdPrice;
 
 	const lamports = Math.ceil(feeSol * LAMPORTS_PER_SOL);
 
 	return {
-		PLATFORM_CREATION_FEE,
+		feeUsd,
 		lamports,
 		solUsdPrice,
 		feeSol,

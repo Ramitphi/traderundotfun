@@ -1,6 +1,11 @@
 import { isAddress } from "@solana/kit";
 import z from "zod";
-import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import {
+	createTRPCRouter,
+	protectedProcedure,
+	publicProcedure,
+} from "~/server/api/trpc";
+import { getLatestBlockhash } from "../../solana/transaction";
 import { getWalletBalance } from "../../solana/wallet";
 
 export const walletRouter = createTRPCRouter({
@@ -16,4 +21,8 @@ export const walletRouter = createTRPCRouter({
 			const { walletAddress } = input;
 			return await getWalletBalance(walletAddress);
 		}),
+
+	getLatestBlockhash: protectedProcedure.query(async () => {
+		return await getLatestBlockhash();
+	}),
 });
