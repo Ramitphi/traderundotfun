@@ -1,6 +1,15 @@
-import type { TTokenPagination, TTokens } from "@coinclash/packages";
-import { BATCH_SIZE } from "~/app/_constants.ts";
-import { fetchSolanaTokens, upsertToken } from "../modules/token.repository";
+import {
+  type ICreateTokenMarketData,
+  sanitizeMarketValue,
+  type TTokenPagination,
+  type TTokens,
+} from "@coinclash/packages";
+import { BATCH_SIZE, TOKEN_MARKET_DATA_BATCH_SIZE } from "~/constants";
+import {
+  createTokenMarketData,
+  fetchSolanaTokens,
+  upsertToken,
+} from "../modules/token.repository";
 
 export const getSolanaTokens = async (inputData: TTokenPagination) => {
   const { cursor, limit } = inputData;
@@ -39,9 +48,21 @@ export const syncTokens = async (tokens: TTokens) => {
 };
 
 export const syncSolanaTokens = async (inputData: TTokenPagination) => {
+  const capturedAt = new Date();
+
   const tokens = await fetchSolanaTokens(inputData);
 
-  return await syncTokens(tokens);
+  const dbTokens = await syncTokens(tokens);
+
+  const marketDataSnapshots = prepareTokenMarketData(
+    tokens,
+    dbTokens,
+    capturedAt,
+  );
+
+  const syncMarketDataTokens = await syncTokenMarketData(marketDataSnapshots);
+
+  return { dbTokens, snapshotCount: syncMarketDataTokens.length };
 };
 
 export const syncAllSolanaTokens = async () => {
@@ -49,17 +70,76 @@ export const syncAllSolanaTokens = async () => {
   let cursor = 1;
   const limit = 250;
   let totalSynced = 0;
+  let totalSnapshots = 0;
 
   while (hasMore) {
-    const tokens = await syncSolanaTokens({ cursor, limit });
-    totalSynced += tokens.length;
+    const { dbTokens, snapshotCount } = await syncSolanaTokens({
+      cursor,
+      limit,
+    });
+    totalSynced += dbTokens.length;
+    totalSnapshots += snapshotCount;
 
-    if (tokens.length < limit) {
+    if (dbTokens.length < limit) {
       hasMore = false;
     } else {
       cursor += 1;
     }
   }
 
-  return totalSynced;
+  return { totalSynced, totalSnapshots };
+};
+
+export const syncTokenMarketData = async (
+  marketData: ICreateTokenMarketData[],
+) => {
+  const syncedMarketData: Awaited<ReturnType<typeof createTokenMarketData>>[] =
+    [];
+
+  for (let i = 0; i < marketData.length; i += TOKEN_MARKET_DATA_BATCH_SIZE) {
+    const batch = marketData.slice(i, i + TOKEN_MARKET_DATA_BATCH_SIZE);
+
+    const snapshotPromises = batch.map((snapshot) =>
+      createTokenMarketData(snapshot),
+    );
+
+    const batchSnapshots = await Promise.all(snapshotPromises);
+
+    syncedMarketData.push(...batchSnapshots);
+  }
+
+  return syncedMarketData;
+};
+
+export const prepareTokenMarketData = (
+  tokens: TTokens,
+  dbTokens: Awaited<ReturnType<typeof syncTokens>>,
+  capturedAt: Date,
+) => {
+  const modifiedTokens: ICreateTokenMarketData[] = tokens.map((token) => {
+    const dbToken = dbTokens.find(
+      ({ coinGeckoId }) => coinGeckoId === token.id,
+    );
+
+    if (!dbToken) {
+      throw new Error(`Token not found: ${token.id}`);
+    }
+
+    return {
+      ath: sanitizeMarketValue(token.ath),
+      atl: sanitizeMarketValue(token.atl),
+      currentPrice: sanitizeMarketValue(token.current_price),
+      high24h: sanitizeMarketValue(token.high_24h),
+      low24h: sanitizeMarketValue(token.low_24h),
+      marketCap: sanitizeMarketValue(token.market_cap),
+      marketCapRank: token.market_cap_rank,
+      maxSupply: sanitizeMarketValue(token.max_supply),
+      totalSupply: sanitizeMarketValue(token.total_supply),
+      totalVolume: sanitizeMarketValue(token.total_volume),
+      tokenId: dbToken.id,
+      capturedAt,
+    };
+  });
+
+  return modifiedTokens;
 };

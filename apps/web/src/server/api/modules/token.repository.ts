@@ -1,4 +1,8 @@
-import type { TTokenPagination, TTokens } from "@coinclash/packages";
+import type {
+	ICreateTokenMarketData,
+	TTokenPagination,
+	TTokens,
+} from "@coinclash/packages";
 import { tokensSchema } from "@coinclash/packages";
 import { env } from "~/env";
 import { db } from "~/server/db";
@@ -69,4 +73,45 @@ export const upsertToken = async (data: IUpsertToken) => {
 	});
 
 	return token;
+};
+
+export const createTokenMarketData = async (input: ICreateTokenMarketData) => {
+	const {
+		ath,
+		atl,
+		currentPrice,
+		high24h,
+		low24h,
+		marketCap,
+		marketCapRank,
+		maxSupply,
+		tokenId,
+		capturedAt,
+		totalSupply,
+		totalVolume,
+	} = input;
+
+	try {
+		const snapshot = await db.tokenMarketData.create({
+			data: {
+				ath,
+				tokenId,
+				atl,
+				currentPrice,
+				high24h,
+				low24h,
+				marketCap,
+				marketCapRank,
+				maxSupply,
+				totalSupply,
+				totalVolume,
+				capturedAt,
+			},
+		});
+
+		return snapshot;
+	} catch (error) {
+		console.log(error, input);
+		throw error;
+	}
 };
