@@ -49,20 +49,29 @@ export const syncTokens = async (tokens: TTokens) => {
 
 export const syncSolanaTokens = async (inputData: TTokenPagination) => {
   const capturedAt = new Date();
+  const page = inputData.cursor;
 
+  console.time(`Page ${page} - fetchTokens`);
   const tokens = await fetchSolanaTokens(inputData);
+  console.timeEnd(`Page ${page} - fetchTokens`);
 
+  console.time(`Page ${page} - syncTokens`);
   const dbTokens = await syncTokens(tokens);
+  console.timeEnd(`Page ${page} - syncTokens`);
 
+  console.time(`Page ${page} - prepareMarketData`);
   const marketDataSnapshots = prepareTokenMarketData(
     tokens,
     dbTokens,
     capturedAt,
   );
+  console.timeEnd(`Page ${page} - prepareMarketData`);
 
+  console.time(`Page ${page} - syncMarketData`);
   const snapshotCount = await syncTokenMarketData(marketDataSnapshots);
+  console.timeEnd(`Page ${page} - syncMarketData`);
 
-  return { dbTokens, snapshotCount: snapshotCount };
+  return { dbTokens, snapshotCount };
 };
 
 export const syncAllSolanaTokens = async () => {
