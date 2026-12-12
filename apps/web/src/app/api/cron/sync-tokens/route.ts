@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { env } from "~/env";
 import { syncAllSolanaTokens } from "~/server/api/services/token.service";
 
-export const maxDuration = 5;
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const cronToken = request.headers.get("Authorization");
