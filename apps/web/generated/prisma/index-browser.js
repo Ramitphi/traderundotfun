@@ -151,22 +151,6 @@ exports.Prisma.TokenScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.TokenMarketDataScalarFieldEnum = {
-  id: 'id',
-  tokenId: 'tokenId',
-  currentPrice: 'currentPrice',
-  ath: 'ath',
-  atl: 'atl',
-  totalVolume: 'totalVolume',
-  high24h: 'high24h',
-  low24h: 'low24h',
-  marketCap: 'marketCap',
-  marketCapRank: 'marketCapRank',
-  totalSupply: 'totalSupply',
-  maxSupply: 'maxSupply',
-  capturedAt: 'capturedAt'
-};
-
 exports.Prisma.TeamTokenScalarFieldEnum = {
   id: 'id',
   teamId: 'teamId',
@@ -261,7 +245,6 @@ exports.Prisma.ModelName = {
   User: 'User',
   Team: 'Team',
   Token: 'Token',
-  TokenMarketData: 'TokenMarketData',
   TeamToken: 'TeamToken',
   Contest: 'Contest',
   ContestToken: 'ContestToken',

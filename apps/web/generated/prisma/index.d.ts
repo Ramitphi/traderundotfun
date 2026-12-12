@@ -29,11 +29,6 @@ export type Team = $Result.DefaultSelection<Prisma.$TeamPayload>
  */
 export type Token = $Result.DefaultSelection<Prisma.$TokenPayload>
 /**
- * Model TokenMarketData
- * 
- */
-export type TokenMarketData = $Result.DefaultSelection<Prisma.$TokenMarketDataPayload>
-/**
  * Model TeamToken
  * 
  */
@@ -256,16 +251,6 @@ export class PrismaClient<
     * ```
     */
   get token(): Prisma.TokenDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.tokenMarketData`: Exposes CRUD operations for the **TokenMarketData** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more TokenMarketData
-    * const tokenMarketData = await prisma.tokenMarketData.findMany()
-    * ```
-    */
-  get tokenMarketData(): Prisma.TokenMarketDataDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.teamToken`: Exposes CRUD operations for the **TeamToken** model.
@@ -770,7 +755,6 @@ export namespace Prisma {
     User: 'User',
     Team: 'Team',
     Token: 'Token',
-    TokenMarketData: 'TokenMarketData',
     TeamToken: 'TeamToken',
     Contest: 'Contest',
     ContestToken: 'ContestToken',
@@ -795,7 +779,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "team" | "token" | "tokenMarketData" | "teamToken" | "contest" | "contestToken" | "contestEntry" | "tokenScore" | "transaction"
+      modelProps: "user" | "team" | "token" | "teamToken" | "contest" | "contestToken" | "contestEntry" | "tokenScore" | "transaction"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1018,80 +1002,6 @@ export namespace Prisma {
           count: {
             args: Prisma.TokenCountArgs<ExtArgs>
             result: $Utils.Optional<TokenCountAggregateOutputType> | number
-          }
-        }
-      }
-      TokenMarketData: {
-        payload: Prisma.$TokenMarketDataPayload<ExtArgs>
-        fields: Prisma.TokenMarketDataFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TokenMarketDataFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TokenMarketDataFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          findFirst: {
-            args: Prisma.TokenMarketDataFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TokenMarketDataFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          findMany: {
-            args: Prisma.TokenMarketDataFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>[]
-          }
-          create: {
-            args: Prisma.TokenMarketDataCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          createMany: {
-            args: Prisma.TokenMarketDataCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TokenMarketDataCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>[]
-          }
-          delete: {
-            args: Prisma.TokenMarketDataDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          update: {
-            args: Prisma.TokenMarketDataUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          deleteMany: {
-            args: Prisma.TokenMarketDataDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TokenMarketDataUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TokenMarketDataUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>[]
-          }
-          upsert: {
-            args: Prisma.TokenMarketDataUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenMarketDataPayload>
-          }
-          aggregate: {
-            args: Prisma.TokenMarketDataAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTokenMarketData>
-          }
-          groupBy: {
-            args: Prisma.TokenMarketDataGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TokenMarketDataGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TokenMarketDataCountArgs<ExtArgs>
-            result: $Utils.Optional<TokenMarketDataCountAggregateOutputType> | number
           }
         }
       }
@@ -1638,7 +1548,6 @@ export namespace Prisma {
     user?: UserOmit
     team?: TeamOmit
     token?: TokenOmit
-    tokenMarketData?: TokenMarketDataOmit
     teamToken?: TeamTokenOmit
     contest?: ContestOmit
     contestToken?: ContestTokenOmit
@@ -1815,14 +1724,12 @@ export namespace Prisma {
 
   export type TokenCountOutputType = {
     teamTokens: number
-    tokenMarketData: number
     contestTokens: number
     tokenScores: number
   }
 
   export type TokenCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     teamTokens?: boolean | TokenCountOutputTypeCountTeamTokensArgs
-    tokenMarketData?: boolean | TokenCountOutputTypeCountTokenMarketDataArgs
     contestTokens?: boolean | TokenCountOutputTypeCountContestTokensArgs
     tokenScores?: boolean | TokenCountOutputTypeCountTokenScoresArgs
   }
@@ -1843,13 +1750,6 @@ export namespace Prisma {
    */
   export type TokenCountOutputTypeCountTeamTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TeamTokenWhereInput
-  }
-
-  /**
-   * TokenCountOutputType without action
-   */
-  export type TokenCountOutputTypeCountTokenMarketDataArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenMarketDataWhereInput
   }
 
   /**
@@ -4452,7 +4352,6 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     teamTokens?: boolean | Token$teamTokensArgs<ExtArgs>
-    tokenMarketData?: boolean | Token$tokenMarketDataArgs<ExtArgs>
     contestTokens?: boolean | Token$contestTokensArgs<ExtArgs>
     tokenScores?: boolean | Token$tokenScoresArgs<ExtArgs>
     _count?: boolean | TokenCountOutputTypeDefaultArgs<ExtArgs>
@@ -4491,7 +4390,6 @@ export namespace Prisma {
   export type TokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "coinGeckoId" | "name" | "symbol" | "image" | "createdAt" | "updatedAt", ExtArgs["result"]["token"]>
   export type TokenInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     teamTokens?: boolean | Token$teamTokensArgs<ExtArgs>
-    tokenMarketData?: boolean | Token$tokenMarketDataArgs<ExtArgs>
     contestTokens?: boolean | Token$contestTokensArgs<ExtArgs>
     tokenScores?: boolean | Token$tokenScoresArgs<ExtArgs>
     _count?: boolean | TokenCountOutputTypeDefaultArgs<ExtArgs>
@@ -4503,7 +4401,6 @@ export namespace Prisma {
     name: "Token"
     objects: {
       teamTokens: Prisma.$TeamTokenPayload<ExtArgs>[]
-      tokenMarketData: Prisma.$TokenMarketDataPayload<ExtArgs>[]
       contestTokens: Prisma.$ContestTokenPayload<ExtArgs>[]
       tokenScores: Prisma.$TokenScorePayload<ExtArgs>[]
     }
@@ -4910,7 +4807,6 @@ export namespace Prisma {
   export interface Prisma__TokenClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     teamTokens<T extends Token$teamTokensArgs<ExtArgs> = {}>(args?: Subset<T, Token$teamTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tokenMarketData<T extends Token$tokenMarketDataArgs<ExtArgs> = {}>(args?: Subset<T, Token$tokenMarketDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contestTokens<T extends Token$contestTokensArgs<ExtArgs> = {}>(args?: Subset<T, Token$contestTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tokenScores<T extends Token$tokenScoresArgs<ExtArgs> = {}>(args?: Subset<T, Token$tokenScoresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -5361,30 +5257,6 @@ export namespace Prisma {
   }
 
   /**
-   * Token.tokenMarketData
-   */
-  export type Token$tokenMarketDataArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    where?: TokenMarketDataWhereInput
-    orderBy?: TokenMarketDataOrderByWithRelationInput | TokenMarketDataOrderByWithRelationInput[]
-    cursor?: TokenMarketDataWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TokenMarketDataScalarFieldEnum | TokenMarketDataScalarFieldEnum[]
-  }
-
-  /**
    * Token.contestTokens
    */
   export type Token$contestTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5448,1238 +5320,6 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TokenInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model TokenMarketData
-   */
-
-  export type AggregateTokenMarketData = {
-    _count: TokenMarketDataCountAggregateOutputType | null
-    _avg: TokenMarketDataAvgAggregateOutputType | null
-    _sum: TokenMarketDataSumAggregateOutputType | null
-    _min: TokenMarketDataMinAggregateOutputType | null
-    _max: TokenMarketDataMaxAggregateOutputType | null
-  }
-
-  export type TokenMarketDataAvgAggregateOutputType = {
-    currentPrice: Decimal | null
-    ath: Decimal | null
-    atl: Decimal | null
-    totalVolume: Decimal | null
-    high24h: Decimal | null
-    low24h: Decimal | null
-    marketCap: Decimal | null
-    marketCapRank: number | null
-    totalSupply: Decimal | null
-    maxSupply: Decimal | null
-  }
-
-  export type TokenMarketDataSumAggregateOutputType = {
-    currentPrice: Decimal | null
-    ath: Decimal | null
-    atl: Decimal | null
-    totalVolume: Decimal | null
-    high24h: Decimal | null
-    low24h: Decimal | null
-    marketCap: Decimal | null
-    marketCapRank: number | null
-    totalSupply: Decimal | null
-    maxSupply: Decimal | null
-  }
-
-  export type TokenMarketDataMinAggregateOutputType = {
-    id: string | null
-    tokenId: string | null
-    currentPrice: Decimal | null
-    ath: Decimal | null
-    atl: Decimal | null
-    totalVolume: Decimal | null
-    high24h: Decimal | null
-    low24h: Decimal | null
-    marketCap: Decimal | null
-    marketCapRank: number | null
-    totalSupply: Decimal | null
-    maxSupply: Decimal | null
-    capturedAt: Date | null
-  }
-
-  export type TokenMarketDataMaxAggregateOutputType = {
-    id: string | null
-    tokenId: string | null
-    currentPrice: Decimal | null
-    ath: Decimal | null
-    atl: Decimal | null
-    totalVolume: Decimal | null
-    high24h: Decimal | null
-    low24h: Decimal | null
-    marketCap: Decimal | null
-    marketCapRank: number | null
-    totalSupply: Decimal | null
-    maxSupply: Decimal | null
-    capturedAt: Date | null
-  }
-
-  export type TokenMarketDataCountAggregateOutputType = {
-    id: number
-    tokenId: number
-    currentPrice: number
-    ath: number
-    atl: number
-    totalVolume: number
-    high24h: number
-    low24h: number
-    marketCap: number
-    marketCapRank: number
-    totalSupply: number
-    maxSupply: number
-    capturedAt: number
-    _all: number
-  }
-
-
-  export type TokenMarketDataAvgAggregateInputType = {
-    currentPrice?: true
-    ath?: true
-    atl?: true
-    totalVolume?: true
-    high24h?: true
-    low24h?: true
-    marketCap?: true
-    marketCapRank?: true
-    totalSupply?: true
-    maxSupply?: true
-  }
-
-  export type TokenMarketDataSumAggregateInputType = {
-    currentPrice?: true
-    ath?: true
-    atl?: true
-    totalVolume?: true
-    high24h?: true
-    low24h?: true
-    marketCap?: true
-    marketCapRank?: true
-    totalSupply?: true
-    maxSupply?: true
-  }
-
-  export type TokenMarketDataMinAggregateInputType = {
-    id?: true
-    tokenId?: true
-    currentPrice?: true
-    ath?: true
-    atl?: true
-    totalVolume?: true
-    high24h?: true
-    low24h?: true
-    marketCap?: true
-    marketCapRank?: true
-    totalSupply?: true
-    maxSupply?: true
-    capturedAt?: true
-  }
-
-  export type TokenMarketDataMaxAggregateInputType = {
-    id?: true
-    tokenId?: true
-    currentPrice?: true
-    ath?: true
-    atl?: true
-    totalVolume?: true
-    high24h?: true
-    low24h?: true
-    marketCap?: true
-    marketCapRank?: true
-    totalSupply?: true
-    maxSupply?: true
-    capturedAt?: true
-  }
-
-  export type TokenMarketDataCountAggregateInputType = {
-    id?: true
-    tokenId?: true
-    currentPrice?: true
-    ath?: true
-    atl?: true
-    totalVolume?: true
-    high24h?: true
-    low24h?: true
-    marketCap?: true
-    marketCapRank?: true
-    totalSupply?: true
-    maxSupply?: true
-    capturedAt?: true
-    _all?: true
-  }
-
-  export type TokenMarketDataAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TokenMarketData to aggregate.
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenMarketData to fetch.
-     */
-    orderBy?: TokenMarketDataOrderByWithRelationInput | TokenMarketDataOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TokenMarketDataWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenMarketData from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenMarketData.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned TokenMarketData
-    **/
-    _count?: true | TokenMarketDataCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: TokenMarketDataAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: TokenMarketDataSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TokenMarketDataMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TokenMarketDataMaxAggregateInputType
-  }
-
-  export type GetTokenMarketDataAggregateType<T extends TokenMarketDataAggregateArgs> = {
-        [P in keyof T & keyof AggregateTokenMarketData]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateTokenMarketData[P]>
-      : GetScalarType<T[P], AggregateTokenMarketData[P]>
-  }
-
-
-
-
-  export type TokenMarketDataGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenMarketDataWhereInput
-    orderBy?: TokenMarketDataOrderByWithAggregationInput | TokenMarketDataOrderByWithAggregationInput[]
-    by: TokenMarketDataScalarFieldEnum[] | TokenMarketDataScalarFieldEnum
-    having?: TokenMarketDataScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TokenMarketDataCountAggregateInputType | true
-    _avg?: TokenMarketDataAvgAggregateInputType
-    _sum?: TokenMarketDataSumAggregateInputType
-    _min?: TokenMarketDataMinAggregateInputType
-    _max?: TokenMarketDataMaxAggregateInputType
-  }
-
-  export type TokenMarketDataGroupByOutputType = {
-    id: string
-    tokenId: string
-    currentPrice: Decimal | null
-    ath: Decimal | null
-    atl: Decimal | null
-    totalVolume: Decimal | null
-    high24h: Decimal | null
-    low24h: Decimal | null
-    marketCap: Decimal | null
-    marketCapRank: number | null
-    totalSupply: Decimal | null
-    maxSupply: Decimal | null
-    capturedAt: Date
-    _count: TokenMarketDataCountAggregateOutputType | null
-    _avg: TokenMarketDataAvgAggregateOutputType | null
-    _sum: TokenMarketDataSumAggregateOutputType | null
-    _min: TokenMarketDataMinAggregateOutputType | null
-    _max: TokenMarketDataMaxAggregateOutputType | null
-  }
-
-  type GetTokenMarketDataGroupByPayload<T extends TokenMarketDataGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TokenMarketDataGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TokenMarketDataGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TokenMarketDataGroupByOutputType[P]>
-            : GetScalarType<T[P], TokenMarketDataGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TokenMarketDataSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    currentPrice?: boolean
-    ath?: boolean
-    atl?: boolean
-    totalVolume?: boolean
-    high24h?: boolean
-    low24h?: boolean
-    marketCap?: boolean
-    marketCapRank?: boolean
-    totalSupply?: boolean
-    maxSupply?: boolean
-    capturedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenMarketData"]>
-
-  export type TokenMarketDataSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    currentPrice?: boolean
-    ath?: boolean
-    atl?: boolean
-    totalVolume?: boolean
-    high24h?: boolean
-    low24h?: boolean
-    marketCap?: boolean
-    marketCapRank?: boolean
-    totalSupply?: boolean
-    maxSupply?: boolean
-    capturedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenMarketData"]>
-
-  export type TokenMarketDataSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    currentPrice?: boolean
-    ath?: boolean
-    atl?: boolean
-    totalVolume?: boolean
-    high24h?: boolean
-    low24h?: boolean
-    marketCap?: boolean
-    marketCapRank?: boolean
-    totalSupply?: boolean
-    maxSupply?: boolean
-    capturedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenMarketData"]>
-
-  export type TokenMarketDataSelectScalar = {
-    id?: boolean
-    tokenId?: boolean
-    currentPrice?: boolean
-    ath?: boolean
-    atl?: boolean
-    totalVolume?: boolean
-    high24h?: boolean
-    low24h?: boolean
-    marketCap?: boolean
-    marketCapRank?: boolean
-    totalSupply?: boolean
-    maxSupply?: boolean
-    capturedAt?: boolean
-  }
-
-  export type TokenMarketDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenId" | "currentPrice" | "ath" | "atl" | "totalVolume" | "high24h" | "low24h" | "marketCap" | "marketCapRank" | "totalSupply" | "maxSupply" | "capturedAt", ExtArgs["result"]["tokenMarketData"]>
-  export type TokenMarketDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-  export type TokenMarketDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-  export type TokenMarketDataIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-
-  export type $TokenMarketDataPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "TokenMarketData"
-    objects: {
-      token: Prisma.$TokenPayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      tokenId: string
-      currentPrice: Prisma.Decimal | null
-      ath: Prisma.Decimal | null
-      atl: Prisma.Decimal | null
-      totalVolume: Prisma.Decimal | null
-      high24h: Prisma.Decimal | null
-      low24h: Prisma.Decimal | null
-      marketCap: Prisma.Decimal | null
-      marketCapRank: number | null
-      totalSupply: Prisma.Decimal | null
-      maxSupply: Prisma.Decimal | null
-      capturedAt: Date
-    }, ExtArgs["result"]["tokenMarketData"]>
-    composites: {}
-  }
-
-  type TokenMarketDataGetPayload<S extends boolean | null | undefined | TokenMarketDataDefaultArgs> = $Result.GetResult<Prisma.$TokenMarketDataPayload, S>
-
-  type TokenMarketDataCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TokenMarketDataFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TokenMarketDataCountAggregateInputType | true
-    }
-
-  export interface TokenMarketDataDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TokenMarketData'], meta: { name: 'TokenMarketData' } }
-    /**
-     * Find zero or one TokenMarketData that matches the filter.
-     * @param {TokenMarketDataFindUniqueArgs} args - Arguments to find a TokenMarketData
-     * @example
-     * // Get one TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TokenMarketDataFindUniqueArgs>(args: SelectSubset<T, TokenMarketDataFindUniqueArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one TokenMarketData that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TokenMarketDataFindUniqueOrThrowArgs} args - Arguments to find a TokenMarketData
-     * @example
-     * // Get one TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TokenMarketDataFindUniqueOrThrowArgs>(args: SelectSubset<T, TokenMarketDataFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TokenMarketData that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataFindFirstArgs} args - Arguments to find a TokenMarketData
-     * @example
-     * // Get one TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TokenMarketDataFindFirstArgs>(args?: SelectSubset<T, TokenMarketDataFindFirstArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TokenMarketData that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataFindFirstOrThrowArgs} args - Arguments to find a TokenMarketData
-     * @example
-     * // Get one TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TokenMarketDataFindFirstOrThrowArgs>(args?: SelectSubset<T, TokenMarketDataFindFirstOrThrowArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more TokenMarketData that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findMany()
-     * 
-     * // Get first 10 TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const tokenMarketDataWithIdOnly = await prisma.tokenMarketData.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TokenMarketDataFindManyArgs>(args?: SelectSubset<T, TokenMarketDataFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a TokenMarketData.
-     * @param {TokenMarketDataCreateArgs} args - Arguments to create a TokenMarketData.
-     * @example
-     * // Create one TokenMarketData
-     * const TokenMarketData = await prisma.tokenMarketData.create({
-     *   data: {
-     *     // ... data to create a TokenMarketData
-     *   }
-     * })
-     * 
-     */
-    create<T extends TokenMarketDataCreateArgs>(args: SelectSubset<T, TokenMarketDataCreateArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many TokenMarketData.
-     * @param {TokenMarketDataCreateManyArgs} args - Arguments to create many TokenMarketData.
-     * @example
-     * // Create many TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TokenMarketDataCreateManyArgs>(args?: SelectSubset<T, TokenMarketDataCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many TokenMarketData and returns the data saved in the database.
-     * @param {TokenMarketDataCreateManyAndReturnArgs} args - Arguments to create many TokenMarketData.
-     * @example
-     * // Create many TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many TokenMarketData and only return the `id`
-     * const tokenMarketDataWithIdOnly = await prisma.tokenMarketData.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TokenMarketDataCreateManyAndReturnArgs>(args?: SelectSubset<T, TokenMarketDataCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a TokenMarketData.
-     * @param {TokenMarketDataDeleteArgs} args - Arguments to delete one TokenMarketData.
-     * @example
-     * // Delete one TokenMarketData
-     * const TokenMarketData = await prisma.tokenMarketData.delete({
-     *   where: {
-     *     // ... filter to delete one TokenMarketData
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TokenMarketDataDeleteArgs>(args: SelectSubset<T, TokenMarketDataDeleteArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one TokenMarketData.
-     * @param {TokenMarketDataUpdateArgs} args - Arguments to update one TokenMarketData.
-     * @example
-     * // Update one TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TokenMarketDataUpdateArgs>(args: SelectSubset<T, TokenMarketDataUpdateArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more TokenMarketData.
-     * @param {TokenMarketDataDeleteManyArgs} args - Arguments to filter TokenMarketData to delete.
-     * @example
-     * // Delete a few TokenMarketData
-     * const { count } = await prisma.tokenMarketData.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TokenMarketDataDeleteManyArgs>(args?: SelectSubset<T, TokenMarketDataDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TokenMarketData.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TokenMarketDataUpdateManyArgs>(args: SelectSubset<T, TokenMarketDataUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TokenMarketData and returns the data updated in the database.
-     * @param {TokenMarketDataUpdateManyAndReturnArgs} args - Arguments to update many TokenMarketData.
-     * @example
-     * // Update many TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more TokenMarketData and only return the `id`
-     * const tokenMarketDataWithIdOnly = await prisma.tokenMarketData.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TokenMarketDataUpdateManyAndReturnArgs>(args: SelectSubset<T, TokenMarketDataUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one TokenMarketData.
-     * @param {TokenMarketDataUpsertArgs} args - Arguments to update or create a TokenMarketData.
-     * @example
-     * // Update or create a TokenMarketData
-     * const tokenMarketData = await prisma.tokenMarketData.upsert({
-     *   create: {
-     *     // ... data to create a TokenMarketData
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the TokenMarketData we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TokenMarketDataUpsertArgs>(args: SelectSubset<T, TokenMarketDataUpsertArgs<ExtArgs>>): Prisma__TokenMarketDataClient<$Result.GetResult<Prisma.$TokenMarketDataPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of TokenMarketData.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataCountArgs} args - Arguments to filter TokenMarketData to count.
-     * @example
-     * // Count the number of TokenMarketData
-     * const count = await prisma.tokenMarketData.count({
-     *   where: {
-     *     // ... the filter for the TokenMarketData we want to count
-     *   }
-     * })
-    **/
-    count<T extends TokenMarketDataCountArgs>(
-      args?: Subset<T, TokenMarketDataCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TokenMarketDataCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a TokenMarketData.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TokenMarketDataAggregateArgs>(args: Subset<T, TokenMarketDataAggregateArgs>): Prisma.PrismaPromise<GetTokenMarketDataAggregateType<T>>
-
-    /**
-     * Group by TokenMarketData.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenMarketDataGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TokenMarketDataGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TokenMarketDataGroupByArgs['orderBy'] }
-        : { orderBy?: TokenMarketDataGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TokenMarketDataGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTokenMarketDataGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the TokenMarketData model
-   */
-  readonly fields: TokenMarketDataFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for TokenMarketData.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TokenMarketDataClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    token<T extends TokenDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TokenDefaultArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the TokenMarketData model
-   */
-  interface TokenMarketDataFieldRefs {
-    readonly id: FieldRef<"TokenMarketData", 'String'>
-    readonly tokenId: FieldRef<"TokenMarketData", 'String'>
-    readonly currentPrice: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly ath: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly atl: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly totalVolume: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly high24h: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly low24h: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly marketCap: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly marketCapRank: FieldRef<"TokenMarketData", 'Int'>
-    readonly totalSupply: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly maxSupply: FieldRef<"TokenMarketData", 'Decimal'>
-    readonly capturedAt: FieldRef<"TokenMarketData", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * TokenMarketData findUnique
-   */
-  export type TokenMarketDataFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenMarketData to fetch.
-     */
-    where: TokenMarketDataWhereUniqueInput
-  }
-
-  /**
-   * TokenMarketData findUniqueOrThrow
-   */
-  export type TokenMarketDataFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenMarketData to fetch.
-     */
-    where: TokenMarketDataWhereUniqueInput
-  }
-
-  /**
-   * TokenMarketData findFirst
-   */
-  export type TokenMarketDataFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenMarketData to fetch.
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenMarketData to fetch.
-     */
-    orderBy?: TokenMarketDataOrderByWithRelationInput | TokenMarketDataOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TokenMarketData.
-     */
-    cursor?: TokenMarketDataWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenMarketData from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenMarketData.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TokenMarketData.
-     */
-    distinct?: TokenMarketDataScalarFieldEnum | TokenMarketDataScalarFieldEnum[]
-  }
-
-  /**
-   * TokenMarketData findFirstOrThrow
-   */
-  export type TokenMarketDataFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenMarketData to fetch.
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenMarketData to fetch.
-     */
-    orderBy?: TokenMarketDataOrderByWithRelationInput | TokenMarketDataOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TokenMarketData.
-     */
-    cursor?: TokenMarketDataWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenMarketData from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenMarketData.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TokenMarketData.
-     */
-    distinct?: TokenMarketDataScalarFieldEnum | TokenMarketDataScalarFieldEnum[]
-  }
-
-  /**
-   * TokenMarketData findMany
-   */
-  export type TokenMarketDataFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenMarketData to fetch.
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenMarketData to fetch.
-     */
-    orderBy?: TokenMarketDataOrderByWithRelationInput | TokenMarketDataOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing TokenMarketData.
-     */
-    cursor?: TokenMarketDataWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenMarketData from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenMarketData.
-     */
-    skip?: number
-    distinct?: TokenMarketDataScalarFieldEnum | TokenMarketDataScalarFieldEnum[]
-  }
-
-  /**
-   * TokenMarketData create
-   */
-  export type TokenMarketDataCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * The data needed to create a TokenMarketData.
-     */
-    data: XOR<TokenMarketDataCreateInput, TokenMarketDataUncheckedCreateInput>
-  }
-
-  /**
-   * TokenMarketData createMany
-   */
-  export type TokenMarketDataCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many TokenMarketData.
-     */
-    data: TokenMarketDataCreateManyInput | TokenMarketDataCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * TokenMarketData createManyAndReturn
-   */
-  export type TokenMarketDataCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * The data used to create many TokenMarketData.
-     */
-    data: TokenMarketDataCreateManyInput | TokenMarketDataCreateManyInput[]
-    skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TokenMarketData update
-   */
-  export type TokenMarketDataUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * The data needed to update a TokenMarketData.
-     */
-    data: XOR<TokenMarketDataUpdateInput, TokenMarketDataUncheckedUpdateInput>
-    /**
-     * Choose, which TokenMarketData to update.
-     */
-    where: TokenMarketDataWhereUniqueInput
-  }
-
-  /**
-   * TokenMarketData updateMany
-   */
-  export type TokenMarketDataUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update TokenMarketData.
-     */
-    data: XOR<TokenMarketDataUpdateManyMutationInput, TokenMarketDataUncheckedUpdateManyInput>
-    /**
-     * Filter which TokenMarketData to update
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * Limit how many TokenMarketData to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * TokenMarketData updateManyAndReturn
-   */
-  export type TokenMarketDataUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * The data used to update TokenMarketData.
-     */
-    data: XOR<TokenMarketDataUpdateManyMutationInput, TokenMarketDataUncheckedUpdateManyInput>
-    /**
-     * Filter which TokenMarketData to update
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * Limit how many TokenMarketData to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TokenMarketData upsert
-   */
-  export type TokenMarketDataUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * The filter to search for the TokenMarketData to update in case it exists.
-     */
-    where: TokenMarketDataWhereUniqueInput
-    /**
-     * In case the TokenMarketData found by the `where` argument doesn't exist, create a new TokenMarketData with this data.
-     */
-    create: XOR<TokenMarketDataCreateInput, TokenMarketDataUncheckedCreateInput>
-    /**
-     * In case the TokenMarketData was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TokenMarketDataUpdateInput, TokenMarketDataUncheckedUpdateInput>
-  }
-
-  /**
-   * TokenMarketData delete
-   */
-  export type TokenMarketDataDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
-    /**
-     * Filter which TokenMarketData to delete.
-     */
-    where: TokenMarketDataWhereUniqueInput
-  }
-
-  /**
-   * TokenMarketData deleteMany
-   */
-  export type TokenMarketDataDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TokenMarketData to delete
-     */
-    where?: TokenMarketDataWhereInput
-    /**
-     * Limit how many TokenMarketData to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * TokenMarketData without action
-   */
-  export type TokenMarketDataDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenMarketData
-     */
-    select?: TokenMarketDataSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenMarketData
-     */
-    omit?: TokenMarketDataOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenMarketDataInclude<ExtArgs> | null
   }
 
 
@@ -13453,25 +12093,6 @@ export namespace Prisma {
   export type TokenScalarFieldEnum = (typeof TokenScalarFieldEnum)[keyof typeof TokenScalarFieldEnum]
 
 
-  export const TokenMarketDataScalarFieldEnum: {
-    id: 'id',
-    tokenId: 'tokenId',
-    currentPrice: 'currentPrice',
-    ath: 'ath',
-    atl: 'atl',
-    totalVolume: 'totalVolume',
-    high24h: 'high24h',
-    low24h: 'low24h',
-    marketCap: 'marketCap',
-    marketCapRank: 'marketCapRank',
-    totalSupply: 'totalSupply',
-    maxSupply: 'maxSupply',
-    capturedAt: 'capturedAt'
-  };
-
-  export type TokenMarketDataScalarFieldEnum = (typeof TokenMarketDataScalarFieldEnum)[keyof typeof TokenMarketDataScalarFieldEnum]
-
-
   export const TeamTokenScalarFieldEnum: {
     id: 'id',
     teamId: 'teamId',
@@ -13615,20 +12236,6 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Decimal'
-   */
-  export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
-    
-
-
-  /**
-   * Reference to a field of type 'Decimal[]'
-   */
-  export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
 
@@ -13864,7 +12471,6 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Token"> | Date | string
     updatedAt?: DateTimeFilter<"Token"> | Date | string
     teamTokens?: TeamTokenListRelationFilter
-    tokenMarketData?: TokenMarketDataListRelationFilter
     contestTokens?: ContestTokenListRelationFilter
     tokenScores?: TokenScoreListRelationFilter
   }
@@ -13878,7 +12484,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     teamTokens?: TeamTokenOrderByRelationAggregateInput
-    tokenMarketData?: TokenMarketDataOrderByRelationAggregateInput
     contestTokens?: ContestTokenOrderByRelationAggregateInput
     tokenScores?: TokenScoreOrderByRelationAggregateInput
   }
@@ -13895,7 +12500,6 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Token"> | Date | string
     updatedAt?: DateTimeFilter<"Token"> | Date | string
     teamTokens?: TeamTokenListRelationFilter
-    tokenMarketData?: TokenMarketDataListRelationFilter
     contestTokens?: ContestTokenListRelationFilter
     tokenScores?: TokenScoreListRelationFilter
   }, "id" | "coinGeckoId">
@@ -13924,104 +12528,6 @@ export namespace Prisma {
     image?: StringWithAggregatesFilter<"Token"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Token"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Token"> | Date | string
-  }
-
-  export type TokenMarketDataWhereInput = {
-    AND?: TokenMarketDataWhereInput | TokenMarketDataWhereInput[]
-    OR?: TokenMarketDataWhereInput[]
-    NOT?: TokenMarketDataWhereInput | TokenMarketDataWhereInput[]
-    id?: StringFilter<"TokenMarketData"> | string
-    tokenId?: StringFilter<"TokenMarketData"> | string
-    currentPrice?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    ath?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    atl?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    high24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    low24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCap?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: IntNullableFilter<"TokenMarketData"> | number | null
-    totalSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFilter<"TokenMarketData"> | Date | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-  }
-
-  export type TokenMarketDataOrderByWithRelationInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    currentPrice?: SortOrderInput | SortOrder
-    ath?: SortOrderInput | SortOrder
-    atl?: SortOrderInput | SortOrder
-    totalVolume?: SortOrderInput | SortOrder
-    high24h?: SortOrderInput | SortOrder
-    low24h?: SortOrderInput | SortOrder
-    marketCap?: SortOrderInput | SortOrder
-    marketCapRank?: SortOrderInput | SortOrder
-    totalSupply?: SortOrderInput | SortOrder
-    maxSupply?: SortOrderInput | SortOrder
-    capturedAt?: SortOrder
-    token?: TokenOrderByWithRelationInput
-  }
-
-  export type TokenMarketDataWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    tokenId_capturedAt?: TokenMarketDataTokenIdCapturedAtCompoundUniqueInput
-    AND?: TokenMarketDataWhereInput | TokenMarketDataWhereInput[]
-    OR?: TokenMarketDataWhereInput[]
-    NOT?: TokenMarketDataWhereInput | TokenMarketDataWhereInput[]
-    tokenId?: StringFilter<"TokenMarketData"> | string
-    currentPrice?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    ath?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    atl?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    high24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    low24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCap?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: IntNullableFilter<"TokenMarketData"> | number | null
-    totalSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFilter<"TokenMarketData"> | Date | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-  }, "id" | "tokenId_capturedAt">
-
-  export type TokenMarketDataOrderByWithAggregationInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    currentPrice?: SortOrderInput | SortOrder
-    ath?: SortOrderInput | SortOrder
-    atl?: SortOrderInput | SortOrder
-    totalVolume?: SortOrderInput | SortOrder
-    high24h?: SortOrderInput | SortOrder
-    low24h?: SortOrderInput | SortOrder
-    marketCap?: SortOrderInput | SortOrder
-    marketCapRank?: SortOrderInput | SortOrder
-    totalSupply?: SortOrderInput | SortOrder
-    maxSupply?: SortOrderInput | SortOrder
-    capturedAt?: SortOrder
-    _count?: TokenMarketDataCountOrderByAggregateInput
-    _avg?: TokenMarketDataAvgOrderByAggregateInput
-    _max?: TokenMarketDataMaxOrderByAggregateInput
-    _min?: TokenMarketDataMinOrderByAggregateInput
-    _sum?: TokenMarketDataSumOrderByAggregateInput
-  }
-
-  export type TokenMarketDataScalarWhereWithAggregatesInput = {
-    AND?: TokenMarketDataScalarWhereWithAggregatesInput | TokenMarketDataScalarWhereWithAggregatesInput[]
-    OR?: TokenMarketDataScalarWhereWithAggregatesInput[]
-    NOT?: TokenMarketDataScalarWhereWithAggregatesInput | TokenMarketDataScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"TokenMarketData"> | string
-    tokenId?: StringWithAggregatesFilter<"TokenMarketData"> | string
-    currentPrice?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    ath?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    atl?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    high24h?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    low24h?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCap?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: IntNullableWithAggregatesFilter<"TokenMarketData"> | number | null
-    totalSupply?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: DecimalNullableWithAggregatesFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeWithAggregatesFilter<"TokenMarketData"> | Date | string
   }
 
   export type TeamTokenWhereInput = {
@@ -14607,7 +13113,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
   }
@@ -14621,7 +13126,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataUncheckedCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
   }
@@ -14635,7 +13139,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
   }
@@ -14649,7 +13152,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUncheckedUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
   }
@@ -14682,117 +13184,6 @@ export namespace Prisma {
     image?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenMarketDataCreateInput = {
-    id?: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-    token: TokenCreateNestedOneWithoutTokenMarketDataInput
-  }
-
-  export type TokenMarketDataUncheckedCreateInput = {
-    id?: string
-    tokenId: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-  }
-
-  export type TokenMarketDataUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    token?: TokenUpdateOneRequiredWithoutTokenMarketDataNestedInput
-  }
-
-  export type TokenMarketDataUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenMarketDataCreateManyInput = {
-    id?: string
-    tokenId: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-  }
-
-  export type TokenMarketDataUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenMarketDataUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TeamTokenCreateInput = {
@@ -15436,12 +13827,6 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
-  export type TokenMarketDataListRelationFilter = {
-    every?: TokenMarketDataWhereInput
-    some?: TokenMarketDataWhereInput
-    none?: TokenMarketDataWhereInput
-  }
-
   export type ContestTokenListRelationFilter = {
     every?: ContestTokenWhereInput
     some?: ContestTokenWhereInput
@@ -15452,10 +13837,6 @@ export namespace Prisma {
     every?: TokenScoreWhereInput
     some?: TokenScoreWhereInput
     none?: TokenScoreWhereInput
-  }
-
-  export type TokenMarketDataOrderByRelationAggregateInput = {
-    _count?: SortOrder
   }
 
   export type ContestTokenOrderByRelationAggregateInput = {
@@ -15496,147 +13877,14 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type DecimalNullableFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
-  }
-
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  export type TeamScalarRelationFilter = {
+    is?: TeamWhereInput
+    isNot?: TeamWhereInput
   }
 
   export type TokenScalarRelationFilter = {
     is?: TokenWhereInput
     isNot?: TokenWhereInput
-  }
-
-  export type TokenMarketDataTokenIdCapturedAtCompoundUniqueInput = {
-    tokenId: string
-    capturedAt: Date | string
-  }
-
-  export type TokenMarketDataCountOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    currentPrice?: SortOrder
-    ath?: SortOrder
-    atl?: SortOrder
-    totalVolume?: SortOrder
-    high24h?: SortOrder
-    low24h?: SortOrder
-    marketCap?: SortOrder
-    marketCapRank?: SortOrder
-    totalSupply?: SortOrder
-    maxSupply?: SortOrder
-    capturedAt?: SortOrder
-  }
-
-  export type TokenMarketDataAvgOrderByAggregateInput = {
-    currentPrice?: SortOrder
-    ath?: SortOrder
-    atl?: SortOrder
-    totalVolume?: SortOrder
-    high24h?: SortOrder
-    low24h?: SortOrder
-    marketCap?: SortOrder
-    marketCapRank?: SortOrder
-    totalSupply?: SortOrder
-    maxSupply?: SortOrder
-  }
-
-  export type TokenMarketDataMaxOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    currentPrice?: SortOrder
-    ath?: SortOrder
-    atl?: SortOrder
-    totalVolume?: SortOrder
-    high24h?: SortOrder
-    low24h?: SortOrder
-    marketCap?: SortOrder
-    marketCapRank?: SortOrder
-    totalSupply?: SortOrder
-    maxSupply?: SortOrder
-    capturedAt?: SortOrder
-  }
-
-  export type TokenMarketDataMinOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    currentPrice?: SortOrder
-    ath?: SortOrder
-    atl?: SortOrder
-    totalVolume?: SortOrder
-    high24h?: SortOrder
-    low24h?: SortOrder
-    marketCap?: SortOrder
-    marketCapRank?: SortOrder
-    totalSupply?: SortOrder
-    maxSupply?: SortOrder
-    capturedAt?: SortOrder
-  }
-
-  export type TokenMarketDataSumOrderByAggregateInput = {
-    currentPrice?: SortOrder
-    ath?: SortOrder
-    atl?: SortOrder
-    totalVolume?: SortOrder
-    high24h?: SortOrder
-    low24h?: SortOrder
-    marketCap?: SortOrder
-    marketCapRank?: SortOrder
-    totalSupply?: SortOrder
-    maxSupply?: SortOrder
-  }
-
-  export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedDecimalNullableFilter<$PrismaModel>
-    _sum?: NestedDecimalNullableFilter<$PrismaModel>
-    _min?: NestedDecimalNullableFilter<$PrismaModel>
-    _max?: NestedDecimalNullableFilter<$PrismaModel>
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type TeamScalarRelationFilter = {
-    is?: TeamWhereInput
-    isNot?: TeamWhereInput
   }
 
   export type TeamTokenTeamIdTokenIdCompoundUniqueInput = {
@@ -16253,13 +14501,6 @@ export namespace Prisma {
     connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
   }
 
-  export type TokenMarketDataCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput> | TokenMarketDataCreateWithoutTokenInput[] | TokenMarketDataUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenMarketDataCreateOrConnectWithoutTokenInput | TokenMarketDataCreateOrConnectWithoutTokenInput[]
-    createMany?: TokenMarketDataCreateManyTokenInputEnvelope
-    connect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-  }
-
   export type ContestTokenCreateNestedManyWithoutTokenInput = {
     create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
     connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
@@ -16279,13 +14520,6 @@ export namespace Prisma {
     connectOrCreate?: TeamTokenCreateOrConnectWithoutTokenInput | TeamTokenCreateOrConnectWithoutTokenInput[]
     createMany?: TeamTokenCreateManyTokenInputEnvelope
     connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-  }
-
-  export type TokenMarketDataUncheckedCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput> | TokenMarketDataCreateWithoutTokenInput[] | TokenMarketDataUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenMarketDataCreateOrConnectWithoutTokenInput | TokenMarketDataCreateOrConnectWithoutTokenInput[]
-    createMany?: TokenMarketDataCreateManyTokenInputEnvelope
-    connect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
   }
 
   export type ContestTokenUncheckedCreateNestedManyWithoutTokenInput = {
@@ -16314,20 +14548,6 @@ export namespace Prisma {
     update?: TeamTokenUpdateWithWhereUniqueWithoutTokenInput | TeamTokenUpdateWithWhereUniqueWithoutTokenInput[]
     updateMany?: TeamTokenUpdateManyWithWhereWithoutTokenInput | TeamTokenUpdateManyWithWhereWithoutTokenInput[]
     deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-  }
-
-  export type TokenMarketDataUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput> | TokenMarketDataCreateWithoutTokenInput[] | TokenMarketDataUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenMarketDataCreateOrConnectWithoutTokenInput | TokenMarketDataCreateOrConnectWithoutTokenInput[]
-    upsert?: TokenMarketDataUpsertWithWhereUniqueWithoutTokenInput | TokenMarketDataUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TokenMarketDataCreateManyTokenInputEnvelope
-    set?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    disconnect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    delete?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    connect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    update?: TokenMarketDataUpdateWithWhereUniqueWithoutTokenInput | TokenMarketDataUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TokenMarketDataUpdateManyWithWhereWithoutTokenInput | TokenMarketDataUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TokenMarketDataScalarWhereInput | TokenMarketDataScalarWhereInput[]
   }
 
   export type ContestTokenUpdateManyWithoutTokenNestedInput = {
@@ -16372,20 +14592,6 @@ export namespace Prisma {
     deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
   }
 
-  export type TokenMarketDataUncheckedUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput> | TokenMarketDataCreateWithoutTokenInput[] | TokenMarketDataUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenMarketDataCreateOrConnectWithoutTokenInput | TokenMarketDataCreateOrConnectWithoutTokenInput[]
-    upsert?: TokenMarketDataUpsertWithWhereUniqueWithoutTokenInput | TokenMarketDataUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TokenMarketDataCreateManyTokenInputEnvelope
-    set?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    disconnect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    delete?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    connect?: TokenMarketDataWhereUniqueInput | TokenMarketDataWhereUniqueInput[]
-    update?: TokenMarketDataUpdateWithWhereUniqueWithoutTokenInput | TokenMarketDataUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TokenMarketDataUpdateManyWithWhereWithoutTokenInput | TokenMarketDataUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TokenMarketDataScalarWhereInput | TokenMarketDataScalarWhereInput[]
-  }
-
   export type ContestTokenUncheckedUpdateManyWithoutTokenNestedInput = {
     create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
     connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
@@ -16412,36 +14618,6 @@ export namespace Prisma {
     update?: TokenScoreUpdateWithWhereUniqueWithoutTokenInput | TokenScoreUpdateWithWhereUniqueWithoutTokenInput[]
     updateMany?: TokenScoreUpdateManyWithWhereWithoutTokenInput | TokenScoreUpdateManyWithWhereWithoutTokenInput[]
     deleteMany?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-  }
-
-  export type TokenCreateNestedOneWithoutTokenMarketDataInput = {
-    create?: XOR<TokenCreateWithoutTokenMarketDataInput, TokenUncheckedCreateWithoutTokenMarketDataInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTokenMarketDataInput
-    connect?: TokenWhereUniqueInput
-  }
-
-  export type NullableDecimalFieldUpdateOperationsInput = {
-    set?: Decimal | DecimalJsLike | number | string | null
-    increment?: Decimal | DecimalJsLike | number | string
-    decrement?: Decimal | DecimalJsLike | number | string
-    multiply?: Decimal | DecimalJsLike | number | string
-    divide?: Decimal | DecimalJsLike | number | string
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
-  export type TokenUpdateOneRequiredWithoutTokenMarketDataNestedInput = {
-    create?: XOR<TokenCreateWithoutTokenMarketDataInput, TokenUncheckedCreateWithoutTokenMarketDataInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTokenMarketDataInput
-    upsert?: TokenUpsertWithoutTokenMarketDataInput
-    connect?: TokenWhereUniqueInput
-    update?: XOR<XOR<TokenUpdateToOneWithWhereWithoutTokenMarketDataInput, TokenUpdateWithoutTokenMarketDataInput>, TokenUncheckedUpdateWithoutTokenMarketDataInput>
   }
 
   export type TeamCreateNestedOneWithoutTeamTokensInput = {
@@ -16882,60 +15058,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedDecimalNullableFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
-  }
-
-  export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedDecimalNullableFilter<$PrismaModel>
-    _sum?: NestedDecimalNullableFilter<$PrismaModel>
-    _min?: NestedDecimalNullableFilter<$PrismaModel>
-    _max?: NestedDecimalNullableFilter<$PrismaModel>
-  }
-
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedEnumContestFormatFilter<$PrismaModel = never> = {
@@ -17463,46 +15585,6 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type TokenMarketDataCreateWithoutTokenInput = {
-    id?: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-  }
-
-  export type TokenMarketDataUncheckedCreateWithoutTokenInput = {
-    id?: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-  }
-
-  export type TokenMarketDataCreateOrConnectWithoutTokenInput = {
-    where: TokenMarketDataWhereUniqueInput
-    create: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TokenMarketDataCreateManyTokenInputEnvelope = {
-    data: TokenMarketDataCreateManyTokenInput | TokenMarketDataCreateManyTokenInput[]
-    skipDuplicates?: boolean
-  }
-
   export type ContestTokenCreateWithoutTokenInput = {
     id?: string
     contest: ContestCreateNestedOneWithoutContestTokensInput
@@ -17565,41 +15647,6 @@ export namespace Prisma {
     data: XOR<TeamTokenUpdateManyMutationInput, TeamTokenUncheckedUpdateManyWithoutTokenInput>
   }
 
-  export type TokenMarketDataUpsertWithWhereUniqueWithoutTokenInput = {
-    where: TokenMarketDataWhereUniqueInput
-    update: XOR<TokenMarketDataUpdateWithoutTokenInput, TokenMarketDataUncheckedUpdateWithoutTokenInput>
-    create: XOR<TokenMarketDataCreateWithoutTokenInput, TokenMarketDataUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TokenMarketDataUpdateWithWhereUniqueWithoutTokenInput = {
-    where: TokenMarketDataWhereUniqueInput
-    data: XOR<TokenMarketDataUpdateWithoutTokenInput, TokenMarketDataUncheckedUpdateWithoutTokenInput>
-  }
-
-  export type TokenMarketDataUpdateManyWithWhereWithoutTokenInput = {
-    where: TokenMarketDataScalarWhereInput
-    data: XOR<TokenMarketDataUpdateManyMutationInput, TokenMarketDataUncheckedUpdateManyWithoutTokenInput>
-  }
-
-  export type TokenMarketDataScalarWhereInput = {
-    AND?: TokenMarketDataScalarWhereInput | TokenMarketDataScalarWhereInput[]
-    OR?: TokenMarketDataScalarWhereInput[]
-    NOT?: TokenMarketDataScalarWhereInput | TokenMarketDataScalarWhereInput[]
-    id?: StringFilter<"TokenMarketData"> | string
-    tokenId?: StringFilter<"TokenMarketData"> | string
-    currentPrice?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    ath?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    atl?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    high24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    low24h?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCap?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: IntNullableFilter<"TokenMarketData"> | number | null
-    totalSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: DecimalNullableFilter<"TokenMarketData"> | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFilter<"TokenMarketData"> | Date | string
-  }
-
   export type ContestTokenUpsertWithWhereUniqueWithoutTokenInput = {
     where: ContestTokenWhereUniqueInput
     update: XOR<ContestTokenUpdateWithoutTokenInput, ContestTokenUncheckedUpdateWithoutTokenInput>
@@ -17653,74 +15700,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"TokenScore"> | Date | string
   }
 
-  export type TokenCreateWithoutTokenMarketDataInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUncheckedCreateWithoutTokenMarketDataInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenCreateOrConnectWithoutTokenMarketDataInput = {
-    where: TokenWhereUniqueInput
-    create: XOR<TokenCreateWithoutTokenMarketDataInput, TokenUncheckedCreateWithoutTokenMarketDataInput>
-  }
-
-  export type TokenUpsertWithoutTokenMarketDataInput = {
-    update: XOR<TokenUpdateWithoutTokenMarketDataInput, TokenUncheckedUpdateWithoutTokenMarketDataInput>
-    create: XOR<TokenCreateWithoutTokenMarketDataInput, TokenUncheckedCreateWithoutTokenMarketDataInput>
-    where?: TokenWhereInput
-  }
-
-  export type TokenUpdateToOneWithWhereWithoutTokenMarketDataInput = {
-    where?: TokenWhereInput
-    data: XOR<TokenUpdateWithoutTokenMarketDataInput, TokenUncheckedUpdateWithoutTokenMarketDataInput>
-  }
-
-  export type TokenUpdateWithoutTokenMarketDataInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenUncheckedUpdateWithoutTokenMarketDataInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
-  }
-
   export type TeamCreateWithoutTeamTokensInput = {
     id?: string
     name: string
@@ -17756,7 +15735,6 @@ export namespace Prisma {
     image: string
     createdAt?: Date | string
     updatedAt?: Date | string
-    tokenMarketData?: TokenMarketDataCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
   }
@@ -17769,7 +15747,6 @@ export namespace Prisma {
     image: string
     createdAt?: Date | string
     updatedAt?: Date | string
-    tokenMarketData?: TokenMarketDataUncheckedCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
   }
@@ -17831,7 +15808,6 @@ export namespace Prisma {
     image?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tokenMarketData?: TokenMarketDataUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
   }
@@ -17844,7 +15820,6 @@ export namespace Prisma {
     image?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tokenMarketData?: TokenMarketDataUncheckedUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
   }
@@ -17982,7 +15957,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
   }
 
@@ -17995,7 +15969,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataUncheckedCreateNestedManyWithoutTokenInput
     tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
   }
 
@@ -18059,7 +16032,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
   }
 
@@ -18072,7 +16044,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUncheckedUpdateManyWithoutTokenNestedInput
     tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
   }
 
@@ -18330,7 +16301,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
   }
 
@@ -18343,7 +16313,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenMarketData?: TokenMarketDataUncheckedCreateNestedManyWithoutTokenInput
     contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
   }
 
@@ -18407,7 +16376,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
   }
 
@@ -18420,7 +16388,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenMarketData?: TokenMarketDataUncheckedUpdateManyWithoutTokenNestedInput
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
   }
 
@@ -18780,21 +16747,6 @@ export namespace Prisma {
     teamId: string
   }
 
-  export type TokenMarketDataCreateManyTokenInput = {
-    id?: string
-    currentPrice?: Decimal | DecimalJsLike | number | string | null
-    ath?: Decimal | DecimalJsLike | number | string | null
-    atl?: Decimal | DecimalJsLike | number | string | null
-    totalVolume?: Decimal | DecimalJsLike | number | string | null
-    high24h?: Decimal | DecimalJsLike | number | string | null
-    low24h?: Decimal | DecimalJsLike | number | string | null
-    marketCap?: Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: number | null
-    totalSupply?: Decimal | DecimalJsLike | number | string | null
-    maxSupply?: Decimal | DecimalJsLike | number | string | null
-    capturedAt?: Date | string
-  }
-
   export type ContestTokenCreateManyTokenInput = {
     id?: string
     contestId: string
@@ -18821,51 +16773,6 @@ export namespace Prisma {
   export type TeamTokenUncheckedUpdateManyWithoutTokenInput = {
     id?: StringFieldUpdateOperationsInput | string
     teamId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TokenMarketDataUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenMarketDataUncheckedUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenMarketDataUncheckedUpdateManyWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    currentPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    ath?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    atl?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    totalVolume?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    high24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    low24h?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCap?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    marketCapRank?: NullableIntFieldUpdateOperationsInput | number | null
-    totalSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    maxSupply?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    capturedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestTokenUpdateWithoutTokenInput = {

@@ -47,18 +47,3 @@ export const tokenPaginationSchema = z.object({
 });
 
 export type TTokenPagination = z.infer<typeof tokenPaginationSchema>;
-
-export interface ICreateTokenMarketData {
-  tokenId: string;
-  currentPrice: number | null;
-  ath: number | null;
-  atl: number | null;
-  totalVolume: number | null;
-  high24h: number | null;
-  low24h: number | null;
-  marketCap: number | null;
-  marketCapRank: number | null;
-  totalSupply: number | null;
-  maxSupply: number | null;
-  capturedAt: Date;
-}

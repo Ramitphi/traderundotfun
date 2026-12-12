@@ -1,9 +1,6 @@
-import type {
-  ICreateTokenMarketData,
-  TTokenPagination,
-  TTokens,
-} from "@coinclash/packages";
+import type { TTokenPagination, TTokens } from "@coinclash/packages";
 import { tokensSchema } from "@coinclash/packages";
+import z from "zod";
 import { env } from "~/env";
 import { db } from "~/server/db";
 
@@ -13,6 +10,14 @@ export interface IUpsertToken {
   symbol: string;
   image: string;
 }
+
+export const solanaPriceSchema = z.object({
+  solana: z.object({
+    usd: z.number().positive(),
+  }),
+});
+
+export type TSolanaPrice = z.infer<typeof solanaPriceSchema>;
 
 export const fetchSolanaTokens = async (
   inputData: TTokenPagination,
@@ -75,62 +80,6 @@ export const upsertToken = async (data: IUpsertToken) => {
   return token;
 };
 
-export const createTokenMarketData = async (input: ICreateTokenMarketData) => {
-  const {
-    ath,
-    atl,
-    currentPrice,
-    high24h,
-    low24h,
-    marketCap,
-    marketCapRank,
-    maxSupply,
-    tokenId,
-    capturedAt,
-    totalSupply,
-    totalVolume,
-  } = input;
-
-  try {
-    const snapshot = await db.tokenMarketData.create({
-      data: {
-        ath,
-        tokenId,
-        atl,
-        currentPrice,
-        high24h,
-        low24h,
-        marketCap,
-        marketCapRank,
-        maxSupply,
-        totalSupply,
-        totalVolume,
-        capturedAt,
-      },
-    });
-
-    return snapshot;
-  } catch (error) {
-    console.log(error, input);
-    throw error;
-  }
-};
-
-export const createManyTokenMarketData = async (
-  input: ICreateTokenMarketData[],
-) => {
-  try {
-    const createdSnapshots = await db.tokenMarketData.createMany({
-      data: input,
-    });
-
-    return createdSnapshots.count;
-  } catch (error) {
-    console.error(error, input);
-    throw error;
-  }
-};
-
 export const findTokensByCoinGeckoIds = async (tokenIds: string[]) => {
   return await db.token.findMany({
     select: {
@@ -144,4 +93,25 @@ export const findTokensByCoinGeckoIds = async (tokenIds: string[]) => {
       coinGeckoId: { in: tokenIds },
     },
   });
+};
+
+export const fetchSolanaPrice = async () => {
+  const resp = await fetch(
+    `${env.COINGECKO_API_URL}/simple/price?ids=solana&vs_currencies=usd`,
+    {
+      headers: {
+        "x-cg-pro-api-key": env.COINGECKO_API_KEY,
+      },
+    },
+  );
+
+  if (!resp.ok) {
+    throw new Error("Error in Api");
+  }
+
+  const data = await resp.json();
+
+  const parsedData = solanaPriceSchema.parse(data);
+
+  return parsedData.solana.usd;
 };

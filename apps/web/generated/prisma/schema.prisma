@@ -38,36 +38,16 @@ model Team {
 }
 
 model Token {
-  id              String            @id @default(uuid())
-  coinGeckoId     String            @unique
-  name            String
-  symbol          String
-  image           String
-  teamTokens      TeamToken[]
-  tokenMarketData TokenMarketData[]
-  contestTokens   ContestToken[]
-  tokenScores     TokenScore[]
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-}
-
-model TokenMarketData {
-  id            String   @id @default(uuid())
-  tokenId       String
-  currentPrice  Decimal?
-  ath           Decimal?
-  atl           Decimal?
-  totalVolume   Decimal?
-  high24h       Decimal?
-  low24h        Decimal?
-  marketCap     Decimal?
-  marketCapRank Int?
-  totalSupply   Decimal?
-  maxSupply     Decimal?
-  token         Token    @relation(fields: [tokenId], references: [id])
-  capturedAt    DateTime @default(now())
-
-  @@unique([tokenId, capturedAt])
+  id            String         @id @default(uuid())
+  coinGeckoId   String         @unique
+  name          String
+  symbol        String
+  image         String
+  teamTokens    TeamToken[]
+  contestTokens ContestToken[]
+  tokenScores   TokenScore[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 model TeamToken {

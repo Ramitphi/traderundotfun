@@ -1,7 +1,15 @@
 import { tokenPaginationSchema } from "@coinclash/packages";
 import z from "zod";
-import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
-import { getSolanaTokens, getTokensByIds } from "../services/token.service";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "~/server/api/trpc";
+import {
+  calculateTeamCreationFee,
+  getSolanaTokens,
+  getTokensByIds,
+} from "../services/token.service";
 
 export const tokensRouter = createTRPCRouter({
   getSolanaTokens: publicProcedure
@@ -19,4 +27,8 @@ export const tokensRouter = createTRPCRouter({
     .query(async ({ input }) => {
       return await getTokensByIds(input.tokenIds);
     }),
+
+  getTeamCreationFee: protectedProcedure.query(async () => {
+    return await calculateTeamCreationFee();
+  }),
 });

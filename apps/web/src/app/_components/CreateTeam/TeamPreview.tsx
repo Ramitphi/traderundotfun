@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
 import { useTokensByIds } from "~/app/_hooks/useTokensByIds";
+import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { useTeamCreationFee } from "../../_hooks/useTeamCreationFee";
 
 const TEAM_SLOTS = [
   { id: "slot-one", label: "01" },
@@ -13,14 +16,43 @@ const TEAM_SLOTS = [
 ];
 
 const TeamPreview = () => {
+  const [teamName, setTeamName] = useState("");
+
+  const { address, isConnected } = useTradeWallet();
+
+  const isAuth = !!address && isConnected;
+
+  const {
+    data: feeData,
+    isLoading: isFeeLoading,
+    isError: isFeeError,
+  } = useTeamCreationFee(isAuth);
+
   const { uniqueTokenIds, unselectToken, clearSelectedTokens } =
     useSelectedTokens();
 
   const selectedTokens = uniqueTokenIds.length;
 
-  const { data, isFetching } = useTokensByIds(uniqueTokenIds);
+  const { data, isFetching, isError } = useTokensByIds(uniqueTokenIds);
 
   const selectedPercentage = (selectedTokens / 5) * 100;
+
+  const canCreateTeam =
+    !!teamName.trim() &&
+    uniqueTokenIds.length === 5 &&
+    data?.length === 5 &&
+    !isFetching &&
+    !isError &&
+    isConnected &&
+    !!address;
+
+  const handleCreateTeam = () => {
+    if (!canCreateTeam) return;
+
+    const ids = data.map(({ id }) => id);
+
+    console.log(teamName.trim(), address, ids);
+  };
   return (
     <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
       <div className="shrink-0 border-b border-zinc-800 p-5">
@@ -42,8 +74,13 @@ const TeamPreview = () => {
         </label>
 
         <input
+          value={teamName}
           className="h-11 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-4 text-sm text-white transition-colors outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-1 focus:ring-lime-400/20"
           id="teamName"
+          onChange={(e) => {
+            if (e.target.value.length >= 30) return;
+            setTeamName(e.target.value);
+          }}
           name="teamName"
           placeholder="e.g. Solana Warriors"
           type="text"
@@ -163,26 +200,28 @@ const TeamPreview = () => {
         </div>
       </div>
 
-      {/* Fixed Team Creation Footer */}
       <div className="shrink-0 border-t border-zinc-800 p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <p className="text-sm text-zinc-400">Team creation fee</p>
-
-            <p className="mt-1 text-xs text-zinc-500">
-              Payable in SOL · Devnet
-            </p>
           </div>
 
           <span className="text-2xl font-bold tabular-nums">$0.50</span>
         </div>
 
         <button
-          className="h-11 w-full rounded-lg bg-lime-400 text-sm font-bold text-zinc-950 transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
-          disabled
+          className="h-11 w-full rounded-lg bg-lime-400 text-sm font-bold text-zinc-950 transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 cursor-pointer"
+          disabled={!canCreateTeam}
           type="button"
+          onClick={handleCreateTeam}
         >
-          Create Team
+          {isFeeLoading
+            ? "Fetching fee..."
+            : isFeeError
+              ? "Unable to fetch fee"
+              : feeData
+                ? `Create Team ${feeData.feeSol.toFixed(6)} SOL`
+                : "Create Team"}
         </button>
 
         <p className="mt-3 text-center text-xs text-zinc-500">
