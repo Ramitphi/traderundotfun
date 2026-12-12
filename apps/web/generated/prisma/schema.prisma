@@ -9,56 +9,30 @@ datasource db {
 }
 
 model User {
-  id             String         @id @default(uuid())
-  privyId        String         @unique
-  walletAddress  String         @unique
-  userName       String?        @unique
-  email          String?        @unique
-  avatarUrl      String?
-  teams          Team[]
-  contestEntries ContestEntry[]
-  transactions   Transaction[]
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id            String        @id @default(uuid())
+  privyId       String        @unique
+  walletAddress String        @unique
+  userName      String?       @unique
+  email         String?       @unique
+  avatarUrl     String?
+  teams         Team[]
+  transactions  Transaction[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
 
 model Team {
   id             String         @id @default(uuid())
   name           String
   userId         String
-  teamSize       Int
+  coinGeckoIds   String[]
   user           User           @relation(fields: [userId], references: [id])
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-  teamTokens     TeamToken[]
   transaction    Transaction?
   contestEntries ContestEntry[]
 
   @@index([userId])
-}
-
-model Token {
-  id            String         @id @default(uuid())
-  coinGeckoId   String         @unique
-  name          String
-  symbol        String
-  image         String
-  teamTokens    TeamToken[]
-  contestTokens ContestToken[]
-  tokenScores   TokenScore[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-}
-
-model TeamToken {
-  id      String @id @default(uuid())
-  teamId  String
-  team    Team   @relation(fields: [teamId], references: [id])
-  tokenId String
-  token   Token  @relation(fields: [tokenId], references: [id])
-
-  @@unique([teamId, tokenId])
-  @@index([tokenId])
 }
 
 enum ContestFormat {
@@ -85,7 +59,6 @@ model Contest {
   status         ContestStatus  @default(UPCOMING)
   contestTokens  ContestToken[]
   contestEntries ContestEntry[]
-  tokenScores    TokenScore[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -94,46 +67,32 @@ model Contest {
 }
 
 model ContestToken {
-  id        String  @id @default(uuid())
-  tokenId   String
-  token     Token   @relation(fields: [tokenId], references: [id])
-  contestId String
-  contest   Contest @relation(fields: [contestId], references: [id])
+  id                   String    @id @default(uuid())
+  coinGeckoId          String
+  contestId            String
+  startPrice           Decimal?
+  endPrice             Decimal?
+  startPriceCapturedAt DateTime?
+  endPriceCapturedAt   DateTime?
+  points               Int       @default(0)
+  contest              Contest   @relation(fields: [contestId], references: [id])
 
-  @@unique([contestId, tokenId])
-  @@index([tokenId])
+  @@unique([contestId, coinGeckoId])
+  @@index([coinGeckoId])
 }
 
 model ContestEntry {
   id          String   @id @default(uuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
   teamId      String
   team        Team     @relation(fields: [teamId], references: [id])
   contestId   String
   contest     Contest  @relation(fields: [contestId], references: [id])
   totalPoints Int      @default(0)
   joinedAt    DateTime @default(now())
-  createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@unique([teamId, contestId])
   @@index([contestId, totalPoints])
-  @@index([userId])
-}
-
-model TokenScore {
-  id        String   @id @default(uuid())
-  tokenId   String
-  token     Token    @relation(fields: [tokenId], references: [id])
-  contestId String
-  contest   Contest  @relation(fields: [contestId], references: [id])
-  points    Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([contestId, tokenId])
-  @@index([tokenId])
 }
 
 enum TransactionStatus {

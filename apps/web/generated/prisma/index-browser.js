@@ -136,25 +136,9 @@ exports.Prisma.TeamScalarFieldEnum = {
   id: 'id',
   name: 'name',
   userId: 'userId',
-  teamSize: 'teamSize',
+  coinGeckoIds: 'coinGeckoIds',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
-};
-
-exports.Prisma.TokenScalarFieldEnum = {
-  id: 'id',
-  coinGeckoId: 'coinGeckoId',
-  name: 'name',
-  symbol: 'symbol',
-  image: 'image',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.TeamTokenScalarFieldEnum = {
-  id: 'id',
-  teamId: 'teamId',
-  tokenId: 'tokenId'
 };
 
 exports.Prisma.ContestScalarFieldEnum = {
@@ -172,27 +156,21 @@ exports.Prisma.ContestScalarFieldEnum = {
 
 exports.Prisma.ContestTokenScalarFieldEnum = {
   id: 'id',
-  tokenId: 'tokenId',
-  contestId: 'contestId'
+  coinGeckoId: 'coinGeckoId',
+  contestId: 'contestId',
+  startPrice: 'startPrice',
+  endPrice: 'endPrice',
+  startPriceCapturedAt: 'startPriceCapturedAt',
+  endPriceCapturedAt: 'endPriceCapturedAt',
+  points: 'points'
 };
 
 exports.Prisma.ContestEntryScalarFieldEnum = {
   id: 'id',
-  userId: 'userId',
   teamId: 'teamId',
   contestId: 'contestId',
   totalPoints: 'totalPoints',
   joinedAt: 'joinedAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.TokenScoreScalarFieldEnum = {
-  id: 'id',
-  tokenId: 'tokenId',
-  contestId: 'contestId',
-  points: 'points',
-  createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
@@ -244,12 +222,9 @@ exports.TransactionStatus = exports.$Enums.TransactionStatus = {
 exports.Prisma.ModelName = {
   User: 'User',
   Team: 'Team',
-  Token: 'Token',
-  TeamToken: 'TeamToken',
   Contest: 'Contest',
   ContestToken: 'ContestToken',
   ContestEntry: 'ContestEntry',
-  TokenScore: 'TokenScore',
   Transaction: 'Transaction'
 };
 

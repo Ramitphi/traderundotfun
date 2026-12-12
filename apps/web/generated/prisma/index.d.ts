@@ -24,16 +24,6 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export type Team = $Result.DefaultSelection<Prisma.$TeamPayload>
 /**
- * Model Token
- * 
- */
-export type Token = $Result.DefaultSelection<Prisma.$TokenPayload>
-/**
- * Model TeamToken
- * 
- */
-export type TeamToken = $Result.DefaultSelection<Prisma.$TeamTokenPayload>
-/**
  * Model Contest
  * 
  */
@@ -48,11 +38,6 @@ export type ContestToken = $Result.DefaultSelection<Prisma.$ContestTokenPayload>
  * 
  */
 export type ContestEntry = $Result.DefaultSelection<Prisma.$ContestEntryPayload>
-/**
- * Model TokenScore
- * 
- */
-export type TokenScore = $Result.DefaultSelection<Prisma.$TokenScorePayload>
 /**
  * Model Transaction
  * 
@@ -243,26 +228,6 @@ export class PrismaClient<
   get team(): Prisma.TeamDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.token`: Exposes CRUD operations for the **Token** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Tokens
-    * const tokens = await prisma.token.findMany()
-    * ```
-    */
-  get token(): Prisma.TokenDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.teamToken`: Exposes CRUD operations for the **TeamToken** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more TeamTokens
-    * const teamTokens = await prisma.teamToken.findMany()
-    * ```
-    */
-  get teamToken(): Prisma.TeamTokenDelegate<ExtArgs, ClientOptions>;
-
-  /**
    * `prisma.contest`: Exposes CRUD operations for the **Contest** model.
     * Example usage:
     * ```ts
@@ -291,16 +256,6 @@ export class PrismaClient<
     * ```
     */
   get contestEntry(): Prisma.ContestEntryDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.tokenScore`: Exposes CRUD operations for the **TokenScore** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more TokenScores
-    * const tokenScores = await prisma.tokenScore.findMany()
-    * ```
-    */
-  get tokenScore(): Prisma.TokenScoreDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.transaction`: Exposes CRUD operations for the **Transaction** model.
@@ -754,12 +709,9 @@ export namespace Prisma {
   export const ModelName: {
     User: 'User',
     Team: 'Team',
-    Token: 'Token',
-    TeamToken: 'TeamToken',
     Contest: 'Contest',
     ContestToken: 'ContestToken',
     ContestEntry: 'ContestEntry',
-    TokenScore: 'TokenScore',
     Transaction: 'Transaction'
   };
 
@@ -779,7 +731,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "team" | "token" | "teamToken" | "contest" | "contestToken" | "contestEntry" | "tokenScore" | "transaction"
+      modelProps: "user" | "team" | "contest" | "contestToken" | "contestEntry" | "transaction"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -928,154 +880,6 @@ export namespace Prisma {
           count: {
             args: Prisma.TeamCountArgs<ExtArgs>
             result: $Utils.Optional<TeamCountAggregateOutputType> | number
-          }
-        }
-      }
-      Token: {
-        payload: Prisma.$TokenPayload<ExtArgs>
-        fields: Prisma.TokenFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TokenFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TokenFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          findFirst: {
-            args: Prisma.TokenFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TokenFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          findMany: {
-            args: Prisma.TokenFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>[]
-          }
-          create: {
-            args: Prisma.TokenCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          createMany: {
-            args: Prisma.TokenCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TokenCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>[]
-          }
-          delete: {
-            args: Prisma.TokenDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          update: {
-            args: Prisma.TokenUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          deleteMany: {
-            args: Prisma.TokenDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TokenUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TokenUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>[]
-          }
-          upsert: {
-            args: Prisma.TokenUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenPayload>
-          }
-          aggregate: {
-            args: Prisma.TokenAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateToken>
-          }
-          groupBy: {
-            args: Prisma.TokenGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TokenGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TokenCountArgs<ExtArgs>
-            result: $Utils.Optional<TokenCountAggregateOutputType> | number
-          }
-        }
-      }
-      TeamToken: {
-        payload: Prisma.$TeamTokenPayload<ExtArgs>
-        fields: Prisma.TeamTokenFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TeamTokenFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TeamTokenFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          findFirst: {
-            args: Prisma.TeamTokenFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TeamTokenFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          findMany: {
-            args: Prisma.TeamTokenFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>[]
-          }
-          create: {
-            args: Prisma.TeamTokenCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          createMany: {
-            args: Prisma.TeamTokenCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TeamTokenCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>[]
-          }
-          delete: {
-            args: Prisma.TeamTokenDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          update: {
-            args: Prisma.TeamTokenUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          deleteMany: {
-            args: Prisma.TeamTokenDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TeamTokenUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TeamTokenUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>[]
-          }
-          upsert: {
-            args: Prisma.TeamTokenUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TeamTokenPayload>
-          }
-          aggregate: {
-            args: Prisma.TeamTokenAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTeamToken>
-          }
-          groupBy: {
-            args: Prisma.TeamTokenGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TeamTokenGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TeamTokenCountArgs<ExtArgs>
-            result: $Utils.Optional<TeamTokenCountAggregateOutputType> | number
           }
         }
       }
@@ -1301,80 +1105,6 @@ export namespace Prisma {
           }
         }
       }
-      TokenScore: {
-        payload: Prisma.$TokenScorePayload<ExtArgs>
-        fields: Prisma.TokenScoreFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TokenScoreFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TokenScoreFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          findFirst: {
-            args: Prisma.TokenScoreFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TokenScoreFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          findMany: {
-            args: Prisma.TokenScoreFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>[]
-          }
-          create: {
-            args: Prisma.TokenScoreCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          createMany: {
-            args: Prisma.TokenScoreCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TokenScoreCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>[]
-          }
-          delete: {
-            args: Prisma.TokenScoreDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          update: {
-            args: Prisma.TokenScoreUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          deleteMany: {
-            args: Prisma.TokenScoreDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TokenScoreUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TokenScoreUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>[]
-          }
-          upsert: {
-            args: Prisma.TokenScoreUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TokenScorePayload>
-          }
-          aggregate: {
-            args: Prisma.TokenScoreAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTokenScore>
-          }
-          groupBy: {
-            args: Prisma.TokenScoreGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TokenScoreGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TokenScoreCountArgs<ExtArgs>
-            result: $Utils.Optional<TokenScoreCountAggregateOutputType> | number
-          }
-        }
-      }
       Transaction: {
         payload: Prisma.$TransactionPayload<ExtArgs>
         fields: Prisma.TransactionFieldRefs
@@ -1547,12 +1277,9 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     user?: UserOmit
     team?: TeamOmit
-    token?: TokenOmit
-    teamToken?: TeamTokenOmit
     contest?: ContestOmit
     contestToken?: ContestTokenOmit
     contestEntry?: ContestEntryOmit
-    tokenScore?: TokenScoreOmit
     transaction?: TransactionOmit
   }
 
@@ -1635,13 +1362,11 @@ export namespace Prisma {
 
   export type UserCountOutputType = {
     teams: number
-    contestEntries: number
     transactions: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     teams?: boolean | UserCountOutputTypeCountTeamsArgs
-    contestEntries?: boolean | UserCountOutputTypeCountContestEntriesArgs
     transactions?: boolean | UserCountOutputTypeCountTransactionsArgs
   }
 
@@ -1666,13 +1391,6 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountContestEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ContestEntryWhereInput
-  }
-
-  /**
-   * UserCountOutputType without action
-   */
   export type UserCountOutputTypeCountTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TransactionWhereInput
   }
@@ -1683,12 +1401,10 @@ export namespace Prisma {
    */
 
   export type TeamCountOutputType = {
-    teamTokens: number
     contestEntries: number
   }
 
   export type TeamCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    teamTokens?: boolean | TeamCountOutputTypeCountTeamTokensArgs
     contestEntries?: boolean | TeamCountOutputTypeCountContestEntriesArgs
   }
 
@@ -1706,64 +1422,8 @@ export namespace Prisma {
   /**
    * TeamCountOutputType without action
    */
-  export type TeamCountOutputTypeCountTeamTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TeamTokenWhereInput
-  }
-
-  /**
-   * TeamCountOutputType without action
-   */
   export type TeamCountOutputTypeCountContestEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ContestEntryWhereInput
-  }
-
-
-  /**
-   * Count Type TokenCountOutputType
-   */
-
-  export type TokenCountOutputType = {
-    teamTokens: number
-    contestTokens: number
-    tokenScores: number
-  }
-
-  export type TokenCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    teamTokens?: boolean | TokenCountOutputTypeCountTeamTokensArgs
-    contestTokens?: boolean | TokenCountOutputTypeCountContestTokensArgs
-    tokenScores?: boolean | TokenCountOutputTypeCountTokenScoresArgs
-  }
-
-  // Custom InputTypes
-  /**
-   * TokenCountOutputType without action
-   */
-  export type TokenCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenCountOutputType
-     */
-    select?: TokenCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * TokenCountOutputType without action
-   */
-  export type TokenCountOutputTypeCountTeamTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TeamTokenWhereInput
-  }
-
-  /**
-   * TokenCountOutputType without action
-   */
-  export type TokenCountOutputTypeCountContestTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ContestTokenWhereInput
-  }
-
-  /**
-   * TokenCountOutputType without action
-   */
-  export type TokenCountOutputTypeCountTokenScoresArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenScoreWhereInput
   }
 
 
@@ -1774,13 +1434,11 @@ export namespace Prisma {
   export type ContestCountOutputType = {
     contestTokens: number
     contestEntries: number
-    tokenScores: number
   }
 
   export type ContestCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     contestTokens?: boolean | ContestCountOutputTypeCountContestTokensArgs
     contestEntries?: boolean | ContestCountOutputTypeCountContestEntriesArgs
-    tokenScores?: boolean | ContestCountOutputTypeCountTokenScoresArgs
   }
 
   // Custom InputTypes
@@ -1806,13 +1464,6 @@ export namespace Prisma {
    */
   export type ContestCountOutputTypeCountContestEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ContestEntryWhereInput
-  }
-
-  /**
-   * ContestCountOutputType without action
-   */
-  export type ContestCountOutputTypeCountTokenScoresArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenScoreWhereInput
   }
 
 
@@ -2009,7 +1660,6 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     teams?: boolean | User$teamsArgs<ExtArgs>
-    contestEntries?: boolean | User$contestEntriesArgs<ExtArgs>
     transactions?: boolean | User$transactionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -2050,7 +1700,6 @@ export namespace Prisma {
   export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "privyId" | "walletAddress" | "userName" | "email" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     teams?: boolean | User$teamsArgs<ExtArgs>
-    contestEntries?: boolean | User$contestEntriesArgs<ExtArgs>
     transactions?: boolean | User$transactionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -2061,7 +1710,6 @@ export namespace Prisma {
     name: "User"
     objects: {
       teams: Prisma.$TeamPayload<ExtArgs>[]
-      contestEntries: Prisma.$ContestEntryPayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -2468,7 +2116,6 @@ export namespace Prisma {
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     teams<T extends User$teamsArgs<ExtArgs> = {}>(args?: Subset<T, User$teamsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    contestEntries<T extends User$contestEntriesArgs<ExtArgs> = {}>(args?: Subset<T, User$contestEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends User$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, User$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2919,30 +2566,6 @@ export namespace Prisma {
   }
 
   /**
-   * User.contestEntries
-   */
-  export type User$contestEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the ContestEntry
-     */
-    select?: ContestEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the ContestEntry
-     */
-    omit?: ContestEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ContestEntryInclude<ExtArgs> | null
-    where?: ContestEntryWhereInput
-    orderBy?: ContestEntryOrderByWithRelationInput | ContestEntryOrderByWithRelationInput[]
-    cursor?: ContestEntryWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: ContestEntryScalarFieldEnum | ContestEntryScalarFieldEnum[]
-  }
-
-  /**
    * User.transactions
    */
   export type User$transactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2991,25 +2614,14 @@ export namespace Prisma {
 
   export type AggregateTeam = {
     _count: TeamCountAggregateOutputType | null
-    _avg: TeamAvgAggregateOutputType | null
-    _sum: TeamSumAggregateOutputType | null
     _min: TeamMinAggregateOutputType | null
     _max: TeamMaxAggregateOutputType | null
-  }
-
-  export type TeamAvgAggregateOutputType = {
-    teamSize: number | null
-  }
-
-  export type TeamSumAggregateOutputType = {
-    teamSize: number | null
   }
 
   export type TeamMinAggregateOutputType = {
     id: string | null
     name: string | null
     userId: string | null
-    teamSize: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3018,7 +2630,6 @@ export namespace Prisma {
     id: string | null
     name: string | null
     userId: string | null
-    teamSize: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3027,26 +2638,17 @@ export namespace Prisma {
     id: number
     name: number
     userId: number
-    teamSize: number
+    coinGeckoIds: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
 
-  export type TeamAvgAggregateInputType = {
-    teamSize?: true
-  }
-
-  export type TeamSumAggregateInputType = {
-    teamSize?: true
-  }
-
   export type TeamMinAggregateInputType = {
     id?: true
     name?: true
     userId?: true
-    teamSize?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3055,7 +2657,6 @@ export namespace Prisma {
     id?: true
     name?: true
     userId?: true
-    teamSize?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3064,7 +2665,7 @@ export namespace Prisma {
     id?: true
     name?: true
     userId?: true
-    teamSize?: true
+    coinGeckoIds?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -3108,18 +2709,6 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Select which fields to average
-    **/
-    _avg?: TeamAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: TeamSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
      * Select which fields to find the minimum value
     **/
     _min?: TeamMinAggregateInputType
@@ -3150,8 +2739,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: TeamCountAggregateInputType | true
-    _avg?: TeamAvgAggregateInputType
-    _sum?: TeamSumAggregateInputType
     _min?: TeamMinAggregateInputType
     _max?: TeamMaxAggregateInputType
   }
@@ -3160,12 +2747,10 @@ export namespace Prisma {
     id: string
     name: string
     userId: string
-    teamSize: number
+    coinGeckoIds: string[]
     createdAt: Date
     updatedAt: Date
     _count: TeamCountAggregateOutputType | null
-    _avg: TeamAvgAggregateOutputType | null
-    _sum: TeamSumAggregateOutputType | null
     _min: TeamMinAggregateOutputType | null
     _max: TeamMaxAggregateOutputType | null
   }
@@ -3188,11 +2773,10 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     userId?: boolean
-    teamSize?: boolean
+    coinGeckoIds?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
-    teamTokens?: boolean | Team$teamTokensArgs<ExtArgs>
     transaction?: boolean | Team$transactionArgs<ExtArgs>
     contestEntries?: boolean | Team$contestEntriesArgs<ExtArgs>
     _count?: boolean | TeamCountOutputTypeDefaultArgs<ExtArgs>
@@ -3202,7 +2786,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     userId?: boolean
-    teamSize?: boolean
+    coinGeckoIds?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -3212,7 +2796,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     userId?: boolean
-    teamSize?: boolean
+    coinGeckoIds?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -3222,15 +2806,14 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     userId?: boolean
-    teamSize?: boolean
+    coinGeckoIds?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TeamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "userId" | "teamSize" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
+  export type TeamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "userId" | "coinGeckoIds" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
   export type TeamInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
-    teamTokens?: boolean | Team$teamTokensArgs<ExtArgs>
     transaction?: boolean | Team$transactionArgs<ExtArgs>
     contestEntries?: boolean | Team$contestEntriesArgs<ExtArgs>
     _count?: boolean | TeamCountOutputTypeDefaultArgs<ExtArgs>
@@ -3246,7 +2829,6 @@ export namespace Prisma {
     name: "Team"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
-      teamTokens: Prisma.$TeamTokenPayload<ExtArgs>[]
       transaction: Prisma.$TransactionPayload<ExtArgs> | null
       contestEntries: Prisma.$ContestEntryPayload<ExtArgs>[]
     }
@@ -3254,7 +2836,7 @@ export namespace Prisma {
       id: string
       name: string
       userId: string
-      teamSize: number
+      coinGeckoIds: string[]
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["team"]>
@@ -3652,7 +3234,6 @@ export namespace Prisma {
   export interface Prisma__TeamClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    teamTokens<T extends Team$teamTokensArgs<ExtArgs> = {}>(args?: Subset<T, Team$teamTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transaction<T extends Team$transactionArgs<ExtArgs> = {}>(args?: Subset<T, Team$transactionArgs<ExtArgs>>): Prisma__TransactionClient<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     contestEntries<T extends Team$contestEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Team$contestEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -3687,7 +3268,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Team", 'String'>
     readonly name: FieldRef<"Team", 'String'>
     readonly userId: FieldRef<"Team", 'String'>
-    readonly teamSize: FieldRef<"Team", 'Int'>
+    readonly coinGeckoIds: FieldRef<"Team", 'String[]'>
     readonly createdAt: FieldRef<"Team", 'DateTime'>
     readonly updatedAt: FieldRef<"Team", 'DateTime'>
   }
@@ -4086,30 +3667,6 @@ export namespace Prisma {
   }
 
   /**
-   * Team.teamTokens
-   */
-  export type Team$teamTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    where?: TeamTokenWhereInput
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    cursor?: TeamTokenWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TeamTokenScalarFieldEnum | TeamTokenScalarFieldEnum[]
-  }
-
-  /**
    * Team.transaction
    */
   export type Team$transactionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4168,2198 +3725,6 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TeamInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model Token
-   */
-
-  export type AggregateToken = {
-    _count: TokenCountAggregateOutputType | null
-    _min: TokenMinAggregateOutputType | null
-    _max: TokenMaxAggregateOutputType | null
-  }
-
-  export type TokenMinAggregateOutputType = {
-    id: string | null
-    coinGeckoId: string | null
-    name: string | null
-    symbol: string | null
-    image: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type TokenMaxAggregateOutputType = {
-    id: string | null
-    coinGeckoId: string | null
-    name: string | null
-    symbol: string | null
-    image: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type TokenCountAggregateOutputType = {
-    id: number
-    coinGeckoId: number
-    name: number
-    symbol: number
-    image: number
-    createdAt: number
-    updatedAt: number
-    _all: number
-  }
-
-
-  export type TokenMinAggregateInputType = {
-    id?: true
-    coinGeckoId?: true
-    name?: true
-    symbol?: true
-    image?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type TokenMaxAggregateInputType = {
-    id?: true
-    coinGeckoId?: true
-    name?: true
-    symbol?: true
-    image?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type TokenCountAggregateInputType = {
-    id?: true
-    coinGeckoId?: true
-    name?: true
-    symbol?: true
-    image?: true
-    createdAt?: true
-    updatedAt?: true
-    _all?: true
-  }
-
-  export type TokenAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Token to aggregate.
-     */
-    where?: TokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tokens to fetch.
-     */
-    orderBy?: TokenOrderByWithRelationInput | TokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Tokens
-    **/
-    _count?: true | TokenCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TokenMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TokenMaxAggregateInputType
-  }
-
-  export type GetTokenAggregateType<T extends TokenAggregateArgs> = {
-        [P in keyof T & keyof AggregateToken]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateToken[P]>
-      : GetScalarType<T[P], AggregateToken[P]>
-  }
-
-
-
-
-  export type TokenGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenWhereInput
-    orderBy?: TokenOrderByWithAggregationInput | TokenOrderByWithAggregationInput[]
-    by: TokenScalarFieldEnum[] | TokenScalarFieldEnum
-    having?: TokenScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TokenCountAggregateInputType | true
-    _min?: TokenMinAggregateInputType
-    _max?: TokenMaxAggregateInputType
-  }
-
-  export type TokenGroupByOutputType = {
-    id: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt: Date
-    updatedAt: Date
-    _count: TokenCountAggregateOutputType | null
-    _min: TokenMinAggregateOutputType | null
-    _max: TokenMaxAggregateOutputType | null
-  }
-
-  type GetTokenGroupByPayload<T extends TokenGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TokenGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TokenGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TokenGroupByOutputType[P]>
-            : GetScalarType<T[P], TokenGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TokenSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    coinGeckoId?: boolean
-    name?: boolean
-    symbol?: boolean
-    image?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    teamTokens?: boolean | Token$teamTokensArgs<ExtArgs>
-    contestTokens?: boolean | Token$contestTokensArgs<ExtArgs>
-    tokenScores?: boolean | Token$tokenScoresArgs<ExtArgs>
-    _count?: boolean | TokenCountOutputTypeDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["token"]>
-
-  export type TokenSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    coinGeckoId?: boolean
-    name?: boolean
-    symbol?: boolean
-    image?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }, ExtArgs["result"]["token"]>
-
-  export type TokenSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    coinGeckoId?: boolean
-    name?: boolean
-    symbol?: boolean
-    image?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }, ExtArgs["result"]["token"]>
-
-  export type TokenSelectScalar = {
-    id?: boolean
-    coinGeckoId?: boolean
-    name?: boolean
-    symbol?: boolean
-    image?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }
-
-  export type TokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "coinGeckoId" | "name" | "symbol" | "image" | "createdAt" | "updatedAt", ExtArgs["result"]["token"]>
-  export type TokenInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    teamTokens?: boolean | Token$teamTokensArgs<ExtArgs>
-    contestTokens?: boolean | Token$contestTokensArgs<ExtArgs>
-    tokenScores?: boolean | Token$tokenScoresArgs<ExtArgs>
-    _count?: boolean | TokenCountOutputTypeDefaultArgs<ExtArgs>
-  }
-  export type TokenIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type TokenIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-
-  export type $TokenPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Token"
-    objects: {
-      teamTokens: Prisma.$TeamTokenPayload<ExtArgs>[]
-      contestTokens: Prisma.$ContestTokenPayload<ExtArgs>[]
-      tokenScores: Prisma.$TokenScorePayload<ExtArgs>[]
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      coinGeckoId: string
-      name: string
-      symbol: string
-      image: string
-      createdAt: Date
-      updatedAt: Date
-    }, ExtArgs["result"]["token"]>
-    composites: {}
-  }
-
-  type TokenGetPayload<S extends boolean | null | undefined | TokenDefaultArgs> = $Result.GetResult<Prisma.$TokenPayload, S>
-
-  type TokenCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TokenFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TokenCountAggregateInputType | true
-    }
-
-  export interface TokenDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Token'], meta: { name: 'Token' } }
-    /**
-     * Find zero or one Token that matches the filter.
-     * @param {TokenFindUniqueArgs} args - Arguments to find a Token
-     * @example
-     * // Get one Token
-     * const token = await prisma.token.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TokenFindUniqueArgs>(args: SelectSubset<T, TokenFindUniqueArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one Token that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TokenFindUniqueOrThrowArgs} args - Arguments to find a Token
-     * @example
-     * // Get one Token
-     * const token = await prisma.token.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TokenFindUniqueOrThrowArgs>(args: SelectSubset<T, TokenFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Token that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenFindFirstArgs} args - Arguments to find a Token
-     * @example
-     * // Get one Token
-     * const token = await prisma.token.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TokenFindFirstArgs>(args?: SelectSubset<T, TokenFindFirstArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Token that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenFindFirstOrThrowArgs} args - Arguments to find a Token
-     * @example
-     * // Get one Token
-     * const token = await prisma.token.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TokenFindFirstOrThrowArgs>(args?: SelectSubset<T, TokenFindFirstOrThrowArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more Tokens that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Tokens
-     * const tokens = await prisma.token.findMany()
-     * 
-     * // Get first 10 Tokens
-     * const tokens = await prisma.token.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const tokenWithIdOnly = await prisma.token.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TokenFindManyArgs>(args?: SelectSubset<T, TokenFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a Token.
-     * @param {TokenCreateArgs} args - Arguments to create a Token.
-     * @example
-     * // Create one Token
-     * const Token = await prisma.token.create({
-     *   data: {
-     *     // ... data to create a Token
-     *   }
-     * })
-     * 
-     */
-    create<T extends TokenCreateArgs>(args: SelectSubset<T, TokenCreateArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many Tokens.
-     * @param {TokenCreateManyArgs} args - Arguments to create many Tokens.
-     * @example
-     * // Create many Tokens
-     * const token = await prisma.token.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TokenCreateManyArgs>(args?: SelectSubset<T, TokenCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Tokens and returns the data saved in the database.
-     * @param {TokenCreateManyAndReturnArgs} args - Arguments to create many Tokens.
-     * @example
-     * // Create many Tokens
-     * const token = await prisma.token.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Tokens and only return the `id`
-     * const tokenWithIdOnly = await prisma.token.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TokenCreateManyAndReturnArgs>(args?: SelectSubset<T, TokenCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a Token.
-     * @param {TokenDeleteArgs} args - Arguments to delete one Token.
-     * @example
-     * // Delete one Token
-     * const Token = await prisma.token.delete({
-     *   where: {
-     *     // ... filter to delete one Token
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TokenDeleteArgs>(args: SelectSubset<T, TokenDeleteArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one Token.
-     * @param {TokenUpdateArgs} args - Arguments to update one Token.
-     * @example
-     * // Update one Token
-     * const token = await prisma.token.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TokenUpdateArgs>(args: SelectSubset<T, TokenUpdateArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more Tokens.
-     * @param {TokenDeleteManyArgs} args - Arguments to filter Tokens to delete.
-     * @example
-     * // Delete a few Tokens
-     * const { count } = await prisma.token.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TokenDeleteManyArgs>(args?: SelectSubset<T, TokenDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Tokens.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Tokens
-     * const token = await prisma.token.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TokenUpdateManyArgs>(args: SelectSubset<T, TokenUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Tokens and returns the data updated in the database.
-     * @param {TokenUpdateManyAndReturnArgs} args - Arguments to update many Tokens.
-     * @example
-     * // Update many Tokens
-     * const token = await prisma.token.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more Tokens and only return the `id`
-     * const tokenWithIdOnly = await prisma.token.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TokenUpdateManyAndReturnArgs>(args: SelectSubset<T, TokenUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one Token.
-     * @param {TokenUpsertArgs} args - Arguments to update or create a Token.
-     * @example
-     * // Update or create a Token
-     * const token = await prisma.token.upsert({
-     *   create: {
-     *     // ... data to create a Token
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Token we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TokenUpsertArgs>(args: SelectSubset<T, TokenUpsertArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of Tokens.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenCountArgs} args - Arguments to filter Tokens to count.
-     * @example
-     * // Count the number of Tokens
-     * const count = await prisma.token.count({
-     *   where: {
-     *     // ... the filter for the Tokens we want to count
-     *   }
-     * })
-    **/
-    count<T extends TokenCountArgs>(
-      args?: Subset<T, TokenCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TokenCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Token.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TokenAggregateArgs>(args: Subset<T, TokenAggregateArgs>): Prisma.PrismaPromise<GetTokenAggregateType<T>>
-
-    /**
-     * Group by Token.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TokenGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TokenGroupByArgs['orderBy'] }
-        : { orderBy?: TokenGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TokenGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTokenGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Token model
-   */
-  readonly fields: TokenFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Token.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TokenClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    teamTokens<T extends Token$teamTokensArgs<ExtArgs> = {}>(args?: Subset<T, Token$teamTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    contestTokens<T extends Token$contestTokensArgs<ExtArgs> = {}>(args?: Subset<T, Token$contestTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tokenScores<T extends Token$tokenScoresArgs<ExtArgs> = {}>(args?: Subset<T, Token$tokenScoresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Token model
-   */
-  interface TokenFieldRefs {
-    readonly id: FieldRef<"Token", 'String'>
-    readonly coinGeckoId: FieldRef<"Token", 'String'>
-    readonly name: FieldRef<"Token", 'String'>
-    readonly symbol: FieldRef<"Token", 'String'>
-    readonly image: FieldRef<"Token", 'String'>
-    readonly createdAt: FieldRef<"Token", 'DateTime'>
-    readonly updatedAt: FieldRef<"Token", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Token findUnique
-   */
-  export type TokenFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter, which Token to fetch.
-     */
-    where: TokenWhereUniqueInput
-  }
-
-  /**
-   * Token findUniqueOrThrow
-   */
-  export type TokenFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter, which Token to fetch.
-     */
-    where: TokenWhereUniqueInput
-  }
-
-  /**
-   * Token findFirst
-   */
-  export type TokenFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter, which Token to fetch.
-     */
-    where?: TokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tokens to fetch.
-     */
-    orderBy?: TokenOrderByWithRelationInput | TokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Tokens.
-     */
-    cursor?: TokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Tokens.
-     */
-    distinct?: TokenScalarFieldEnum | TokenScalarFieldEnum[]
-  }
-
-  /**
-   * Token findFirstOrThrow
-   */
-  export type TokenFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter, which Token to fetch.
-     */
-    where?: TokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tokens to fetch.
-     */
-    orderBy?: TokenOrderByWithRelationInput | TokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Tokens.
-     */
-    cursor?: TokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Tokens.
-     */
-    distinct?: TokenScalarFieldEnum | TokenScalarFieldEnum[]
-  }
-
-  /**
-   * Token findMany
-   */
-  export type TokenFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter, which Tokens to fetch.
-     */
-    where?: TokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tokens to fetch.
-     */
-    orderBy?: TokenOrderByWithRelationInput | TokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Tokens.
-     */
-    cursor?: TokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tokens.
-     */
-    skip?: number
-    distinct?: TokenScalarFieldEnum | TokenScalarFieldEnum[]
-  }
-
-  /**
-   * Token create
-   */
-  export type TokenCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Token.
-     */
-    data: XOR<TokenCreateInput, TokenUncheckedCreateInput>
-  }
-
-  /**
-   * Token createMany
-   */
-  export type TokenCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Tokens.
-     */
-    data: TokenCreateManyInput | TokenCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * Token createManyAndReturn
-   */
-  export type TokenCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * The data used to create many Tokens.
-     */
-    data: TokenCreateManyInput | TokenCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * Token update
-   */
-  export type TokenUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * The data needed to update a Token.
-     */
-    data: XOR<TokenUpdateInput, TokenUncheckedUpdateInput>
-    /**
-     * Choose, which Token to update.
-     */
-    where: TokenWhereUniqueInput
-  }
-
-  /**
-   * Token updateMany
-   */
-  export type TokenUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Tokens.
-     */
-    data: XOR<TokenUpdateManyMutationInput, TokenUncheckedUpdateManyInput>
-    /**
-     * Filter which Tokens to update
-     */
-    where?: TokenWhereInput
-    /**
-     * Limit how many Tokens to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Token updateManyAndReturn
-   */
-  export type TokenUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * The data used to update Tokens.
-     */
-    data: XOR<TokenUpdateManyMutationInput, TokenUncheckedUpdateManyInput>
-    /**
-     * Filter which Tokens to update
-     */
-    where?: TokenWhereInput
-    /**
-     * Limit how many Tokens to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Token upsert
-   */
-  export type TokenUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Token to update in case it exists.
-     */
-    where: TokenWhereUniqueInput
-    /**
-     * In case the Token found by the `where` argument doesn't exist, create a new Token with this data.
-     */
-    create: XOR<TokenCreateInput, TokenUncheckedCreateInput>
-    /**
-     * In case the Token was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TokenUpdateInput, TokenUncheckedUpdateInput>
-  }
-
-  /**
-   * Token delete
-   */
-  export type TokenDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-    /**
-     * Filter which Token to delete.
-     */
-    where: TokenWhereUniqueInput
-  }
-
-  /**
-   * Token deleteMany
-   */
-  export type TokenDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Tokens to delete
-     */
-    where?: TokenWhereInput
-    /**
-     * Limit how many Tokens to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * Token.teamTokens
-   */
-  export type Token$teamTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    where?: TeamTokenWhereInput
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    cursor?: TeamTokenWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TeamTokenScalarFieldEnum | TeamTokenScalarFieldEnum[]
-  }
-
-  /**
-   * Token.contestTokens
-   */
-  export type Token$contestTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the ContestToken
-     */
-    select?: ContestTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the ContestToken
-     */
-    omit?: ContestTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ContestTokenInclude<ExtArgs> | null
-    where?: ContestTokenWhereInput
-    orderBy?: ContestTokenOrderByWithRelationInput | ContestTokenOrderByWithRelationInput[]
-    cursor?: ContestTokenWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: ContestTokenScalarFieldEnum | ContestTokenScalarFieldEnum[]
-  }
-
-  /**
-   * Token.tokenScores
-   */
-  export type Token$tokenScoresArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    where?: TokenScoreWhereInput
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    cursor?: TokenScoreWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TokenScoreScalarFieldEnum | TokenScoreScalarFieldEnum[]
-  }
-
-  /**
-   * Token without action
-   */
-  export type TokenDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Token
-     */
-    select?: TokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Token
-     */
-    omit?: TokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model TeamToken
-   */
-
-  export type AggregateTeamToken = {
-    _count: TeamTokenCountAggregateOutputType | null
-    _min: TeamTokenMinAggregateOutputType | null
-    _max: TeamTokenMaxAggregateOutputType | null
-  }
-
-  export type TeamTokenMinAggregateOutputType = {
-    id: string | null
-    teamId: string | null
-    tokenId: string | null
-  }
-
-  export type TeamTokenMaxAggregateOutputType = {
-    id: string | null
-    teamId: string | null
-    tokenId: string | null
-  }
-
-  export type TeamTokenCountAggregateOutputType = {
-    id: number
-    teamId: number
-    tokenId: number
-    _all: number
-  }
-
-
-  export type TeamTokenMinAggregateInputType = {
-    id?: true
-    teamId?: true
-    tokenId?: true
-  }
-
-  export type TeamTokenMaxAggregateInputType = {
-    id?: true
-    teamId?: true
-    tokenId?: true
-  }
-
-  export type TeamTokenCountAggregateInputType = {
-    id?: true
-    teamId?: true
-    tokenId?: true
-    _all?: true
-  }
-
-  export type TeamTokenAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TeamToken to aggregate.
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TeamTokens to fetch.
-     */
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TeamTokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TeamTokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TeamTokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned TeamTokens
-    **/
-    _count?: true | TeamTokenCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TeamTokenMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TeamTokenMaxAggregateInputType
-  }
-
-  export type GetTeamTokenAggregateType<T extends TeamTokenAggregateArgs> = {
-        [P in keyof T & keyof AggregateTeamToken]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateTeamToken[P]>
-      : GetScalarType<T[P], AggregateTeamToken[P]>
-  }
-
-
-
-
-  export type TeamTokenGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TeamTokenWhereInput
-    orderBy?: TeamTokenOrderByWithAggregationInput | TeamTokenOrderByWithAggregationInput[]
-    by: TeamTokenScalarFieldEnum[] | TeamTokenScalarFieldEnum
-    having?: TeamTokenScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TeamTokenCountAggregateInputType | true
-    _min?: TeamTokenMinAggregateInputType
-    _max?: TeamTokenMaxAggregateInputType
-  }
-
-  export type TeamTokenGroupByOutputType = {
-    id: string
-    teamId: string
-    tokenId: string
-    _count: TeamTokenCountAggregateOutputType | null
-    _min: TeamTokenMinAggregateOutputType | null
-    _max: TeamTokenMaxAggregateOutputType | null
-  }
-
-  type GetTeamTokenGroupByPayload<T extends TeamTokenGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TeamTokenGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TeamTokenGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TeamTokenGroupByOutputType[P]>
-            : GetScalarType<T[P], TeamTokenGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TeamTokenSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    teamId?: boolean
-    tokenId?: boolean
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["teamToken"]>
-
-  export type TeamTokenSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    teamId?: boolean
-    tokenId?: boolean
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["teamToken"]>
-
-  export type TeamTokenSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    teamId?: boolean
-    tokenId?: boolean
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["teamToken"]>
-
-  export type TeamTokenSelectScalar = {
-    id?: boolean
-    teamId?: boolean
-    tokenId?: boolean
-  }
-
-  export type TeamTokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamId" | "tokenId", ExtArgs["result"]["teamToken"]>
-  export type TeamTokenInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-  export type TeamTokenIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-  export type TeamTokenIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    team?: boolean | TeamDefaultArgs<ExtArgs>
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-  }
-
-  export type $TeamTokenPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "TeamToken"
-    objects: {
-      team: Prisma.$TeamPayload<ExtArgs>
-      token: Prisma.$TokenPayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      teamId: string
-      tokenId: string
-    }, ExtArgs["result"]["teamToken"]>
-    composites: {}
-  }
-
-  type TeamTokenGetPayload<S extends boolean | null | undefined | TeamTokenDefaultArgs> = $Result.GetResult<Prisma.$TeamTokenPayload, S>
-
-  type TeamTokenCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TeamTokenFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TeamTokenCountAggregateInputType | true
-    }
-
-  export interface TeamTokenDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TeamToken'], meta: { name: 'TeamToken' } }
-    /**
-     * Find zero or one TeamToken that matches the filter.
-     * @param {TeamTokenFindUniqueArgs} args - Arguments to find a TeamToken
-     * @example
-     * // Get one TeamToken
-     * const teamToken = await prisma.teamToken.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TeamTokenFindUniqueArgs>(args: SelectSubset<T, TeamTokenFindUniqueArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one TeamToken that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TeamTokenFindUniqueOrThrowArgs} args - Arguments to find a TeamToken
-     * @example
-     * // Get one TeamToken
-     * const teamToken = await prisma.teamToken.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TeamTokenFindUniqueOrThrowArgs>(args: SelectSubset<T, TeamTokenFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TeamToken that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenFindFirstArgs} args - Arguments to find a TeamToken
-     * @example
-     * // Get one TeamToken
-     * const teamToken = await prisma.teamToken.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TeamTokenFindFirstArgs>(args?: SelectSubset<T, TeamTokenFindFirstArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TeamToken that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenFindFirstOrThrowArgs} args - Arguments to find a TeamToken
-     * @example
-     * // Get one TeamToken
-     * const teamToken = await prisma.teamToken.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TeamTokenFindFirstOrThrowArgs>(args?: SelectSubset<T, TeamTokenFindFirstOrThrowArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more TeamTokens that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all TeamTokens
-     * const teamTokens = await prisma.teamToken.findMany()
-     * 
-     * // Get first 10 TeamTokens
-     * const teamTokens = await prisma.teamToken.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const teamTokenWithIdOnly = await prisma.teamToken.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TeamTokenFindManyArgs>(args?: SelectSubset<T, TeamTokenFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a TeamToken.
-     * @param {TeamTokenCreateArgs} args - Arguments to create a TeamToken.
-     * @example
-     * // Create one TeamToken
-     * const TeamToken = await prisma.teamToken.create({
-     *   data: {
-     *     // ... data to create a TeamToken
-     *   }
-     * })
-     * 
-     */
-    create<T extends TeamTokenCreateArgs>(args: SelectSubset<T, TeamTokenCreateArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many TeamTokens.
-     * @param {TeamTokenCreateManyArgs} args - Arguments to create many TeamTokens.
-     * @example
-     * // Create many TeamTokens
-     * const teamToken = await prisma.teamToken.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TeamTokenCreateManyArgs>(args?: SelectSubset<T, TeamTokenCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many TeamTokens and returns the data saved in the database.
-     * @param {TeamTokenCreateManyAndReturnArgs} args - Arguments to create many TeamTokens.
-     * @example
-     * // Create many TeamTokens
-     * const teamToken = await prisma.teamToken.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many TeamTokens and only return the `id`
-     * const teamTokenWithIdOnly = await prisma.teamToken.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TeamTokenCreateManyAndReturnArgs>(args?: SelectSubset<T, TeamTokenCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a TeamToken.
-     * @param {TeamTokenDeleteArgs} args - Arguments to delete one TeamToken.
-     * @example
-     * // Delete one TeamToken
-     * const TeamToken = await prisma.teamToken.delete({
-     *   where: {
-     *     // ... filter to delete one TeamToken
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TeamTokenDeleteArgs>(args: SelectSubset<T, TeamTokenDeleteArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one TeamToken.
-     * @param {TeamTokenUpdateArgs} args - Arguments to update one TeamToken.
-     * @example
-     * // Update one TeamToken
-     * const teamToken = await prisma.teamToken.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TeamTokenUpdateArgs>(args: SelectSubset<T, TeamTokenUpdateArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more TeamTokens.
-     * @param {TeamTokenDeleteManyArgs} args - Arguments to filter TeamTokens to delete.
-     * @example
-     * // Delete a few TeamTokens
-     * const { count } = await prisma.teamToken.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TeamTokenDeleteManyArgs>(args?: SelectSubset<T, TeamTokenDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TeamTokens.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many TeamTokens
-     * const teamToken = await prisma.teamToken.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TeamTokenUpdateManyArgs>(args: SelectSubset<T, TeamTokenUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TeamTokens and returns the data updated in the database.
-     * @param {TeamTokenUpdateManyAndReturnArgs} args - Arguments to update many TeamTokens.
-     * @example
-     * // Update many TeamTokens
-     * const teamToken = await prisma.teamToken.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more TeamTokens and only return the `id`
-     * const teamTokenWithIdOnly = await prisma.teamToken.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TeamTokenUpdateManyAndReturnArgs>(args: SelectSubset<T, TeamTokenUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one TeamToken.
-     * @param {TeamTokenUpsertArgs} args - Arguments to update or create a TeamToken.
-     * @example
-     * // Update or create a TeamToken
-     * const teamToken = await prisma.teamToken.upsert({
-     *   create: {
-     *     // ... data to create a TeamToken
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the TeamToken we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TeamTokenUpsertArgs>(args: SelectSubset<T, TeamTokenUpsertArgs<ExtArgs>>): Prisma__TeamTokenClient<$Result.GetResult<Prisma.$TeamTokenPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of TeamTokens.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenCountArgs} args - Arguments to filter TeamTokens to count.
-     * @example
-     * // Count the number of TeamTokens
-     * const count = await prisma.teamToken.count({
-     *   where: {
-     *     // ... the filter for the TeamTokens we want to count
-     *   }
-     * })
-    **/
-    count<T extends TeamTokenCountArgs>(
-      args?: Subset<T, TeamTokenCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TeamTokenCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a TeamToken.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TeamTokenAggregateArgs>(args: Subset<T, TeamTokenAggregateArgs>): Prisma.PrismaPromise<GetTeamTokenAggregateType<T>>
-
-    /**
-     * Group by TeamToken.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TeamTokenGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TeamTokenGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TeamTokenGroupByArgs['orderBy'] }
-        : { orderBy?: TeamTokenGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TeamTokenGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTeamTokenGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the TeamToken model
-   */
-  readonly fields: TeamTokenFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for TeamToken.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TeamTokenClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    team<T extends TeamDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TeamDefaultArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    token<T extends TokenDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TokenDefaultArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the TeamToken model
-   */
-  interface TeamTokenFieldRefs {
-    readonly id: FieldRef<"TeamToken", 'String'>
-    readonly teamId: FieldRef<"TeamToken", 'String'>
-    readonly tokenId: FieldRef<"TeamToken", 'String'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * TeamToken findUnique
-   */
-  export type TeamTokenFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter, which TeamToken to fetch.
-     */
-    where: TeamTokenWhereUniqueInput
-  }
-
-  /**
-   * TeamToken findUniqueOrThrow
-   */
-  export type TeamTokenFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter, which TeamToken to fetch.
-     */
-    where: TeamTokenWhereUniqueInput
-  }
-
-  /**
-   * TeamToken findFirst
-   */
-  export type TeamTokenFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter, which TeamToken to fetch.
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TeamTokens to fetch.
-     */
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TeamTokens.
-     */
-    cursor?: TeamTokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TeamTokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TeamTokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TeamTokens.
-     */
-    distinct?: TeamTokenScalarFieldEnum | TeamTokenScalarFieldEnum[]
-  }
-
-  /**
-   * TeamToken findFirstOrThrow
-   */
-  export type TeamTokenFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter, which TeamToken to fetch.
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TeamTokens to fetch.
-     */
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TeamTokens.
-     */
-    cursor?: TeamTokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TeamTokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TeamTokens.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TeamTokens.
-     */
-    distinct?: TeamTokenScalarFieldEnum | TeamTokenScalarFieldEnum[]
-  }
-
-  /**
-   * TeamToken findMany
-   */
-  export type TeamTokenFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter, which TeamTokens to fetch.
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TeamTokens to fetch.
-     */
-    orderBy?: TeamTokenOrderByWithRelationInput | TeamTokenOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing TeamTokens.
-     */
-    cursor?: TeamTokenWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TeamTokens from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TeamTokens.
-     */
-    skip?: number
-    distinct?: TeamTokenScalarFieldEnum | TeamTokenScalarFieldEnum[]
-  }
-
-  /**
-   * TeamToken create
-   */
-  export type TeamTokenCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * The data needed to create a TeamToken.
-     */
-    data: XOR<TeamTokenCreateInput, TeamTokenUncheckedCreateInput>
-  }
-
-  /**
-   * TeamToken createMany
-   */
-  export type TeamTokenCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many TeamTokens.
-     */
-    data: TeamTokenCreateManyInput | TeamTokenCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * TeamToken createManyAndReturn
-   */
-  export type TeamTokenCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * The data used to create many TeamTokens.
-     */
-    data: TeamTokenCreateManyInput | TeamTokenCreateManyInput[]
-    skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TeamToken update
-   */
-  export type TeamTokenUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * The data needed to update a TeamToken.
-     */
-    data: XOR<TeamTokenUpdateInput, TeamTokenUncheckedUpdateInput>
-    /**
-     * Choose, which TeamToken to update.
-     */
-    where: TeamTokenWhereUniqueInput
-  }
-
-  /**
-   * TeamToken updateMany
-   */
-  export type TeamTokenUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update TeamTokens.
-     */
-    data: XOR<TeamTokenUpdateManyMutationInput, TeamTokenUncheckedUpdateManyInput>
-    /**
-     * Filter which TeamTokens to update
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * Limit how many TeamTokens to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * TeamToken updateManyAndReturn
-   */
-  export type TeamTokenUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * The data used to update TeamTokens.
-     */
-    data: XOR<TeamTokenUpdateManyMutationInput, TeamTokenUncheckedUpdateManyInput>
-    /**
-     * Filter which TeamTokens to update
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * Limit how many TeamTokens to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TeamToken upsert
-   */
-  export type TeamTokenUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * The filter to search for the TeamToken to update in case it exists.
-     */
-    where: TeamTokenWhereUniqueInput
-    /**
-     * In case the TeamToken found by the `where` argument doesn't exist, create a new TeamToken with this data.
-     */
-    create: XOR<TeamTokenCreateInput, TeamTokenUncheckedCreateInput>
-    /**
-     * In case the TeamToken was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TeamTokenUpdateInput, TeamTokenUncheckedUpdateInput>
-  }
-
-  /**
-   * TeamToken delete
-   */
-  export type TeamTokenDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
-    /**
-     * Filter which TeamToken to delete.
-     */
-    where: TeamTokenWhereUniqueInput
-  }
-
-  /**
-   * TeamToken deleteMany
-   */
-  export type TeamTokenDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TeamTokens to delete
-     */
-    where?: TeamTokenWhereInput
-    /**
-     * Limit how many TeamTokens to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * TeamToken without action
-   */
-  export type TeamTokenDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TeamToken
-     */
-    select?: TeamTokenSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TeamToken
-     */
-    omit?: TeamTokenOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TeamTokenInclude<ExtArgs> | null
   }
 
 
@@ -6603,7 +3968,6 @@ export namespace Prisma {
     updatedAt?: boolean
     contestTokens?: boolean | Contest$contestTokensArgs<ExtArgs>
     contestEntries?: boolean | Contest$contestEntriesArgs<ExtArgs>
-    tokenScores?: boolean | Contest$tokenScoresArgs<ExtArgs>
     _count?: boolean | ContestCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contest"]>
 
@@ -6650,7 +4014,6 @@ export namespace Prisma {
   export type ContestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     contestTokens?: boolean | Contest$contestTokensArgs<ExtArgs>
     contestEntries?: boolean | Contest$contestEntriesArgs<ExtArgs>
-    tokenScores?: boolean | Contest$tokenScoresArgs<ExtArgs>
     _count?: boolean | ContestCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ContestIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -6661,7 +4024,6 @@ export namespace Prisma {
     objects: {
       contestTokens: Prisma.$ContestTokenPayload<ExtArgs>[]
       contestEntries: Prisma.$ContestEntryPayload<ExtArgs>[]
-      tokenScores: Prisma.$TokenScorePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7070,7 +4432,6 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     contestTokens<T extends Contest$contestTokensArgs<ExtArgs> = {}>(args?: Subset<T, Contest$contestTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contestEntries<T extends Contest$contestEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Contest$contestEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tokenScores<T extends Contest$tokenScoresArgs<ExtArgs> = {}>(args?: Subset<T, Contest$tokenScoresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7546,30 +4907,6 @@ export namespace Prisma {
   }
 
   /**
-   * Contest.tokenScores
-   */
-  export type Contest$tokenScoresArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    where?: TokenScoreWhereInput
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    cursor?: TokenScoreWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TokenScoreScalarFieldEnum | TokenScoreScalarFieldEnum[]
-  }
-
-  /**
    * Contest without action
    */
   export type ContestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7594,46 +4931,102 @@ export namespace Prisma {
 
   export type AggregateContestToken = {
     _count: ContestTokenCountAggregateOutputType | null
+    _avg: ContestTokenAvgAggregateOutputType | null
+    _sum: ContestTokenSumAggregateOutputType | null
     _min: ContestTokenMinAggregateOutputType | null
     _max: ContestTokenMaxAggregateOutputType | null
   }
 
+  export type ContestTokenAvgAggregateOutputType = {
+    startPrice: Decimal | null
+    endPrice: Decimal | null
+    points: number | null
+  }
+
+  export type ContestTokenSumAggregateOutputType = {
+    startPrice: Decimal | null
+    endPrice: Decimal | null
+    points: number | null
+  }
+
   export type ContestTokenMinAggregateOutputType = {
     id: string | null
-    tokenId: string | null
+    coinGeckoId: string | null
     contestId: string | null
+    startPrice: Decimal | null
+    endPrice: Decimal | null
+    startPriceCapturedAt: Date | null
+    endPriceCapturedAt: Date | null
+    points: number | null
   }
 
   export type ContestTokenMaxAggregateOutputType = {
     id: string | null
-    tokenId: string | null
+    coinGeckoId: string | null
     contestId: string | null
+    startPrice: Decimal | null
+    endPrice: Decimal | null
+    startPriceCapturedAt: Date | null
+    endPriceCapturedAt: Date | null
+    points: number | null
   }
 
   export type ContestTokenCountAggregateOutputType = {
     id: number
-    tokenId: number
+    coinGeckoId: number
     contestId: number
+    startPrice: number
+    endPrice: number
+    startPriceCapturedAt: number
+    endPriceCapturedAt: number
+    points: number
     _all: number
   }
 
 
+  export type ContestTokenAvgAggregateInputType = {
+    startPrice?: true
+    endPrice?: true
+    points?: true
+  }
+
+  export type ContestTokenSumAggregateInputType = {
+    startPrice?: true
+    endPrice?: true
+    points?: true
+  }
+
   export type ContestTokenMinAggregateInputType = {
     id?: true
-    tokenId?: true
+    coinGeckoId?: true
     contestId?: true
+    startPrice?: true
+    endPrice?: true
+    startPriceCapturedAt?: true
+    endPriceCapturedAt?: true
+    points?: true
   }
 
   export type ContestTokenMaxAggregateInputType = {
     id?: true
-    tokenId?: true
+    coinGeckoId?: true
     contestId?: true
+    startPrice?: true
+    endPrice?: true
+    startPriceCapturedAt?: true
+    endPriceCapturedAt?: true
+    points?: true
   }
 
   export type ContestTokenCountAggregateInputType = {
     id?: true
-    tokenId?: true
+    coinGeckoId?: true
     contestId?: true
+    startPrice?: true
+    endPrice?: true
+    startPriceCapturedAt?: true
+    endPriceCapturedAt?: true
+    points?: true
     _all?: true
   }
 
@@ -7675,6 +5068,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: ContestTokenAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ContestTokenSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: ContestTokenMinAggregateInputType
@@ -7705,15 +5110,24 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: ContestTokenCountAggregateInputType | true
+    _avg?: ContestTokenAvgAggregateInputType
+    _sum?: ContestTokenSumAggregateInputType
     _min?: ContestTokenMinAggregateInputType
     _max?: ContestTokenMaxAggregateInputType
   }
 
   export type ContestTokenGroupByOutputType = {
     id: string
-    tokenId: string
+    coinGeckoId: string
     contestId: string
+    startPrice: Decimal | null
+    endPrice: Decimal | null
+    startPriceCapturedAt: Date | null
+    endPriceCapturedAt: Date | null
+    points: number
     _count: ContestTokenCountAggregateOutputType | null
+    _avg: ContestTokenAvgAggregateOutputType | null
+    _sum: ContestTokenSumAggregateOutputType | null
     _min: ContestTokenMinAggregateOutputType | null
     _max: ContestTokenMaxAggregateOutputType | null
   }
@@ -7734,58 +5148,76 @@ export namespace Prisma {
 
   export type ContestTokenSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    tokenId?: boolean
+    coinGeckoId?: boolean
     contestId?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
+    startPrice?: boolean
+    endPrice?: boolean
+    startPriceCapturedAt?: boolean
+    endPriceCapturedAt?: boolean
+    points?: boolean
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestToken"]>
 
   export type ContestTokenSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    tokenId?: boolean
+    coinGeckoId?: boolean
     contestId?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
+    startPrice?: boolean
+    endPrice?: boolean
+    startPriceCapturedAt?: boolean
+    endPriceCapturedAt?: boolean
+    points?: boolean
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestToken"]>
 
   export type ContestTokenSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    tokenId?: boolean
+    coinGeckoId?: boolean
     contestId?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
+    startPrice?: boolean
+    endPrice?: boolean
+    startPriceCapturedAt?: boolean
+    endPriceCapturedAt?: boolean
+    points?: boolean
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestToken"]>
 
   export type ContestTokenSelectScalar = {
     id?: boolean
-    tokenId?: boolean
+    coinGeckoId?: boolean
     contestId?: boolean
+    startPrice?: boolean
+    endPrice?: boolean
+    startPriceCapturedAt?: boolean
+    endPriceCapturedAt?: boolean
+    points?: boolean
   }
 
-  export type ContestTokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenId" | "contestId", ExtArgs["result"]["contestToken"]>
+  export type ContestTokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "coinGeckoId" | "contestId" | "startPrice" | "endPrice" | "startPriceCapturedAt" | "endPriceCapturedAt" | "points", ExtArgs["result"]["contestToken"]>
   export type ContestTokenInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
   export type ContestTokenIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
   export type ContestTokenIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
 
   export type $ContestTokenPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ContestToken"
     objects: {
-      token: Prisma.$TokenPayload<ExtArgs>
       contest: Prisma.$ContestPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      tokenId: string
+      coinGeckoId: string
       contestId: string
+      startPrice: Prisma.Decimal | null
+      endPrice: Prisma.Decimal | null
+      startPriceCapturedAt: Date | null
+      endPriceCapturedAt: Date | null
+      points: number
     }, ExtArgs["result"]["contestToken"]>
     composites: {}
   }
@@ -8180,7 +5612,6 @@ export namespace Prisma {
    */
   export interface Prisma__ContestTokenClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    token<T extends TokenDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TokenDefaultArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     contest<T extends ContestDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ContestDefaultArgs<ExtArgs>>): Prisma__ContestClient<$Result.GetResult<Prisma.$ContestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -8212,8 +5643,13 @@ export namespace Prisma {
    */
   interface ContestTokenFieldRefs {
     readonly id: FieldRef<"ContestToken", 'String'>
-    readonly tokenId: FieldRef<"ContestToken", 'String'>
+    readonly coinGeckoId: FieldRef<"ContestToken", 'String'>
     readonly contestId: FieldRef<"ContestToken", 'String'>
+    readonly startPrice: FieldRef<"ContestToken", 'Decimal'>
+    readonly endPrice: FieldRef<"ContestToken", 'Decimal'>
+    readonly startPriceCapturedAt: FieldRef<"ContestToken", 'DateTime'>
+    readonly endPriceCapturedAt: FieldRef<"ContestToken", 'DateTime'>
+    readonly points: FieldRef<"ContestToken", 'Int'>
   }
     
 
@@ -8650,34 +6086,28 @@ export namespace Prisma {
 
   export type ContestEntryMinAggregateOutputType = {
     id: string | null
-    userId: string | null
     teamId: string | null
     contestId: string | null
     totalPoints: number | null
     joinedAt: Date | null
-    createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type ContestEntryMaxAggregateOutputType = {
     id: string | null
-    userId: string | null
     teamId: string | null
     contestId: string | null
     totalPoints: number | null
     joinedAt: Date | null
-    createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type ContestEntryCountAggregateOutputType = {
     id: number
-    userId: number
     teamId: number
     contestId: number
     totalPoints: number
     joinedAt: number
-    createdAt: number
     updatedAt: number
     _all: number
   }
@@ -8693,34 +6123,28 @@ export namespace Prisma {
 
   export type ContestEntryMinAggregateInputType = {
     id?: true
-    userId?: true
     teamId?: true
     contestId?: true
     totalPoints?: true
     joinedAt?: true
-    createdAt?: true
     updatedAt?: true
   }
 
   export type ContestEntryMaxAggregateInputType = {
     id?: true
-    userId?: true
     teamId?: true
     contestId?: true
     totalPoints?: true
     joinedAt?: true
-    createdAt?: true
     updatedAt?: true
   }
 
   export type ContestEntryCountAggregateInputType = {
     id?: true
-    userId?: true
     teamId?: true
     contestId?: true
     totalPoints?: true
     joinedAt?: true
-    createdAt?: true
     updatedAt?: true
     _all?: true
   }
@@ -8813,12 +6237,10 @@ export namespace Prisma {
 
   export type ContestEntryGroupByOutputType = {
     id: string
-    userId: string
     teamId: string
     contestId: string
     totalPoints: number
     joinedAt: Date
-    createdAt: Date
     updatedAt: Date
     _count: ContestEntryCountAggregateOutputType | null
     _avg: ContestEntryAvgAggregateOutputType | null
@@ -8843,70 +6265,56 @@ export namespace Prisma {
 
   export type ContestEntrySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     teamId?: boolean
     contestId?: boolean
     totalPoints?: boolean
     joinedAt?: boolean
-    createdAt?: boolean
     updatedAt?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestEntry"]>
 
   export type ContestEntrySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     teamId?: boolean
     contestId?: boolean
     totalPoints?: boolean
     joinedAt?: boolean
-    createdAt?: boolean
     updatedAt?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestEntry"]>
 
   export type ContestEntrySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     teamId?: boolean
     contestId?: boolean
     totalPoints?: boolean
     joinedAt?: boolean
-    createdAt?: boolean
     updatedAt?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contestEntry"]>
 
   export type ContestEntrySelectScalar = {
     id?: boolean
-    userId?: boolean
     teamId?: boolean
     contestId?: boolean
     totalPoints?: boolean
     joinedAt?: boolean
-    createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ContestEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "teamId" | "contestId" | "totalPoints" | "joinedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["contestEntry"]>
+  export type ContestEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamId" | "contestId" | "totalPoints" | "joinedAt" | "updatedAt", ExtArgs["result"]["contestEntry"]>
   export type ContestEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
   export type ContestEntryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
   export type ContestEntryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
     team?: boolean | TeamDefaultArgs<ExtArgs>
     contest?: boolean | ContestDefaultArgs<ExtArgs>
   }
@@ -8914,18 +6322,15 @@ export namespace Prisma {
   export type $ContestEntryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ContestEntry"
     objects: {
-      user: Prisma.$UserPayload<ExtArgs>
       team: Prisma.$TeamPayload<ExtArgs>
       contest: Prisma.$ContestPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      userId: string
       teamId: string
       contestId: string
       totalPoints: number
       joinedAt: Date
-      createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["contestEntry"]>
     composites: {}
@@ -9321,7 +6726,6 @@ export namespace Prisma {
    */
   export interface Prisma__ContestEntryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     team<T extends TeamDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TeamDefaultArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     contest<T extends ContestDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ContestDefaultArgs<ExtArgs>>): Prisma__ContestClient<$Result.GetResult<Prisma.$ContestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
@@ -9354,12 +6758,10 @@ export namespace Prisma {
    */
   interface ContestEntryFieldRefs {
     readonly id: FieldRef<"ContestEntry", 'String'>
-    readonly userId: FieldRef<"ContestEntry", 'String'>
     readonly teamId: FieldRef<"ContestEntry", 'String'>
     readonly contestId: FieldRef<"ContestEntry", 'String'>
     readonly totalPoints: FieldRef<"ContestEntry", 'Int'>
     readonly joinedAt: FieldRef<"ContestEntry", 'DateTime'>
-    readonly createdAt: FieldRef<"ContestEntry", 'DateTime'>
     readonly updatedAt: FieldRef<"ContestEntry", 'DateTime'>
   }
     
@@ -9772,1119 +7174,6 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ContestEntryInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model TokenScore
-   */
-
-  export type AggregateTokenScore = {
-    _count: TokenScoreCountAggregateOutputType | null
-    _avg: TokenScoreAvgAggregateOutputType | null
-    _sum: TokenScoreSumAggregateOutputType | null
-    _min: TokenScoreMinAggregateOutputType | null
-    _max: TokenScoreMaxAggregateOutputType | null
-  }
-
-  export type TokenScoreAvgAggregateOutputType = {
-    points: number | null
-  }
-
-  export type TokenScoreSumAggregateOutputType = {
-    points: number | null
-  }
-
-  export type TokenScoreMinAggregateOutputType = {
-    id: string | null
-    tokenId: string | null
-    contestId: string | null
-    points: number | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type TokenScoreMaxAggregateOutputType = {
-    id: string | null
-    tokenId: string | null
-    contestId: string | null
-    points: number | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type TokenScoreCountAggregateOutputType = {
-    id: number
-    tokenId: number
-    contestId: number
-    points: number
-    createdAt: number
-    updatedAt: number
-    _all: number
-  }
-
-
-  export type TokenScoreAvgAggregateInputType = {
-    points?: true
-  }
-
-  export type TokenScoreSumAggregateInputType = {
-    points?: true
-  }
-
-  export type TokenScoreMinAggregateInputType = {
-    id?: true
-    tokenId?: true
-    contestId?: true
-    points?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type TokenScoreMaxAggregateInputType = {
-    id?: true
-    tokenId?: true
-    contestId?: true
-    points?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type TokenScoreCountAggregateInputType = {
-    id?: true
-    tokenId?: true
-    contestId?: true
-    points?: true
-    createdAt?: true
-    updatedAt?: true
-    _all?: true
-  }
-
-  export type TokenScoreAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TokenScore to aggregate.
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenScores to fetch.
-     */
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TokenScoreWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenScores from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenScores.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned TokenScores
-    **/
-    _count?: true | TokenScoreCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: TokenScoreAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: TokenScoreSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TokenScoreMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TokenScoreMaxAggregateInputType
-  }
-
-  export type GetTokenScoreAggregateType<T extends TokenScoreAggregateArgs> = {
-        [P in keyof T & keyof AggregateTokenScore]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateTokenScore[P]>
-      : GetScalarType<T[P], AggregateTokenScore[P]>
-  }
-
-
-
-
-  export type TokenScoreGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TokenScoreWhereInput
-    orderBy?: TokenScoreOrderByWithAggregationInput | TokenScoreOrderByWithAggregationInput[]
-    by: TokenScoreScalarFieldEnum[] | TokenScoreScalarFieldEnum
-    having?: TokenScoreScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TokenScoreCountAggregateInputType | true
-    _avg?: TokenScoreAvgAggregateInputType
-    _sum?: TokenScoreSumAggregateInputType
-    _min?: TokenScoreMinAggregateInputType
-    _max?: TokenScoreMaxAggregateInputType
-  }
-
-  export type TokenScoreGroupByOutputType = {
-    id: string
-    tokenId: string
-    contestId: string
-    points: number
-    createdAt: Date
-    updatedAt: Date
-    _count: TokenScoreCountAggregateOutputType | null
-    _avg: TokenScoreAvgAggregateOutputType | null
-    _sum: TokenScoreSumAggregateOutputType | null
-    _min: TokenScoreMinAggregateOutputType | null
-    _max: TokenScoreMaxAggregateOutputType | null
-  }
-
-  type GetTokenScoreGroupByPayload<T extends TokenScoreGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TokenScoreGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TokenScoreGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TokenScoreGroupByOutputType[P]>
-            : GetScalarType<T[P], TokenScoreGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TokenScoreSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    contestId?: boolean
-    points?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenScore"]>
-
-  export type TokenScoreSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    contestId?: boolean
-    points?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenScore"]>
-
-  export type TokenScoreSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tokenId?: boolean
-    contestId?: boolean
-    points?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tokenScore"]>
-
-  export type TokenScoreSelectScalar = {
-    id?: boolean
-    tokenId?: boolean
-    contestId?: boolean
-    points?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }
-
-  export type TokenScoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenId" | "contestId" | "points" | "createdAt" | "updatedAt", ExtArgs["result"]["tokenScore"]>
-  export type TokenScoreInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }
-  export type TokenScoreIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }
-  export type TokenScoreIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    token?: boolean | TokenDefaultArgs<ExtArgs>
-    contest?: boolean | ContestDefaultArgs<ExtArgs>
-  }
-
-  export type $TokenScorePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "TokenScore"
-    objects: {
-      token: Prisma.$TokenPayload<ExtArgs>
-      contest: Prisma.$ContestPayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      tokenId: string
-      contestId: string
-      points: number
-      createdAt: Date
-      updatedAt: Date
-    }, ExtArgs["result"]["tokenScore"]>
-    composites: {}
-  }
-
-  type TokenScoreGetPayload<S extends boolean | null | undefined | TokenScoreDefaultArgs> = $Result.GetResult<Prisma.$TokenScorePayload, S>
-
-  type TokenScoreCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TokenScoreFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TokenScoreCountAggregateInputType | true
-    }
-
-  export interface TokenScoreDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TokenScore'], meta: { name: 'TokenScore' } }
-    /**
-     * Find zero or one TokenScore that matches the filter.
-     * @param {TokenScoreFindUniqueArgs} args - Arguments to find a TokenScore
-     * @example
-     * // Get one TokenScore
-     * const tokenScore = await prisma.tokenScore.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TokenScoreFindUniqueArgs>(args: SelectSubset<T, TokenScoreFindUniqueArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one TokenScore that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TokenScoreFindUniqueOrThrowArgs} args - Arguments to find a TokenScore
-     * @example
-     * // Get one TokenScore
-     * const tokenScore = await prisma.tokenScore.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TokenScoreFindUniqueOrThrowArgs>(args: SelectSubset<T, TokenScoreFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TokenScore that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreFindFirstArgs} args - Arguments to find a TokenScore
-     * @example
-     * // Get one TokenScore
-     * const tokenScore = await prisma.tokenScore.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TokenScoreFindFirstArgs>(args?: SelectSubset<T, TokenScoreFindFirstArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TokenScore that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreFindFirstOrThrowArgs} args - Arguments to find a TokenScore
-     * @example
-     * // Get one TokenScore
-     * const tokenScore = await prisma.tokenScore.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TokenScoreFindFirstOrThrowArgs>(args?: SelectSubset<T, TokenScoreFindFirstOrThrowArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more TokenScores that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all TokenScores
-     * const tokenScores = await prisma.tokenScore.findMany()
-     * 
-     * // Get first 10 TokenScores
-     * const tokenScores = await prisma.tokenScore.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const tokenScoreWithIdOnly = await prisma.tokenScore.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TokenScoreFindManyArgs>(args?: SelectSubset<T, TokenScoreFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a TokenScore.
-     * @param {TokenScoreCreateArgs} args - Arguments to create a TokenScore.
-     * @example
-     * // Create one TokenScore
-     * const TokenScore = await prisma.tokenScore.create({
-     *   data: {
-     *     // ... data to create a TokenScore
-     *   }
-     * })
-     * 
-     */
-    create<T extends TokenScoreCreateArgs>(args: SelectSubset<T, TokenScoreCreateArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many TokenScores.
-     * @param {TokenScoreCreateManyArgs} args - Arguments to create many TokenScores.
-     * @example
-     * // Create many TokenScores
-     * const tokenScore = await prisma.tokenScore.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TokenScoreCreateManyArgs>(args?: SelectSubset<T, TokenScoreCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many TokenScores and returns the data saved in the database.
-     * @param {TokenScoreCreateManyAndReturnArgs} args - Arguments to create many TokenScores.
-     * @example
-     * // Create many TokenScores
-     * const tokenScore = await prisma.tokenScore.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many TokenScores and only return the `id`
-     * const tokenScoreWithIdOnly = await prisma.tokenScore.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TokenScoreCreateManyAndReturnArgs>(args?: SelectSubset<T, TokenScoreCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a TokenScore.
-     * @param {TokenScoreDeleteArgs} args - Arguments to delete one TokenScore.
-     * @example
-     * // Delete one TokenScore
-     * const TokenScore = await prisma.tokenScore.delete({
-     *   where: {
-     *     // ... filter to delete one TokenScore
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TokenScoreDeleteArgs>(args: SelectSubset<T, TokenScoreDeleteArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one TokenScore.
-     * @param {TokenScoreUpdateArgs} args - Arguments to update one TokenScore.
-     * @example
-     * // Update one TokenScore
-     * const tokenScore = await prisma.tokenScore.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TokenScoreUpdateArgs>(args: SelectSubset<T, TokenScoreUpdateArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more TokenScores.
-     * @param {TokenScoreDeleteManyArgs} args - Arguments to filter TokenScores to delete.
-     * @example
-     * // Delete a few TokenScores
-     * const { count } = await prisma.tokenScore.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TokenScoreDeleteManyArgs>(args?: SelectSubset<T, TokenScoreDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TokenScores.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many TokenScores
-     * const tokenScore = await prisma.tokenScore.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TokenScoreUpdateManyArgs>(args: SelectSubset<T, TokenScoreUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TokenScores and returns the data updated in the database.
-     * @param {TokenScoreUpdateManyAndReturnArgs} args - Arguments to update many TokenScores.
-     * @example
-     * // Update many TokenScores
-     * const tokenScore = await prisma.tokenScore.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more TokenScores and only return the `id`
-     * const tokenScoreWithIdOnly = await prisma.tokenScore.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TokenScoreUpdateManyAndReturnArgs>(args: SelectSubset<T, TokenScoreUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one TokenScore.
-     * @param {TokenScoreUpsertArgs} args - Arguments to update or create a TokenScore.
-     * @example
-     * // Update or create a TokenScore
-     * const tokenScore = await prisma.tokenScore.upsert({
-     *   create: {
-     *     // ... data to create a TokenScore
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the TokenScore we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TokenScoreUpsertArgs>(args: SelectSubset<T, TokenScoreUpsertArgs<ExtArgs>>): Prisma__TokenScoreClient<$Result.GetResult<Prisma.$TokenScorePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of TokenScores.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreCountArgs} args - Arguments to filter TokenScores to count.
-     * @example
-     * // Count the number of TokenScores
-     * const count = await prisma.tokenScore.count({
-     *   where: {
-     *     // ... the filter for the TokenScores we want to count
-     *   }
-     * })
-    **/
-    count<T extends TokenScoreCountArgs>(
-      args?: Subset<T, TokenScoreCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TokenScoreCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a TokenScore.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TokenScoreAggregateArgs>(args: Subset<T, TokenScoreAggregateArgs>): Prisma.PrismaPromise<GetTokenScoreAggregateType<T>>
-
-    /**
-     * Group by TokenScore.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TokenScoreGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TokenScoreGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TokenScoreGroupByArgs['orderBy'] }
-        : { orderBy?: TokenScoreGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TokenScoreGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTokenScoreGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the TokenScore model
-   */
-  readonly fields: TokenScoreFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for TokenScore.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TokenScoreClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    token<T extends TokenDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TokenDefaultArgs<ExtArgs>>): Prisma__TokenClient<$Result.GetResult<Prisma.$TokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    contest<T extends ContestDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ContestDefaultArgs<ExtArgs>>): Prisma__ContestClient<$Result.GetResult<Prisma.$ContestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the TokenScore model
-   */
-  interface TokenScoreFieldRefs {
-    readonly id: FieldRef<"TokenScore", 'String'>
-    readonly tokenId: FieldRef<"TokenScore", 'String'>
-    readonly contestId: FieldRef<"TokenScore", 'String'>
-    readonly points: FieldRef<"TokenScore", 'Int'>
-    readonly createdAt: FieldRef<"TokenScore", 'DateTime'>
-    readonly updatedAt: FieldRef<"TokenScore", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * TokenScore findUnique
-   */
-  export type TokenScoreFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenScore to fetch.
-     */
-    where: TokenScoreWhereUniqueInput
-  }
-
-  /**
-   * TokenScore findUniqueOrThrow
-   */
-  export type TokenScoreFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenScore to fetch.
-     */
-    where: TokenScoreWhereUniqueInput
-  }
-
-  /**
-   * TokenScore findFirst
-   */
-  export type TokenScoreFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenScore to fetch.
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenScores to fetch.
-     */
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TokenScores.
-     */
-    cursor?: TokenScoreWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenScores from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenScores.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TokenScores.
-     */
-    distinct?: TokenScoreScalarFieldEnum | TokenScoreScalarFieldEnum[]
-  }
-
-  /**
-   * TokenScore findFirstOrThrow
-   */
-  export type TokenScoreFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenScore to fetch.
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenScores to fetch.
-     */
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TokenScores.
-     */
-    cursor?: TokenScoreWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenScores from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenScores.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TokenScores.
-     */
-    distinct?: TokenScoreScalarFieldEnum | TokenScoreScalarFieldEnum[]
-  }
-
-  /**
-   * TokenScore findMany
-   */
-  export type TokenScoreFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter, which TokenScores to fetch.
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TokenScores to fetch.
-     */
-    orderBy?: TokenScoreOrderByWithRelationInput | TokenScoreOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing TokenScores.
-     */
-    cursor?: TokenScoreWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TokenScores from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TokenScores.
-     */
-    skip?: number
-    distinct?: TokenScoreScalarFieldEnum | TokenScoreScalarFieldEnum[]
-  }
-
-  /**
-   * TokenScore create
-   */
-  export type TokenScoreCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * The data needed to create a TokenScore.
-     */
-    data: XOR<TokenScoreCreateInput, TokenScoreUncheckedCreateInput>
-  }
-
-  /**
-   * TokenScore createMany
-   */
-  export type TokenScoreCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many TokenScores.
-     */
-    data: TokenScoreCreateManyInput | TokenScoreCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * TokenScore createManyAndReturn
-   */
-  export type TokenScoreCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * The data used to create many TokenScores.
-     */
-    data: TokenScoreCreateManyInput | TokenScoreCreateManyInput[]
-    skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TokenScore update
-   */
-  export type TokenScoreUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * The data needed to update a TokenScore.
-     */
-    data: XOR<TokenScoreUpdateInput, TokenScoreUncheckedUpdateInput>
-    /**
-     * Choose, which TokenScore to update.
-     */
-    where: TokenScoreWhereUniqueInput
-  }
-
-  /**
-   * TokenScore updateMany
-   */
-  export type TokenScoreUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update TokenScores.
-     */
-    data: XOR<TokenScoreUpdateManyMutationInput, TokenScoreUncheckedUpdateManyInput>
-    /**
-     * Filter which TokenScores to update
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * Limit how many TokenScores to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * TokenScore updateManyAndReturn
-   */
-  export type TokenScoreUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * The data used to update TokenScores.
-     */
-    data: XOR<TokenScoreUpdateManyMutationInput, TokenScoreUncheckedUpdateManyInput>
-    /**
-     * Filter which TokenScores to update
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * Limit how many TokenScores to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TokenScore upsert
-   */
-  export type TokenScoreUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * The filter to search for the TokenScore to update in case it exists.
-     */
-    where: TokenScoreWhereUniqueInput
-    /**
-     * In case the TokenScore found by the `where` argument doesn't exist, create a new TokenScore with this data.
-     */
-    create: XOR<TokenScoreCreateInput, TokenScoreUncheckedCreateInput>
-    /**
-     * In case the TokenScore was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TokenScoreUpdateInput, TokenScoreUncheckedUpdateInput>
-  }
-
-  /**
-   * TokenScore delete
-   */
-  export type TokenScoreDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
-    /**
-     * Filter which TokenScore to delete.
-     */
-    where: TokenScoreWhereUniqueInput
-  }
-
-  /**
-   * TokenScore deleteMany
-   */
-  export type TokenScoreDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TokenScores to delete
-     */
-    where?: TokenScoreWhereInput
-    /**
-     * Limit how many TokenScores to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * TokenScore without action
-   */
-  export type TokenScoreDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TokenScore
-     */
-    select?: TokenScoreSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TokenScore
-     */
-    omit?: TokenScoreOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TokenScoreInclude<ExtArgs> | null
   }
 
 
@@ -12072,34 +8361,12 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     userId: 'userId',
-    teamSize: 'teamSize',
+    coinGeckoIds: 'coinGeckoIds',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type TeamScalarFieldEnum = (typeof TeamScalarFieldEnum)[keyof typeof TeamScalarFieldEnum]
-
-
-  export const TokenScalarFieldEnum: {
-    id: 'id',
-    coinGeckoId: 'coinGeckoId',
-    name: 'name',
-    symbol: 'symbol',
-    image: 'image',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  };
-
-  export type TokenScalarFieldEnum = (typeof TokenScalarFieldEnum)[keyof typeof TokenScalarFieldEnum]
-
-
-  export const TeamTokenScalarFieldEnum: {
-    id: 'id',
-    teamId: 'teamId',
-    tokenId: 'tokenId'
-  };
-
-  export type TeamTokenScalarFieldEnum = (typeof TeamTokenScalarFieldEnum)[keyof typeof TeamTokenScalarFieldEnum]
 
 
   export const ContestScalarFieldEnum: {
@@ -12120,8 +8387,13 @@ export namespace Prisma {
 
   export const ContestTokenScalarFieldEnum: {
     id: 'id',
-    tokenId: 'tokenId',
-    contestId: 'contestId'
+    coinGeckoId: 'coinGeckoId',
+    contestId: 'contestId',
+    startPrice: 'startPrice',
+    endPrice: 'endPrice',
+    startPriceCapturedAt: 'startPriceCapturedAt',
+    endPriceCapturedAt: 'endPriceCapturedAt',
+    points: 'points'
   };
 
   export type ContestTokenScalarFieldEnum = (typeof ContestTokenScalarFieldEnum)[keyof typeof ContestTokenScalarFieldEnum]
@@ -12129,28 +8401,14 @@ export namespace Prisma {
 
   export const ContestEntryScalarFieldEnum: {
     id: 'id',
-    userId: 'userId',
     teamId: 'teamId',
     contestId: 'contestId',
     totalPoints: 'totalPoints',
     joinedAt: 'joinedAt',
-    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type ContestEntryScalarFieldEnum = (typeof ContestEntryScalarFieldEnum)[keyof typeof ContestEntryScalarFieldEnum]
-
-
-  export const TokenScoreScalarFieldEnum: {
-    id: 'id',
-    tokenId: 'tokenId',
-    contestId: 'contestId',
-    points: 'points',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  };
-
-  export type TokenScoreScalarFieldEnum = (typeof TokenScoreScalarFieldEnum)[keyof typeof TokenScoreScalarFieldEnum]
 
 
   export const TransactionScalarFieldEnum: {
@@ -12226,20 +8484,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int[]'
-   */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-  /**
    * Reference to a field of type 'ContestFormat'
    */
   export type EnumContestFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContestFormat'>
@@ -12254,6 +8498,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'ContestStatus'
    */
   export type EnumContestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContestStatus'>
@@ -12264,6 +8522,20 @@ export namespace Prisma {
    * Reference to a field of type 'ContestStatus[]'
    */
   export type ListEnumContestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContestStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Decimal'
+   */
+  export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+  /**
+   * Reference to a field of type 'Decimal[]'
+   */
+  export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
 
@@ -12325,7 +8597,6 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     teams?: TeamListRelationFilter
-    contestEntries?: ContestEntryListRelationFilter
     transactions?: TransactionListRelationFilter
   }
 
@@ -12339,7 +8610,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     teams?: TeamOrderByRelationAggregateInput
-    contestEntries?: ContestEntryOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
   }
 
@@ -12356,7 +8626,6 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     teams?: TeamListRelationFilter
-    contestEntries?: ContestEntryListRelationFilter
     transactions?: TransactionListRelationFilter
   }, "id" | "privyId" | "walletAddress" | "userName" | "email">
 
@@ -12395,11 +8664,10 @@ export namespace Prisma {
     id?: StringFilter<"Team"> | string
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
-    teamSize?: IntFilter<"Team"> | number
+    coinGeckoIds?: StringNullableListFilter<"Team">
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    teamTokens?: TeamTokenListRelationFilter
     transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
     contestEntries?: ContestEntryListRelationFilter
   }
@@ -12408,11 +8676,10 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     userId?: SortOrder
-    teamSize?: SortOrder
+    coinGeckoIds?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
-    teamTokens?: TeamTokenOrderByRelationAggregateInput
     transaction?: TransactionOrderByWithRelationInput
     contestEntries?: ContestEntryOrderByRelationAggregateInput
   }
@@ -12424,11 +8691,10 @@ export namespace Prisma {
     NOT?: TeamWhereInput | TeamWhereInput[]
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
-    teamSize?: IntFilter<"Team"> | number
+    coinGeckoIds?: StringNullableListFilter<"Team">
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    teamTokens?: TeamTokenListRelationFilter
     transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
     contestEntries?: ContestEntryListRelationFilter
   }, "id">
@@ -12437,14 +8703,12 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     userId?: SortOrder
-    teamSize?: SortOrder
+    coinGeckoIds?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TeamCountOrderByAggregateInput
-    _avg?: TeamAvgOrderByAggregateInput
     _max?: TeamMaxOrderByAggregateInput
     _min?: TeamMinOrderByAggregateInput
-    _sum?: TeamSumOrderByAggregateInput
   }
 
   export type TeamScalarWhereWithAggregatesInput = {
@@ -12454,129 +8718,9 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Team"> | string
     name?: StringWithAggregatesFilter<"Team"> | string
     userId?: StringWithAggregatesFilter<"Team"> | string
-    teamSize?: IntWithAggregatesFilter<"Team"> | number
+    coinGeckoIds?: StringNullableListFilter<"Team">
     createdAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
-  }
-
-  export type TokenWhereInput = {
-    AND?: TokenWhereInput | TokenWhereInput[]
-    OR?: TokenWhereInput[]
-    NOT?: TokenWhereInput | TokenWhereInput[]
-    id?: StringFilter<"Token"> | string
-    coinGeckoId?: StringFilter<"Token"> | string
-    name?: StringFilter<"Token"> | string
-    symbol?: StringFilter<"Token"> | string
-    image?: StringFilter<"Token"> | string
-    createdAt?: DateTimeFilter<"Token"> | Date | string
-    updatedAt?: DateTimeFilter<"Token"> | Date | string
-    teamTokens?: TeamTokenListRelationFilter
-    contestTokens?: ContestTokenListRelationFilter
-    tokenScores?: TokenScoreListRelationFilter
-  }
-
-  export type TokenOrderByWithRelationInput = {
-    id?: SortOrder
-    coinGeckoId?: SortOrder
-    name?: SortOrder
-    symbol?: SortOrder
-    image?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    teamTokens?: TeamTokenOrderByRelationAggregateInput
-    contestTokens?: ContestTokenOrderByRelationAggregateInput
-    tokenScores?: TokenScoreOrderByRelationAggregateInput
-  }
-
-  export type TokenWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    coinGeckoId?: string
-    AND?: TokenWhereInput | TokenWhereInput[]
-    OR?: TokenWhereInput[]
-    NOT?: TokenWhereInput | TokenWhereInput[]
-    name?: StringFilter<"Token"> | string
-    symbol?: StringFilter<"Token"> | string
-    image?: StringFilter<"Token"> | string
-    createdAt?: DateTimeFilter<"Token"> | Date | string
-    updatedAt?: DateTimeFilter<"Token"> | Date | string
-    teamTokens?: TeamTokenListRelationFilter
-    contestTokens?: ContestTokenListRelationFilter
-    tokenScores?: TokenScoreListRelationFilter
-  }, "id" | "coinGeckoId">
-
-  export type TokenOrderByWithAggregationInput = {
-    id?: SortOrder
-    coinGeckoId?: SortOrder
-    name?: SortOrder
-    symbol?: SortOrder
-    image?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    _count?: TokenCountOrderByAggregateInput
-    _max?: TokenMaxOrderByAggregateInput
-    _min?: TokenMinOrderByAggregateInput
-  }
-
-  export type TokenScalarWhereWithAggregatesInput = {
-    AND?: TokenScalarWhereWithAggregatesInput | TokenScalarWhereWithAggregatesInput[]
-    OR?: TokenScalarWhereWithAggregatesInput[]
-    NOT?: TokenScalarWhereWithAggregatesInput | TokenScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"Token"> | string
-    coinGeckoId?: StringWithAggregatesFilter<"Token"> | string
-    name?: StringWithAggregatesFilter<"Token"> | string
-    symbol?: StringWithAggregatesFilter<"Token"> | string
-    image?: StringWithAggregatesFilter<"Token"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Token"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Token"> | Date | string
-  }
-
-  export type TeamTokenWhereInput = {
-    AND?: TeamTokenWhereInput | TeamTokenWhereInput[]
-    OR?: TeamTokenWhereInput[]
-    NOT?: TeamTokenWhereInput | TeamTokenWhereInput[]
-    id?: StringFilter<"TeamToken"> | string
-    teamId?: StringFilter<"TeamToken"> | string
-    tokenId?: StringFilter<"TeamToken"> | string
-    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-  }
-
-  export type TeamTokenOrderByWithRelationInput = {
-    id?: SortOrder
-    teamId?: SortOrder
-    tokenId?: SortOrder
-    team?: TeamOrderByWithRelationInput
-    token?: TokenOrderByWithRelationInput
-  }
-
-  export type TeamTokenWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    teamId_tokenId?: TeamTokenTeamIdTokenIdCompoundUniqueInput
-    AND?: TeamTokenWhereInput | TeamTokenWhereInput[]
-    OR?: TeamTokenWhereInput[]
-    NOT?: TeamTokenWhereInput | TeamTokenWhereInput[]
-    teamId?: StringFilter<"TeamToken"> | string
-    tokenId?: StringFilter<"TeamToken"> | string
-    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-  }, "id" | "teamId_tokenId">
-
-  export type TeamTokenOrderByWithAggregationInput = {
-    id?: SortOrder
-    teamId?: SortOrder
-    tokenId?: SortOrder
-    _count?: TeamTokenCountOrderByAggregateInput
-    _max?: TeamTokenMaxOrderByAggregateInput
-    _min?: TeamTokenMinOrderByAggregateInput
-  }
-
-  export type TeamTokenScalarWhereWithAggregatesInput = {
-    AND?: TeamTokenScalarWhereWithAggregatesInput | TeamTokenScalarWhereWithAggregatesInput[]
-    OR?: TeamTokenScalarWhereWithAggregatesInput[]
-    NOT?: TeamTokenScalarWhereWithAggregatesInput | TeamTokenScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"TeamToken"> | string
-    teamId?: StringWithAggregatesFilter<"TeamToken"> | string
-    tokenId?: StringWithAggregatesFilter<"TeamToken"> | string
   }
 
   export type ContestWhereInput = {
@@ -12595,7 +8739,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Contest"> | Date | string
     contestTokens?: ContestTokenListRelationFilter
     contestEntries?: ContestEntryListRelationFilter
-    tokenScores?: TokenScoreListRelationFilter
   }
 
   export type ContestOrderByWithRelationInput = {
@@ -12611,7 +8754,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
     contestTokens?: ContestTokenOrderByRelationAggregateInput
     contestEntries?: ContestEntryOrderByRelationAggregateInput
-    tokenScores?: TokenScoreOrderByRelationAggregateInput
   }
 
   export type ContestWhereUniqueInput = Prisma.AtLeast<{
@@ -12630,7 +8772,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Contest"> | Date | string
     contestTokens?: ContestTokenListRelationFilter
     contestEntries?: ContestEntryListRelationFilter
-    tokenScores?: TokenScoreListRelationFilter
   }, "id" | "onChainAddress">
 
   export type ContestOrderByWithAggregationInput = {
@@ -12672,39 +8813,58 @@ export namespace Prisma {
     OR?: ContestTokenWhereInput[]
     NOT?: ContestTokenWhereInput | ContestTokenWhereInput[]
     id?: StringFilter<"ContestToken"> | string
-    tokenId?: StringFilter<"ContestToken"> | string
+    coinGeckoId?: StringFilter<"ContestToken"> | string
     contestId?: StringFilter<"ContestToken"> | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
+    startPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    endPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    endPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    points?: IntFilter<"ContestToken"> | number
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
   }
 
   export type ContestTokenOrderByWithRelationInput = {
     id?: SortOrder
-    tokenId?: SortOrder
+    coinGeckoId?: SortOrder
     contestId?: SortOrder
-    token?: TokenOrderByWithRelationInput
+    startPrice?: SortOrderInput | SortOrder
+    endPrice?: SortOrderInput | SortOrder
+    startPriceCapturedAt?: SortOrderInput | SortOrder
+    endPriceCapturedAt?: SortOrderInput | SortOrder
+    points?: SortOrder
     contest?: ContestOrderByWithRelationInput
   }
 
   export type ContestTokenWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    contestId_tokenId?: ContestTokenContestIdTokenIdCompoundUniqueInput
+    contestId_coinGeckoId?: ContestTokenContestIdCoinGeckoIdCompoundUniqueInput
     AND?: ContestTokenWhereInput | ContestTokenWhereInput[]
     OR?: ContestTokenWhereInput[]
     NOT?: ContestTokenWhereInput | ContestTokenWhereInput[]
-    tokenId?: StringFilter<"ContestToken"> | string
+    coinGeckoId?: StringFilter<"ContestToken"> | string
     contestId?: StringFilter<"ContestToken"> | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
+    startPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    endPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    endPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    points?: IntFilter<"ContestToken"> | number
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
-  }, "id" | "contestId_tokenId">
+  }, "id" | "contestId_coinGeckoId">
 
   export type ContestTokenOrderByWithAggregationInput = {
     id?: SortOrder
-    tokenId?: SortOrder
+    coinGeckoId?: SortOrder
     contestId?: SortOrder
+    startPrice?: SortOrderInput | SortOrder
+    endPrice?: SortOrderInput | SortOrder
+    startPriceCapturedAt?: SortOrderInput | SortOrder
+    endPriceCapturedAt?: SortOrderInput | SortOrder
+    points?: SortOrder
     _count?: ContestTokenCountOrderByAggregateInput
+    _avg?: ContestTokenAvgOrderByAggregateInput
     _max?: ContestTokenMaxOrderByAggregateInput
     _min?: ContestTokenMinOrderByAggregateInput
+    _sum?: ContestTokenSumOrderByAggregateInput
   }
 
   export type ContestTokenScalarWhereWithAggregatesInput = {
@@ -12712,8 +8872,13 @@ export namespace Prisma {
     OR?: ContestTokenScalarWhereWithAggregatesInput[]
     NOT?: ContestTokenScalarWhereWithAggregatesInput | ContestTokenScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ContestToken"> | string
-    tokenId?: StringWithAggregatesFilter<"ContestToken"> | string
+    coinGeckoId?: StringWithAggregatesFilter<"ContestToken"> | string
     contestId?: StringWithAggregatesFilter<"ContestToken"> | string
+    startPrice?: DecimalNullableWithAggregatesFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    endPrice?: DecimalNullableWithAggregatesFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: DateTimeNullableWithAggregatesFilter<"ContestToken"> | Date | string | null
+    endPriceCapturedAt?: DateTimeNullableWithAggregatesFilter<"ContestToken"> | Date | string | null
+    points?: IntWithAggregatesFilter<"ContestToken"> | number
   }
 
   export type ContestEntryWhereInput = {
@@ -12721,28 +8886,22 @@ export namespace Prisma {
     OR?: ContestEntryWhereInput[]
     NOT?: ContestEntryWhereInput | ContestEntryWhereInput[]
     id?: StringFilter<"ContestEntry"> | string
-    userId?: StringFilter<"ContestEntry"> | string
     teamId?: StringFilter<"ContestEntry"> | string
     contestId?: StringFilter<"ContestEntry"> | string
     totalPoints?: IntFilter<"ContestEntry"> | number
     joinedAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    createdAt?: DateTimeFilter<"ContestEntry"> | Date | string
     updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
   }
 
   export type ContestEntryOrderByWithRelationInput = {
     id?: SortOrder
-    userId?: SortOrder
     teamId?: SortOrder
     contestId?: SortOrder
     totalPoints?: SortOrder
     joinedAt?: SortOrder
-    createdAt?: SortOrder
     updatedAt?: SortOrder
-    user?: UserOrderByWithRelationInput
     team?: TeamOrderByWithRelationInput
     contest?: ContestOrderByWithRelationInput
   }
@@ -12753,26 +8912,21 @@ export namespace Prisma {
     AND?: ContestEntryWhereInput | ContestEntryWhereInput[]
     OR?: ContestEntryWhereInput[]
     NOT?: ContestEntryWhereInput | ContestEntryWhereInput[]
-    userId?: StringFilter<"ContestEntry"> | string
     teamId?: StringFilter<"ContestEntry"> | string
     contestId?: StringFilter<"ContestEntry"> | string
     totalPoints?: IntFilter<"ContestEntry"> | number
     joinedAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    createdAt?: DateTimeFilter<"ContestEntry"> | Date | string
     updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
     contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
   }, "id" | "teamId_contestId">
 
   export type ContestEntryOrderByWithAggregationInput = {
     id?: SortOrder
-    userId?: SortOrder
     teamId?: SortOrder
     contestId?: SortOrder
     totalPoints?: SortOrder
     joinedAt?: SortOrder
-    createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ContestEntryCountOrderByAggregateInput
     _avg?: ContestEntryAvgOrderByAggregateInput
@@ -12786,79 +8940,11 @@ export namespace Prisma {
     OR?: ContestEntryScalarWhereWithAggregatesInput[]
     NOT?: ContestEntryScalarWhereWithAggregatesInput | ContestEntryScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ContestEntry"> | string
-    userId?: StringWithAggregatesFilter<"ContestEntry"> | string
     teamId?: StringWithAggregatesFilter<"ContestEntry"> | string
     contestId?: StringWithAggregatesFilter<"ContestEntry"> | string
     totalPoints?: IntWithAggregatesFilter<"ContestEntry"> | number
     joinedAt?: DateTimeWithAggregatesFilter<"ContestEntry"> | Date | string
-    createdAt?: DateTimeWithAggregatesFilter<"ContestEntry"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ContestEntry"> | Date | string
-  }
-
-  export type TokenScoreWhereInput = {
-    AND?: TokenScoreWhereInput | TokenScoreWhereInput[]
-    OR?: TokenScoreWhereInput[]
-    NOT?: TokenScoreWhereInput | TokenScoreWhereInput[]
-    id?: StringFilter<"TokenScore"> | string
-    tokenId?: StringFilter<"TokenScore"> | string
-    contestId?: StringFilter<"TokenScore"> | string
-    points?: IntFilter<"TokenScore"> | number
-    createdAt?: DateTimeFilter<"TokenScore"> | Date | string
-    updatedAt?: DateTimeFilter<"TokenScore"> | Date | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-    contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
-  }
-
-  export type TokenScoreOrderByWithRelationInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    contestId?: SortOrder
-    points?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    token?: TokenOrderByWithRelationInput
-    contest?: ContestOrderByWithRelationInput
-  }
-
-  export type TokenScoreWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    contestId_tokenId?: TokenScoreContestIdTokenIdCompoundUniqueInput
-    AND?: TokenScoreWhereInput | TokenScoreWhereInput[]
-    OR?: TokenScoreWhereInput[]
-    NOT?: TokenScoreWhereInput | TokenScoreWhereInput[]
-    tokenId?: StringFilter<"TokenScore"> | string
-    contestId?: StringFilter<"TokenScore"> | string
-    points?: IntFilter<"TokenScore"> | number
-    createdAt?: DateTimeFilter<"TokenScore"> | Date | string
-    updatedAt?: DateTimeFilter<"TokenScore"> | Date | string
-    token?: XOR<TokenScalarRelationFilter, TokenWhereInput>
-    contest?: XOR<ContestScalarRelationFilter, ContestWhereInput>
-  }, "id" | "contestId_tokenId">
-
-  export type TokenScoreOrderByWithAggregationInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    contestId?: SortOrder
-    points?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    _count?: TokenScoreCountOrderByAggregateInput
-    _avg?: TokenScoreAvgOrderByAggregateInput
-    _max?: TokenScoreMaxOrderByAggregateInput
-    _min?: TokenScoreMinOrderByAggregateInput
-    _sum?: TokenScoreSumOrderByAggregateInput
-  }
-
-  export type TokenScoreScalarWhereWithAggregatesInput = {
-    AND?: TokenScoreScalarWhereWithAggregatesInput | TokenScoreScalarWhereWithAggregatesInput[]
-    OR?: TokenScoreScalarWhereWithAggregatesInput[]
-    NOT?: TokenScoreScalarWhereWithAggregatesInput | TokenScoreScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"TokenScore"> | string
-    tokenId?: StringWithAggregatesFilter<"TokenScore"> | string
-    contestId?: StringWithAggregatesFilter<"TokenScore"> | string
-    points?: IntWithAggregatesFilter<"TokenScore"> | number
-    createdAt?: DateTimeWithAggregatesFilter<"TokenScore"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"TokenScore"> | Date | string
   }
 
   export type TransactionWhereInput = {
@@ -12951,7 +9037,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teams?: TeamCreateNestedManyWithoutUserInput
-    contestEntries?: ContestEntryCreateNestedManyWithoutUserInput
     transactions?: TransactionCreateNestedManyWithoutUserInput
   }
 
@@ -12965,7 +9050,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
-    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutUserInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -12979,7 +9063,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUpdateManyWithoutUserNestedInput
-    contestEntries?: ContestEntryUpdateManyWithoutUserNestedInput
     transactions?: TransactionUpdateManyWithoutUserNestedInput
   }
 
@@ -12993,7 +9076,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
-    contestEntries?: ContestEntryUncheckedUpdateManyWithoutUserNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -13033,11 +9115,10 @@ export namespace Prisma {
   export type TeamCreateInput = {
     id?: string
     name: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
-    teamTokens?: TeamTokenCreateNestedManyWithoutTeamInput
     transaction?: TransactionCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
   }
@@ -13046,10 +9127,9 @@ export namespace Prisma {
     id?: string
     name: string
     userId: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTeamInput
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
   }
@@ -13057,11 +9137,10 @@ export namespace Prisma {
   export type TeamUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
-    teamTokens?: TeamTokenUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
   }
@@ -13070,10 +9149,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
   }
@@ -13082,7 +9160,7 @@ export namespace Prisma {
     id?: string
     name: string
     userId: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -13090,7 +9168,7 @@ export namespace Prisma {
   export type TeamUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -13099,131 +9177,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenCreateInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUncheckedCreateInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenCreateManyInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TeamTokenCreateInput = {
-    id?: string
-    team: TeamCreateNestedOneWithoutTeamTokensInput
-    token: TokenCreateNestedOneWithoutTeamTokensInput
-  }
-
-  export type TeamTokenUncheckedCreateInput = {
-    id?: string
-    teamId: string
-    tokenId: string
-  }
-
-  export type TeamTokenUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    team?: TeamUpdateOneRequiredWithoutTeamTokensNestedInput
-    token?: TokenUpdateOneRequiredWithoutTeamTokensNestedInput
-  }
-
-  export type TeamTokenUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TeamTokenCreateManyInput = {
-    id?: string
-    teamId: string
-    tokenId: string
-  }
-
-  export type TeamTokenUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TeamTokenUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
   }
 
   export type ContestCreateInput = {
@@ -13239,7 +9195,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     contestTokens?: ContestTokenCreateNestedManyWithoutContestInput
     contestEntries?: ContestEntryCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutContestInput
   }
 
   export type ContestUncheckedCreateInput = {
@@ -13255,7 +9210,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutContestInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutContestInput
   }
 
   export type ContestUpdateInput = {
@@ -13271,7 +9225,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestTokens?: ContestTokenUpdateManyWithoutContestNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutContestNestedInput
   }
 
   export type ContestUncheckedUpdateInput = {
@@ -13287,7 +9240,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutContestNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutContestNestedInput
   }
 
   export type ContestCreateManyInput = {
@@ -13331,63 +9283,95 @@ export namespace Prisma {
 
   export type ContestTokenCreateInput = {
     id?: string
-    token: TokenCreateNestedOneWithoutContestTokensInput
+    coinGeckoId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
     contest: ContestCreateNestedOneWithoutContestTokensInput
   }
 
   export type ContestTokenUncheckedCreateInput = {
     id?: string
-    tokenId: string
+    coinGeckoId: string
     contestId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
   }
 
   export type ContestTokenUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    token?: TokenUpdateOneRequiredWithoutContestTokensNestedInput
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
     contest?: ContestUpdateOneRequiredWithoutContestTokensNestedInput
   }
 
   export type ContestTokenUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestTokenCreateManyInput = {
     id?: string
-    tokenId: string
+    coinGeckoId: string
     contestId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
   }
 
   export type ContestTokenUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestTokenUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestEntryCreateInput = {
     id?: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutContestEntriesInput
     team: TeamCreateNestedOneWithoutContestEntriesInput
     contest: ContestCreateNestedOneWithoutContestEntriesInput
   }
 
   export type ContestEntryUncheckedCreateInput = {
     id?: string
-    userId: string
     teamId: string
     contestId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
   }
 
@@ -13395,32 +9379,26 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutContestEntriesNestedInput
     team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
     contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
   }
 
   export type ContestEntryUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     teamId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestEntryCreateManyInput = {
     id?: string
-    userId: string
     teamId: string
     contestId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
   }
 
@@ -13428,79 +9406,15 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestEntryUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     teamId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreCreateInput = {
-    id?: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    token: TokenCreateNestedOneWithoutTokenScoresInput
-    contest: ContestCreateNestedOneWithoutTokenScoresInput
-  }
-
-  export type TokenScoreUncheckedCreateInput = {
-    id?: string
-    tokenId: string
-    contestId: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenScoreUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    token?: TokenUpdateOneRequiredWithoutTokenScoresNestedInput
-    contest?: ContestUpdateOneRequiredWithoutTokenScoresNestedInput
-  }
-
-  export type TokenScoreUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreCreateManyInput = {
-    id?: string
-    tokenId: string
-    contestId: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenScoreUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -13633,12 +9547,6 @@ export namespace Prisma {
     none?: TeamWhereInput
   }
 
-  export type ContestEntryListRelationFilter = {
-    every?: ContestEntryWhereInput
-    some?: ContestEntryWhereInput
-    none?: ContestEntryWhereInput
-  }
-
   export type TransactionListRelationFilter = {
     every?: TransactionWhereInput
     some?: TransactionWhereInput
@@ -13651,10 +9559,6 @@ export namespace Prisma {
   }
 
   export type TeamOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type ContestEntryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -13745,6 +9649,66 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type StringNullableListFilter<$PrismaModel = never> = {
+    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    has?: string | StringFieldRefInput<$PrismaModel> | null
+    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
+    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
+  export type TransactionNullableScalarRelationFilter = {
+    is?: TransactionWhereInput | null
+    isNot?: TransactionWhereInput | null
+  }
+
+  export type ContestEntryListRelationFilter = {
+    every?: ContestEntryWhereInput
+    some?: ContestEntryWhereInput
+    none?: ContestEntryWhereInput
+  }
+
+  export type ContestEntryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TeamCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    userId?: SortOrder
+    coinGeckoIds?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type TeamMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type TeamMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumContestFormatFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -13756,75 +9720,11 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
-  }
-
-  export type TeamTokenListRelationFilter = {
-    every?: TeamTokenWhereInput
-    some?: TeamTokenWhereInput
-    none?: TeamTokenWhereInput
-  }
-
-  export type TransactionNullableScalarRelationFilter = {
-    is?: TransactionWhereInput | null
-    isNot?: TransactionWhereInput | null
-  }
-
-  export type TeamTokenOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type TeamCountOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    userId?: SortOrder
-    teamSize?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TeamAvgOrderByAggregateInput = {
-    teamSize?: SortOrder
-  }
-
-  export type TeamMaxOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    userId?: SortOrder
-    teamSize?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TeamMinOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    userId?: SortOrder
-    teamSize?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TeamSumOrderByAggregateInput = {
-    teamSize?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+  export type EnumContestStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
   }
 
   export type ContestTokenListRelationFilter = {
@@ -13833,95 +9733,8 @@ export namespace Prisma {
     none?: ContestTokenWhereInput
   }
 
-  export type TokenScoreListRelationFilter = {
-    every?: TokenScoreWhereInput
-    some?: TokenScoreWhereInput
-    none?: TokenScoreWhereInput
-  }
-
   export type ContestTokenOrderByRelationAggregateInput = {
     _count?: SortOrder
-  }
-
-  export type TokenScoreOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type TokenCountOrderByAggregateInput = {
-    id?: SortOrder
-    coinGeckoId?: SortOrder
-    name?: SortOrder
-    symbol?: SortOrder
-    image?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TokenMaxOrderByAggregateInput = {
-    id?: SortOrder
-    coinGeckoId?: SortOrder
-    name?: SortOrder
-    symbol?: SortOrder
-    image?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TokenMinOrderByAggregateInput = {
-    id?: SortOrder
-    coinGeckoId?: SortOrder
-    name?: SortOrder
-    symbol?: SortOrder
-    image?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TeamScalarRelationFilter = {
-    is?: TeamWhereInput
-    isNot?: TeamWhereInput
-  }
-
-  export type TokenScalarRelationFilter = {
-    is?: TokenWhereInput
-    isNot?: TokenWhereInput
-  }
-
-  export type TeamTokenTeamIdTokenIdCompoundUniqueInput = {
-    teamId: string
-    tokenId: string
-  }
-
-  export type TeamTokenCountOrderByAggregateInput = {
-    id?: SortOrder
-    teamId?: SortOrder
-    tokenId?: SortOrder
-  }
-
-  export type TeamTokenMaxOrderByAggregateInput = {
-    id?: SortOrder
-    teamId?: SortOrder
-    tokenId?: SortOrder
-  }
-
-  export type TeamTokenMinOrderByAggregateInput = {
-    id?: SortOrder
-    teamId?: SortOrder
-    tokenId?: SortOrder
-  }
-
-  export type EnumContestFormatFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
-  }
-
-  export type EnumContestStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
   }
 
   export type ContestCountOrderByAggregateInput = {
@@ -13981,6 +9794,22 @@ export namespace Prisma {
     _max?: NestedEnumContestFormatFilter<$PrismaModel>
   }
 
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type EnumContestStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
@@ -13991,32 +9820,116 @@ export namespace Prisma {
     _max?: NestedEnumContestStatusFilter<$PrismaModel>
   }
 
+  export type DecimalNullableFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type ContestScalarRelationFilter = {
     is?: ContestWhereInput
     isNot?: ContestWhereInput
   }
 
-  export type ContestTokenContestIdTokenIdCompoundUniqueInput = {
+  export type ContestTokenContestIdCoinGeckoIdCompoundUniqueInput = {
     contestId: string
-    tokenId: string
+    coinGeckoId: string
   }
 
   export type ContestTokenCountOrderByAggregateInput = {
     id?: SortOrder
-    tokenId?: SortOrder
+    coinGeckoId?: SortOrder
     contestId?: SortOrder
+    startPrice?: SortOrder
+    endPrice?: SortOrder
+    startPriceCapturedAt?: SortOrder
+    endPriceCapturedAt?: SortOrder
+    points?: SortOrder
+  }
+
+  export type ContestTokenAvgOrderByAggregateInput = {
+    startPrice?: SortOrder
+    endPrice?: SortOrder
+    points?: SortOrder
   }
 
   export type ContestTokenMaxOrderByAggregateInput = {
     id?: SortOrder
-    tokenId?: SortOrder
+    coinGeckoId?: SortOrder
     contestId?: SortOrder
+    startPrice?: SortOrder
+    endPrice?: SortOrder
+    startPriceCapturedAt?: SortOrder
+    endPriceCapturedAt?: SortOrder
+    points?: SortOrder
   }
 
   export type ContestTokenMinOrderByAggregateInput = {
     id?: SortOrder
-    tokenId?: SortOrder
+    coinGeckoId?: SortOrder
     contestId?: SortOrder
+    startPrice?: SortOrder
+    endPrice?: SortOrder
+    startPriceCapturedAt?: SortOrder
+    endPriceCapturedAt?: SortOrder
+    points?: SortOrder
+  }
+
+  export type ContestTokenSumOrderByAggregateInput = {
+    startPrice?: SortOrder
+    endPrice?: SortOrder
+    points?: SortOrder
+  }
+
+  export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedDecimalNullableFilter<$PrismaModel>
+    _sum?: NestedDecimalNullableFilter<$PrismaModel>
+    _min?: NestedDecimalNullableFilter<$PrismaModel>
+    _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type TeamScalarRelationFilter = {
+    is?: TeamWhereInput
+    isNot?: TeamWhereInput
   }
 
   export type ContestEntryTeamIdContestIdCompoundUniqueInput = {
@@ -14026,12 +9939,10 @@ export namespace Prisma {
 
   export type ContestEntryCountOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     teamId?: SortOrder
     contestId?: SortOrder
     totalPoints?: SortOrder
     joinedAt?: SortOrder
-    createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -14041,68 +9952,24 @@ export namespace Prisma {
 
   export type ContestEntryMaxOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     teamId?: SortOrder
     contestId?: SortOrder
     totalPoints?: SortOrder
     joinedAt?: SortOrder
-    createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type ContestEntryMinOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     teamId?: SortOrder
     contestId?: SortOrder
     totalPoints?: SortOrder
     joinedAt?: SortOrder
-    createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type ContestEntrySumOrderByAggregateInput = {
     totalPoints?: SortOrder
-  }
-
-  export type TokenScoreContestIdTokenIdCompoundUniqueInput = {
-    contestId: string
-    tokenId: string
-  }
-
-  export type TokenScoreCountOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    contestId?: SortOrder
-    points?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TokenScoreAvgOrderByAggregateInput = {
-    points?: SortOrder
-  }
-
-  export type TokenScoreMaxOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    contestId?: SortOrder
-    points?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TokenScoreMinOrderByAggregateInput = {
-    id?: SortOrder
-    tokenId?: SortOrder
-    contestId?: SortOrder
-    points?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type TokenScoreSumOrderByAggregateInput = {
-    points?: SortOrder
   }
 
   export type BigIntFilter<$PrismaModel = never> = {
@@ -14121,17 +9988,6 @@ export namespace Prisma {
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumTransactionStatusFilter<$PrismaModel> | $Enums.TransactionStatus
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type TransactionCountOrderByAggregateInput = {
@@ -14204,32 +10060,11 @@ export namespace Prisma {
     _max?: NestedEnumTransactionStatusFilter<$PrismaModel>
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type TeamCreateNestedManyWithoutUserInput = {
     create?: XOR<TeamCreateWithoutUserInput, TeamUncheckedCreateWithoutUserInput> | TeamCreateWithoutUserInput[] | TeamUncheckedCreateWithoutUserInput[]
     connectOrCreate?: TeamCreateOrConnectWithoutUserInput | TeamCreateOrConnectWithoutUserInput[]
     createMany?: TeamCreateManyUserInputEnvelope
     connect?: TeamWhereUniqueInput | TeamWhereUniqueInput[]
-  }
-
-  export type ContestEntryCreateNestedManyWithoutUserInput = {
-    create?: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput> | ContestEntryCreateWithoutUserInput[] | ContestEntryUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ContestEntryCreateOrConnectWithoutUserInput | ContestEntryCreateOrConnectWithoutUserInput[]
-    createMany?: ContestEntryCreateManyUserInputEnvelope
-    connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
   export type TransactionCreateNestedManyWithoutUserInput = {
@@ -14244,13 +10079,6 @@ export namespace Prisma {
     connectOrCreate?: TeamCreateOrConnectWithoutUserInput | TeamCreateOrConnectWithoutUserInput[]
     createMany?: TeamCreateManyUserInputEnvelope
     connect?: TeamWhereUniqueInput | TeamWhereUniqueInput[]
-  }
-
-  export type ContestEntryUncheckedCreateNestedManyWithoutUserInput = {
-    create?: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput> | ContestEntryCreateWithoutUserInput[] | ContestEntryUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ContestEntryCreateOrConnectWithoutUserInput | ContestEntryCreateOrConnectWithoutUserInput[]
-    createMany?: ContestEntryCreateManyUserInputEnvelope
-    connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
   export type TransactionUncheckedCreateNestedManyWithoutUserInput = {
@@ -14286,20 +10114,6 @@ export namespace Prisma {
     deleteMany?: TeamScalarWhereInput | TeamScalarWhereInput[]
   }
 
-  export type ContestEntryUpdateManyWithoutUserNestedInput = {
-    create?: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput> | ContestEntryCreateWithoutUserInput[] | ContestEntryUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ContestEntryCreateOrConnectWithoutUserInput | ContestEntryCreateOrConnectWithoutUserInput[]
-    upsert?: ContestEntryUpsertWithWhereUniqueWithoutUserInput | ContestEntryUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: ContestEntryCreateManyUserInputEnvelope
-    set?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    disconnect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    delete?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    update?: ContestEntryUpdateWithWhereUniqueWithoutUserInput | ContestEntryUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: ContestEntryUpdateManyWithWhereWithoutUserInput | ContestEntryUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
-  }
-
   export type TransactionUpdateManyWithoutUserNestedInput = {
     create?: XOR<TransactionCreateWithoutUserInput, TransactionUncheckedCreateWithoutUserInput> | TransactionCreateWithoutUserInput[] | TransactionUncheckedCreateWithoutUserInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutUserInput | TransactionCreateOrConnectWithoutUserInput[]
@@ -14328,20 +10142,6 @@ export namespace Prisma {
     deleteMany?: TeamScalarWhereInput | TeamScalarWhereInput[]
   }
 
-  export type ContestEntryUncheckedUpdateManyWithoutUserNestedInput = {
-    create?: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput> | ContestEntryCreateWithoutUserInput[] | ContestEntryUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ContestEntryCreateOrConnectWithoutUserInput | ContestEntryCreateOrConnectWithoutUserInput[]
-    upsert?: ContestEntryUpsertWithWhereUniqueWithoutUserInput | ContestEntryUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: ContestEntryCreateManyUserInputEnvelope
-    set?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    disconnect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    delete?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-    update?: ContestEntryUpdateWithWhereUniqueWithoutUserInput | ContestEntryUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: ContestEntryUpdateManyWithWhereWithoutUserInput | ContestEntryUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
-  }
-
   export type TransactionUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<TransactionCreateWithoutUserInput, TransactionUncheckedCreateWithoutUserInput> | TransactionCreateWithoutUserInput[] | TransactionUncheckedCreateWithoutUserInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutUserInput | TransactionCreateOrConnectWithoutUserInput[]
@@ -14356,17 +10156,14 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type TeamCreatecoinGeckoIdsInput = {
+    set: string[]
+  }
+
   export type UserCreateNestedOneWithoutTeamsInput = {
     create?: XOR<UserCreateWithoutTeamsInput, UserUncheckedCreateWithoutTeamsInput>
     connectOrCreate?: UserCreateOrConnectWithoutTeamsInput
     connect?: UserWhereUniqueInput
-  }
-
-  export type TeamTokenCreateNestedManyWithoutTeamInput = {
-    create?: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput> | TeamTokenCreateWithoutTeamInput[] | TeamTokenUncheckedCreateWithoutTeamInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTeamInput | TeamTokenCreateOrConnectWithoutTeamInput[]
-    createMany?: TeamTokenCreateManyTeamInputEnvelope
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
   }
 
   export type TransactionCreateNestedOneWithoutTeamInput = {
@@ -14382,13 +10179,6 @@ export namespace Prisma {
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
-  export type TeamTokenUncheckedCreateNestedManyWithoutTeamInput = {
-    create?: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput> | TeamTokenCreateWithoutTeamInput[] | TeamTokenUncheckedCreateWithoutTeamInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTeamInput | TeamTokenCreateOrConnectWithoutTeamInput[]
-    createMany?: TeamTokenCreateManyTeamInputEnvelope
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-  }
-
   export type TransactionUncheckedCreateNestedOneWithoutTeamInput = {
     create?: XOR<TransactionCreateWithoutTeamInput, TransactionUncheckedCreateWithoutTeamInput>
     connectOrCreate?: TransactionCreateOrConnectWithoutTeamInput
@@ -14402,12 +10192,9 @@ export namespace Prisma {
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
+  export type TeamUpdatecoinGeckoIdsInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type UserUpdateOneRequiredWithoutTeamsNestedInput = {
@@ -14416,20 +10203,6 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutTeamsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutTeamsInput, UserUpdateWithoutTeamsInput>, UserUncheckedUpdateWithoutTeamsInput>
-  }
-
-  export type TeamTokenUpdateManyWithoutTeamNestedInput = {
-    create?: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput> | TeamTokenCreateWithoutTeamInput[] | TeamTokenUncheckedCreateWithoutTeamInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTeamInput | TeamTokenCreateOrConnectWithoutTeamInput[]
-    upsert?: TeamTokenUpsertWithWhereUniqueWithoutTeamInput | TeamTokenUpsertWithWhereUniqueWithoutTeamInput[]
-    createMany?: TeamTokenCreateManyTeamInputEnvelope
-    set?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    disconnect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    delete?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    update?: TeamTokenUpdateWithWhereUniqueWithoutTeamInput | TeamTokenUpdateWithWhereUniqueWithoutTeamInput[]
-    updateMany?: TeamTokenUpdateManyWithWhereWithoutTeamInput | TeamTokenUpdateManyWithWhereWithoutTeamInput[]
-    deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
   }
 
   export type TransactionUpdateOneWithoutTeamNestedInput = {
@@ -14456,20 +10229,6 @@ export namespace Prisma {
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
   }
 
-  export type TeamTokenUncheckedUpdateManyWithoutTeamNestedInput = {
-    create?: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput> | TeamTokenCreateWithoutTeamInput[] | TeamTokenUncheckedCreateWithoutTeamInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTeamInput | TeamTokenCreateOrConnectWithoutTeamInput[]
-    upsert?: TeamTokenUpsertWithWhereUniqueWithoutTeamInput | TeamTokenUpsertWithWhereUniqueWithoutTeamInput[]
-    createMany?: TeamTokenCreateManyTeamInputEnvelope
-    set?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    disconnect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    delete?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    update?: TeamTokenUpdateWithWhereUniqueWithoutTeamInput | TeamTokenUpdateWithWhereUniqueWithoutTeamInput[]
-    updateMany?: TeamTokenUpdateManyWithWhereWithoutTeamInput | TeamTokenUpdateManyWithWhereWithoutTeamInput[]
-    deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-  }
-
   export type TransactionUncheckedUpdateOneWithoutTeamNestedInput = {
     create?: XOR<TransactionCreateWithoutTeamInput, TransactionUncheckedCreateWithoutTeamInput>
     connectOrCreate?: TransactionCreateOrConnectWithoutTeamInput
@@ -14494,160 +10253,6 @@ export namespace Prisma {
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
   }
 
-  export type TeamTokenCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput> | TeamTokenCreateWithoutTokenInput[] | TeamTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTokenInput | TeamTokenCreateOrConnectWithoutTokenInput[]
-    createMany?: TeamTokenCreateManyTokenInputEnvelope
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-  }
-
-  export type ContestTokenCreateNestedManyWithoutTokenInput = {
-    create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
-    createMany?: ContestTokenCreateManyTokenInputEnvelope
-    connect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-  }
-
-  export type TokenScoreCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput> | TokenScoreCreateWithoutTokenInput[] | TokenScoreUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutTokenInput | TokenScoreCreateOrConnectWithoutTokenInput[]
-    createMany?: TokenScoreCreateManyTokenInputEnvelope
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-  }
-
-  export type TeamTokenUncheckedCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput> | TeamTokenCreateWithoutTokenInput[] | TeamTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTokenInput | TeamTokenCreateOrConnectWithoutTokenInput[]
-    createMany?: TeamTokenCreateManyTokenInputEnvelope
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-  }
-
-  export type ContestTokenUncheckedCreateNestedManyWithoutTokenInput = {
-    create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
-    createMany?: ContestTokenCreateManyTokenInputEnvelope
-    connect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-  }
-
-  export type TokenScoreUncheckedCreateNestedManyWithoutTokenInput = {
-    create?: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput> | TokenScoreCreateWithoutTokenInput[] | TokenScoreUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutTokenInput | TokenScoreCreateOrConnectWithoutTokenInput[]
-    createMany?: TokenScoreCreateManyTokenInputEnvelope
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-  }
-
-  export type TeamTokenUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput> | TeamTokenCreateWithoutTokenInput[] | TeamTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTokenInput | TeamTokenCreateOrConnectWithoutTokenInput[]
-    upsert?: TeamTokenUpsertWithWhereUniqueWithoutTokenInput | TeamTokenUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TeamTokenCreateManyTokenInputEnvelope
-    set?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    disconnect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    delete?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    update?: TeamTokenUpdateWithWhereUniqueWithoutTokenInput | TeamTokenUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TeamTokenUpdateManyWithWhereWithoutTokenInput | TeamTokenUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-  }
-
-  export type ContestTokenUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
-    upsert?: ContestTokenUpsertWithWhereUniqueWithoutTokenInput | ContestTokenUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: ContestTokenCreateManyTokenInputEnvelope
-    set?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    disconnect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    delete?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    connect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    update?: ContestTokenUpdateWithWhereUniqueWithoutTokenInput | ContestTokenUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: ContestTokenUpdateManyWithWhereWithoutTokenInput | ContestTokenUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
-  }
-
-  export type TokenScoreUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput> | TokenScoreCreateWithoutTokenInput[] | TokenScoreUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutTokenInput | TokenScoreCreateOrConnectWithoutTokenInput[]
-    upsert?: TokenScoreUpsertWithWhereUniqueWithoutTokenInput | TokenScoreUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TokenScoreCreateManyTokenInputEnvelope
-    set?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    disconnect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    delete?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    update?: TokenScoreUpdateWithWhereUniqueWithoutTokenInput | TokenScoreUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TokenScoreUpdateManyWithWhereWithoutTokenInput | TokenScoreUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-  }
-
-  export type TeamTokenUncheckedUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput> | TeamTokenCreateWithoutTokenInput[] | TeamTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TeamTokenCreateOrConnectWithoutTokenInput | TeamTokenCreateOrConnectWithoutTokenInput[]
-    upsert?: TeamTokenUpsertWithWhereUniqueWithoutTokenInput | TeamTokenUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TeamTokenCreateManyTokenInputEnvelope
-    set?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    disconnect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    delete?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    connect?: TeamTokenWhereUniqueInput | TeamTokenWhereUniqueInput[]
-    update?: TeamTokenUpdateWithWhereUniqueWithoutTokenInput | TeamTokenUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TeamTokenUpdateManyWithWhereWithoutTokenInput | TeamTokenUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-  }
-
-  export type ContestTokenUncheckedUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput> | ContestTokenCreateWithoutTokenInput[] | ContestTokenUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: ContestTokenCreateOrConnectWithoutTokenInput | ContestTokenCreateOrConnectWithoutTokenInput[]
-    upsert?: ContestTokenUpsertWithWhereUniqueWithoutTokenInput | ContestTokenUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: ContestTokenCreateManyTokenInputEnvelope
-    set?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    disconnect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    delete?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    connect?: ContestTokenWhereUniqueInput | ContestTokenWhereUniqueInput[]
-    update?: ContestTokenUpdateWithWhereUniqueWithoutTokenInput | ContestTokenUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: ContestTokenUpdateManyWithWhereWithoutTokenInput | ContestTokenUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
-  }
-
-  export type TokenScoreUncheckedUpdateManyWithoutTokenNestedInput = {
-    create?: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput> | TokenScoreCreateWithoutTokenInput[] | TokenScoreUncheckedCreateWithoutTokenInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutTokenInput | TokenScoreCreateOrConnectWithoutTokenInput[]
-    upsert?: TokenScoreUpsertWithWhereUniqueWithoutTokenInput | TokenScoreUpsertWithWhereUniqueWithoutTokenInput[]
-    createMany?: TokenScoreCreateManyTokenInputEnvelope
-    set?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    disconnect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    delete?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    update?: TokenScoreUpdateWithWhereUniqueWithoutTokenInput | TokenScoreUpdateWithWhereUniqueWithoutTokenInput[]
-    updateMany?: TokenScoreUpdateManyWithWhereWithoutTokenInput | TokenScoreUpdateManyWithWhereWithoutTokenInput[]
-    deleteMany?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-  }
-
-  export type TeamCreateNestedOneWithoutTeamTokensInput = {
-    create?: XOR<TeamCreateWithoutTeamTokensInput, TeamUncheckedCreateWithoutTeamTokensInput>
-    connectOrCreate?: TeamCreateOrConnectWithoutTeamTokensInput
-    connect?: TeamWhereUniqueInput
-  }
-
-  export type TokenCreateNestedOneWithoutTeamTokensInput = {
-    create?: XOR<TokenCreateWithoutTeamTokensInput, TokenUncheckedCreateWithoutTeamTokensInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTeamTokensInput
-    connect?: TokenWhereUniqueInput
-  }
-
-  export type TeamUpdateOneRequiredWithoutTeamTokensNestedInput = {
-    create?: XOR<TeamCreateWithoutTeamTokensInput, TeamUncheckedCreateWithoutTeamTokensInput>
-    connectOrCreate?: TeamCreateOrConnectWithoutTeamTokensInput
-    upsert?: TeamUpsertWithoutTeamTokensInput
-    connect?: TeamWhereUniqueInput
-    update?: XOR<XOR<TeamUpdateToOneWithWhereWithoutTeamTokensInput, TeamUpdateWithoutTeamTokensInput>, TeamUncheckedUpdateWithoutTeamTokensInput>
-  }
-
-  export type TokenUpdateOneRequiredWithoutTeamTokensNestedInput = {
-    create?: XOR<TokenCreateWithoutTeamTokensInput, TokenUncheckedCreateWithoutTeamTokensInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTeamTokensInput
-    upsert?: TokenUpsertWithoutTeamTokensInput
-    connect?: TokenWhereUniqueInput
-    update?: XOR<XOR<TokenUpdateToOneWithWhereWithoutTeamTokensInput, TokenUpdateWithoutTeamTokensInput>, TokenUncheckedUpdateWithoutTeamTokensInput>
-  }
-
   export type ContestTokenCreateNestedManyWithoutContestInput = {
     create?: XOR<ContestTokenCreateWithoutContestInput, ContestTokenUncheckedCreateWithoutContestInput> | ContestTokenCreateWithoutContestInput[] | ContestTokenUncheckedCreateWithoutContestInput[]
     connectOrCreate?: ContestTokenCreateOrConnectWithoutContestInput | ContestTokenCreateOrConnectWithoutContestInput[]
@@ -14660,13 +10265,6 @@ export namespace Prisma {
     connectOrCreate?: ContestEntryCreateOrConnectWithoutContestInput | ContestEntryCreateOrConnectWithoutContestInput[]
     createMany?: ContestEntryCreateManyContestInputEnvelope
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-  }
-
-  export type TokenScoreCreateNestedManyWithoutContestInput = {
-    create?: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput> | TokenScoreCreateWithoutContestInput[] | TokenScoreUncheckedCreateWithoutContestInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutContestInput | TokenScoreCreateOrConnectWithoutContestInput[]
-    createMany?: TokenScoreCreateManyContestInputEnvelope
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
   }
 
   export type ContestTokenUncheckedCreateNestedManyWithoutContestInput = {
@@ -14683,15 +10281,16 @@ export namespace Prisma {
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
-  export type TokenScoreUncheckedCreateNestedManyWithoutContestInput = {
-    create?: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput> | TokenScoreCreateWithoutContestInput[] | TokenScoreUncheckedCreateWithoutContestInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutContestInput | TokenScoreCreateOrConnectWithoutContestInput[]
-    createMany?: TokenScoreCreateManyContestInputEnvelope
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-  }
-
   export type EnumContestFormatFieldUpdateOperationsInput = {
     set?: $Enums.ContestFormat
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type EnumContestStatusFieldUpdateOperationsInput = {
@@ -14726,20 +10325,6 @@ export namespace Prisma {
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
   }
 
-  export type TokenScoreUpdateManyWithoutContestNestedInput = {
-    create?: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput> | TokenScoreCreateWithoutContestInput[] | TokenScoreUncheckedCreateWithoutContestInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutContestInput | TokenScoreCreateOrConnectWithoutContestInput[]
-    upsert?: TokenScoreUpsertWithWhereUniqueWithoutContestInput | TokenScoreUpsertWithWhereUniqueWithoutContestInput[]
-    createMany?: TokenScoreCreateManyContestInputEnvelope
-    set?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    disconnect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    delete?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    update?: TokenScoreUpdateWithWhereUniqueWithoutContestInput | TokenScoreUpdateWithWhereUniqueWithoutContestInput[]
-    updateMany?: TokenScoreUpdateManyWithWhereWithoutContestInput | TokenScoreUpdateManyWithWhereWithoutContestInput[]
-    deleteMany?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-  }
-
   export type ContestTokenUncheckedUpdateManyWithoutContestNestedInput = {
     create?: XOR<ContestTokenCreateWithoutContestInput, ContestTokenUncheckedCreateWithoutContestInput> | ContestTokenCreateWithoutContestInput[] | ContestTokenUncheckedCreateWithoutContestInput[]
     connectOrCreate?: ContestTokenCreateOrConnectWithoutContestInput | ContestTokenCreateOrConnectWithoutContestInput[]
@@ -14768,38 +10353,22 @@ export namespace Prisma {
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
   }
 
-  export type TokenScoreUncheckedUpdateManyWithoutContestNestedInput = {
-    create?: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput> | TokenScoreCreateWithoutContestInput[] | TokenScoreUncheckedCreateWithoutContestInput[]
-    connectOrCreate?: TokenScoreCreateOrConnectWithoutContestInput | TokenScoreCreateOrConnectWithoutContestInput[]
-    upsert?: TokenScoreUpsertWithWhereUniqueWithoutContestInput | TokenScoreUpsertWithWhereUniqueWithoutContestInput[]
-    createMany?: TokenScoreCreateManyContestInputEnvelope
-    set?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    disconnect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    delete?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    connect?: TokenScoreWhereUniqueInput | TokenScoreWhereUniqueInput[]
-    update?: TokenScoreUpdateWithWhereUniqueWithoutContestInput | TokenScoreUpdateWithWhereUniqueWithoutContestInput[]
-    updateMany?: TokenScoreUpdateManyWithWhereWithoutContestInput | TokenScoreUpdateManyWithWhereWithoutContestInput[]
-    deleteMany?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-  }
-
-  export type TokenCreateNestedOneWithoutContestTokensInput = {
-    create?: XOR<TokenCreateWithoutContestTokensInput, TokenUncheckedCreateWithoutContestTokensInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutContestTokensInput
-    connect?: TokenWhereUniqueInput
-  }
-
   export type ContestCreateNestedOneWithoutContestTokensInput = {
     create?: XOR<ContestCreateWithoutContestTokensInput, ContestUncheckedCreateWithoutContestTokensInput>
     connectOrCreate?: ContestCreateOrConnectWithoutContestTokensInput
     connect?: ContestWhereUniqueInput
   }
 
-  export type TokenUpdateOneRequiredWithoutContestTokensNestedInput = {
-    create?: XOR<TokenCreateWithoutContestTokensInput, TokenUncheckedCreateWithoutContestTokensInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutContestTokensInput
-    upsert?: TokenUpsertWithoutContestTokensInput
-    connect?: TokenWhereUniqueInput
-    update?: XOR<XOR<TokenUpdateToOneWithWhereWithoutContestTokensInput, TokenUpdateWithoutContestTokensInput>, TokenUncheckedUpdateWithoutContestTokensInput>
+  export type NullableDecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string | null
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type ContestUpdateOneRequiredWithoutContestTokensNestedInput = {
@@ -14808,12 +10377,6 @@ export namespace Prisma {
     upsert?: ContestUpsertWithoutContestTokensInput
     connect?: ContestWhereUniqueInput
     update?: XOR<XOR<ContestUpdateToOneWithWhereWithoutContestTokensInput, ContestUpdateWithoutContestTokensInput>, ContestUncheckedUpdateWithoutContestTokensInput>
-  }
-
-  export type UserCreateNestedOneWithoutContestEntriesInput = {
-    create?: XOR<UserCreateWithoutContestEntriesInput, UserUncheckedCreateWithoutContestEntriesInput>
-    connectOrCreate?: UserCreateOrConnectWithoutContestEntriesInput
-    connect?: UserWhereUniqueInput
   }
 
   export type TeamCreateNestedOneWithoutContestEntriesInput = {
@@ -14826,14 +10389,6 @@ export namespace Prisma {
     create?: XOR<ContestCreateWithoutContestEntriesInput, ContestUncheckedCreateWithoutContestEntriesInput>
     connectOrCreate?: ContestCreateOrConnectWithoutContestEntriesInput
     connect?: ContestWhereUniqueInput
-  }
-
-  export type UserUpdateOneRequiredWithoutContestEntriesNestedInput = {
-    create?: XOR<UserCreateWithoutContestEntriesInput, UserUncheckedCreateWithoutContestEntriesInput>
-    connectOrCreate?: UserCreateOrConnectWithoutContestEntriesInput
-    upsert?: UserUpsertWithoutContestEntriesInput
-    connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutContestEntriesInput, UserUpdateWithoutContestEntriesInput>, UserUncheckedUpdateWithoutContestEntriesInput>
   }
 
   export type TeamUpdateOneRequiredWithoutContestEntriesNestedInput = {
@@ -14850,34 +10405,6 @@ export namespace Prisma {
     upsert?: ContestUpsertWithoutContestEntriesInput
     connect?: ContestWhereUniqueInput
     update?: XOR<XOR<ContestUpdateToOneWithWhereWithoutContestEntriesInput, ContestUpdateWithoutContestEntriesInput>, ContestUncheckedUpdateWithoutContestEntriesInput>
-  }
-
-  export type TokenCreateNestedOneWithoutTokenScoresInput = {
-    create?: XOR<TokenCreateWithoutTokenScoresInput, TokenUncheckedCreateWithoutTokenScoresInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTokenScoresInput
-    connect?: TokenWhereUniqueInput
-  }
-
-  export type ContestCreateNestedOneWithoutTokenScoresInput = {
-    create?: XOR<ContestCreateWithoutTokenScoresInput, ContestUncheckedCreateWithoutTokenScoresInput>
-    connectOrCreate?: ContestCreateOrConnectWithoutTokenScoresInput
-    connect?: ContestWhereUniqueInput
-  }
-
-  export type TokenUpdateOneRequiredWithoutTokenScoresNestedInput = {
-    create?: XOR<TokenCreateWithoutTokenScoresInput, TokenUncheckedCreateWithoutTokenScoresInput>
-    connectOrCreate?: TokenCreateOrConnectWithoutTokenScoresInput
-    upsert?: TokenUpsertWithoutTokenScoresInput
-    connect?: TokenWhereUniqueInput
-    update?: XOR<XOR<TokenUpdateToOneWithWhereWithoutTokenScoresInput, TokenUpdateWithoutTokenScoresInput>, TokenUncheckedUpdateWithoutTokenScoresInput>
-  }
-
-  export type ContestUpdateOneRequiredWithoutTokenScoresNestedInput = {
-    create?: XOR<ContestCreateWithoutTokenScoresInput, ContestUncheckedCreateWithoutTokenScoresInput>
-    connectOrCreate?: ContestCreateOrConnectWithoutTokenScoresInput
-    upsert?: ContestUpsertWithoutTokenScoresInput
-    connect?: ContestWhereUniqueInput
-    update?: XOR<XOR<ContestUpdateToOneWithWhereWithoutTokenScoresInput, ContestUpdateWithoutTokenScoresInput>, ContestUncheckedUpdateWithoutTokenScoresInput>
   }
 
   export type UserCreateNestedOneWithoutTransactionsInput = {
@@ -14902,10 +10429,6 @@ export namespace Prisma {
 
   export type EnumTransactionStatusFieldUpdateOperationsInput = {
     set?: $Enums.TransactionStatus
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type UserUpdateOneRequiredWithoutTransactionsNestedInput = {
@@ -15033,6 +10556,30 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedEnumContestFormatFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
+  }
+
+  export type NestedEnumContestStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
+  }
+
+  export type NestedEnumContestFormatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestFormatWithAggregatesFilter<$PrismaModel> | $Enums.ContestFormat
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumContestFormatFilter<$PrismaModel>
+    _max?: NestedEnumContestFormatFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -15060,30 +10607,6 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
-  export type NestedEnumContestFormatFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
-  }
-
-  export type NestedEnumContestStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
-  }
-
-  export type NestedEnumContestFormatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestFormatWithAggregatesFilter<$PrismaModel> | $Enums.ContestFormat
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumContestFormatFilter<$PrismaModel>
-    _max?: NestedEnumContestFormatFilter<$PrismaModel>
-  }
-
   export type NestedEnumContestStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
@@ -15092,6 +10615,58 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumContestStatusFilter<$PrismaModel>
     _max?: NestedEnumContestStatusFilter<$PrismaModel>
+  }
+
+  export type NestedDecimalNullableFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedDecimalNullableFilter<$PrismaModel>
+    _sum?: NestedDecimalNullableFilter<$PrismaModel>
+    _min?: NestedDecimalNullableFilter<$PrismaModel>
+    _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -15110,17 +10685,6 @@ export namespace Prisma {
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumTransactionStatusFilter<$PrismaModel> | $Enums.TransactionStatus
-  }
-
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -15149,27 +10713,12 @@ export namespace Prisma {
     _max?: NestedEnumTransactionStatusFilter<$PrismaModel>
   }
 
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type TeamCreateWithoutUserInput = {
     id?: string
     name: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
-    teamTokens?: TeamTokenCreateNestedManyWithoutTeamInput
     transaction?: TransactionCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
   }
@@ -15177,10 +10726,9 @@ export namespace Prisma {
   export type TeamUncheckedCreateWithoutUserInput = {
     id?: string
     name: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTeamInput
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
   }
@@ -15192,36 +10740,6 @@ export namespace Prisma {
 
   export type TeamCreateManyUserInputEnvelope = {
     data: TeamCreateManyUserInput | TeamCreateManyUserInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type ContestEntryCreateWithoutUserInput = {
-    id?: string
-    totalPoints?: number
-    joinedAt?: Date | string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    team: TeamCreateNestedOneWithoutContestEntriesInput
-    contest: ContestCreateNestedOneWithoutContestEntriesInput
-  }
-
-  export type ContestEntryUncheckedCreateWithoutUserInput = {
-    id?: string
-    teamId: string
-    contestId: string
-    totalPoints?: number
-    joinedAt?: Date | string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type ContestEntryCreateOrConnectWithoutUserInput = {
-    where: ContestEntryWhereUniqueInput
-    create: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput>
-  }
-
-  export type ContestEntryCreateManyUserInputEnvelope = {
-    data: ContestEntryCreateManyUserInput | ContestEntryCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -15280,39 +10798,9 @@ export namespace Prisma {
     id?: StringFilter<"Team"> | string
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
-    teamSize?: IntFilter<"Team"> | number
+    coinGeckoIds?: StringNullableListFilter<"Team">
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
-  }
-
-  export type ContestEntryUpsertWithWhereUniqueWithoutUserInput = {
-    where: ContestEntryWhereUniqueInput
-    update: XOR<ContestEntryUpdateWithoutUserInput, ContestEntryUncheckedUpdateWithoutUserInput>
-    create: XOR<ContestEntryCreateWithoutUserInput, ContestEntryUncheckedCreateWithoutUserInput>
-  }
-
-  export type ContestEntryUpdateWithWhereUniqueWithoutUserInput = {
-    where: ContestEntryWhereUniqueInput
-    data: XOR<ContestEntryUpdateWithoutUserInput, ContestEntryUncheckedUpdateWithoutUserInput>
-  }
-
-  export type ContestEntryUpdateManyWithWhereWithoutUserInput = {
-    where: ContestEntryScalarWhereInput
-    data: XOR<ContestEntryUpdateManyMutationInput, ContestEntryUncheckedUpdateManyWithoutUserInput>
-  }
-
-  export type ContestEntryScalarWhereInput = {
-    AND?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
-    OR?: ContestEntryScalarWhereInput[]
-    NOT?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
-    id?: StringFilter<"ContestEntry"> | string
-    userId?: StringFilter<"ContestEntry"> | string
-    teamId?: StringFilter<"ContestEntry"> | string
-    contestId?: StringFilter<"ContestEntry"> | string
-    totalPoints?: IntFilter<"ContestEntry"> | number
-    joinedAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    createdAt?: DateTimeFilter<"ContestEntry"> | Date | string
-    updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutUserInput = {
@@ -15355,7 +10843,6 @@ export namespace Prisma {
     avatarUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    contestEntries?: ContestEntryCreateNestedManyWithoutUserInput
     transactions?: TransactionCreateNestedManyWithoutUserInput
   }
 
@@ -15368,33 +10855,12 @@ export namespace Prisma {
     avatarUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutUserInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutTeamsInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutTeamsInput, UserUncheckedCreateWithoutTeamsInput>
-  }
-
-  export type TeamTokenCreateWithoutTeamInput = {
-    id?: string
-    token: TokenCreateNestedOneWithoutTeamTokensInput
-  }
-
-  export type TeamTokenUncheckedCreateWithoutTeamInput = {
-    id?: string
-    tokenId: string
-  }
-
-  export type TeamTokenCreateOrConnectWithoutTeamInput = {
-    where: TeamTokenWhereUniqueInput
-    create: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput>
-  }
-
-  export type TeamTokenCreateManyTeamInputEnvelope = {
-    data: TeamTokenCreateManyTeamInput | TeamTokenCreateManyTeamInput[]
-    skipDuplicates?: boolean
   }
 
   export type TransactionCreateWithoutTeamInput = {
@@ -15428,19 +10894,15 @@ export namespace Prisma {
     id?: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutContestEntriesInput
     contest: ContestCreateNestedOneWithoutContestEntriesInput
   }
 
   export type ContestEntryUncheckedCreateWithoutTeamInput = {
     id?: string
-    userId: string
     contestId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
   }
 
@@ -15474,7 +10936,6 @@ export namespace Prisma {
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestEntries?: ContestEntryUpdateManyWithoutUserNestedInput
     transactions?: TransactionUpdateManyWithoutUserNestedInput
   }
 
@@ -15487,33 +10948,7 @@ export namespace Prisma {
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestEntries?: ContestEntryUncheckedUpdateManyWithoutUserNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
-  }
-
-  export type TeamTokenUpsertWithWhereUniqueWithoutTeamInput = {
-    where: TeamTokenWhereUniqueInput
-    update: XOR<TeamTokenUpdateWithoutTeamInput, TeamTokenUncheckedUpdateWithoutTeamInput>
-    create: XOR<TeamTokenCreateWithoutTeamInput, TeamTokenUncheckedCreateWithoutTeamInput>
-  }
-
-  export type TeamTokenUpdateWithWhereUniqueWithoutTeamInput = {
-    where: TeamTokenWhereUniqueInput
-    data: XOR<TeamTokenUpdateWithoutTeamInput, TeamTokenUncheckedUpdateWithoutTeamInput>
-  }
-
-  export type TeamTokenUpdateManyWithWhereWithoutTeamInput = {
-    where: TeamTokenScalarWhereInput
-    data: XOR<TeamTokenUpdateManyMutationInput, TeamTokenUncheckedUpdateManyWithoutTeamInput>
-  }
-
-  export type TeamTokenScalarWhereInput = {
-    AND?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-    OR?: TeamTokenScalarWhereInput[]
-    NOT?: TeamTokenScalarWhereInput | TeamTokenScalarWhereInput[]
-    id?: StringFilter<"TeamToken"> | string
-    teamId?: StringFilter<"TeamToken"> | string
-    tokenId?: StringFilter<"TeamToken"> | string
   }
 
   export type TransactionUpsertWithoutTeamInput = {
@@ -15565,273 +11000,36 @@ export namespace Prisma {
     data: XOR<ContestEntryUpdateManyMutationInput, ContestEntryUncheckedUpdateManyWithoutTeamInput>
   }
 
-  export type TeamTokenCreateWithoutTokenInput = {
-    id?: string
-    team: TeamCreateNestedOneWithoutTeamTokensInput
-  }
-
-  export type TeamTokenUncheckedCreateWithoutTokenInput = {
-    id?: string
-    teamId: string
-  }
-
-  export type TeamTokenCreateOrConnectWithoutTokenInput = {
-    where: TeamTokenWhereUniqueInput
-    create: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TeamTokenCreateManyTokenInputEnvelope = {
-    data: TeamTokenCreateManyTokenInput | TeamTokenCreateManyTokenInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type ContestTokenCreateWithoutTokenInput = {
-    id?: string
-    contest: ContestCreateNestedOneWithoutContestTokensInput
-  }
-
-  export type ContestTokenUncheckedCreateWithoutTokenInput = {
-    id?: string
-    contestId: string
-  }
-
-  export type ContestTokenCreateOrConnectWithoutTokenInput = {
-    where: ContestTokenWhereUniqueInput
-    create: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput>
-  }
-
-  export type ContestTokenCreateManyTokenInputEnvelope = {
-    data: ContestTokenCreateManyTokenInput | ContestTokenCreateManyTokenInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type TokenScoreCreateWithoutTokenInput = {
-    id?: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    contest: ContestCreateNestedOneWithoutTokenScoresInput
-  }
-
-  export type TokenScoreUncheckedCreateWithoutTokenInput = {
-    id?: string
-    contestId: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenScoreCreateOrConnectWithoutTokenInput = {
-    where: TokenScoreWhereUniqueInput
-    create: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TokenScoreCreateManyTokenInputEnvelope = {
-    data: TokenScoreCreateManyTokenInput | TokenScoreCreateManyTokenInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type TeamTokenUpsertWithWhereUniqueWithoutTokenInput = {
-    where: TeamTokenWhereUniqueInput
-    update: XOR<TeamTokenUpdateWithoutTokenInput, TeamTokenUncheckedUpdateWithoutTokenInput>
-    create: XOR<TeamTokenCreateWithoutTokenInput, TeamTokenUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TeamTokenUpdateWithWhereUniqueWithoutTokenInput = {
-    where: TeamTokenWhereUniqueInput
-    data: XOR<TeamTokenUpdateWithoutTokenInput, TeamTokenUncheckedUpdateWithoutTokenInput>
-  }
-
-  export type TeamTokenUpdateManyWithWhereWithoutTokenInput = {
-    where: TeamTokenScalarWhereInput
-    data: XOR<TeamTokenUpdateManyMutationInput, TeamTokenUncheckedUpdateManyWithoutTokenInput>
-  }
-
-  export type ContestTokenUpsertWithWhereUniqueWithoutTokenInput = {
-    where: ContestTokenWhereUniqueInput
-    update: XOR<ContestTokenUpdateWithoutTokenInput, ContestTokenUncheckedUpdateWithoutTokenInput>
-    create: XOR<ContestTokenCreateWithoutTokenInput, ContestTokenUncheckedCreateWithoutTokenInput>
-  }
-
-  export type ContestTokenUpdateWithWhereUniqueWithoutTokenInput = {
-    where: ContestTokenWhereUniqueInput
-    data: XOR<ContestTokenUpdateWithoutTokenInput, ContestTokenUncheckedUpdateWithoutTokenInput>
-  }
-
-  export type ContestTokenUpdateManyWithWhereWithoutTokenInput = {
-    where: ContestTokenScalarWhereInput
-    data: XOR<ContestTokenUpdateManyMutationInput, ContestTokenUncheckedUpdateManyWithoutTokenInput>
-  }
-
-  export type ContestTokenScalarWhereInput = {
-    AND?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
-    OR?: ContestTokenScalarWhereInput[]
-    NOT?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
-    id?: StringFilter<"ContestToken"> | string
-    tokenId?: StringFilter<"ContestToken"> | string
-    contestId?: StringFilter<"ContestToken"> | string
-  }
-
-  export type TokenScoreUpsertWithWhereUniqueWithoutTokenInput = {
-    where: TokenScoreWhereUniqueInput
-    update: XOR<TokenScoreUpdateWithoutTokenInput, TokenScoreUncheckedUpdateWithoutTokenInput>
-    create: XOR<TokenScoreCreateWithoutTokenInput, TokenScoreUncheckedCreateWithoutTokenInput>
-  }
-
-  export type TokenScoreUpdateWithWhereUniqueWithoutTokenInput = {
-    where: TokenScoreWhereUniqueInput
-    data: XOR<TokenScoreUpdateWithoutTokenInput, TokenScoreUncheckedUpdateWithoutTokenInput>
-  }
-
-  export type TokenScoreUpdateManyWithWhereWithoutTokenInput = {
-    where: TokenScoreScalarWhereInput
-    data: XOR<TokenScoreUpdateManyMutationInput, TokenScoreUncheckedUpdateManyWithoutTokenInput>
-  }
-
-  export type TokenScoreScalarWhereInput = {
-    AND?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-    OR?: TokenScoreScalarWhereInput[]
-    NOT?: TokenScoreScalarWhereInput | TokenScoreScalarWhereInput[]
-    id?: StringFilter<"TokenScore"> | string
-    tokenId?: StringFilter<"TokenScore"> | string
-    contestId?: StringFilter<"TokenScore"> | string
-    points?: IntFilter<"TokenScore"> | number
-    createdAt?: DateTimeFilter<"TokenScore"> | Date | string
-    updatedAt?: DateTimeFilter<"TokenScore"> | Date | string
-  }
-
-  export type TeamCreateWithoutTeamTokensInput = {
-    id?: string
-    name: string
-    teamSize: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutTeamsInput
-    transaction?: TransactionCreateNestedOneWithoutTeamInput
-    contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
-  }
-
-  export type TeamUncheckedCreateWithoutTeamTokensInput = {
-    id?: string
-    name: string
-    userId: string
-    teamSize: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
-    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
-  }
-
-  export type TeamCreateOrConnectWithoutTeamTokensInput = {
-    where: TeamWhereUniqueInput
-    create: XOR<TeamCreateWithoutTeamTokensInput, TeamUncheckedCreateWithoutTeamTokensInput>
-  }
-
-  export type TokenCreateWithoutTeamTokensInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUncheckedCreateWithoutTeamTokensInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenCreateOrConnectWithoutTeamTokensInput = {
-    where: TokenWhereUniqueInput
-    create: XOR<TokenCreateWithoutTeamTokensInput, TokenUncheckedCreateWithoutTeamTokensInput>
-  }
-
-  export type TeamUpsertWithoutTeamTokensInput = {
-    update: XOR<TeamUpdateWithoutTeamTokensInput, TeamUncheckedUpdateWithoutTeamTokensInput>
-    create: XOR<TeamCreateWithoutTeamTokensInput, TeamUncheckedCreateWithoutTeamTokensInput>
-    where?: TeamWhereInput
-  }
-
-  export type TeamUpdateToOneWithWhereWithoutTeamTokensInput = {
-    where?: TeamWhereInput
-    data: XOR<TeamUpdateWithoutTeamTokensInput, TeamUncheckedUpdateWithoutTeamTokensInput>
-  }
-
-  export type TeamUpdateWithoutTeamTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutTeamsNestedInput
-    transaction?: TransactionUpdateOneWithoutTeamNestedInput
-    contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
-  }
-
-  export type TeamUncheckedUpdateWithoutTeamTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
-    contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
-  }
-
-  export type TokenUpsertWithoutTeamTokensInput = {
-    update: XOR<TokenUpdateWithoutTeamTokensInput, TokenUncheckedUpdateWithoutTeamTokensInput>
-    create: XOR<TokenCreateWithoutTeamTokensInput, TokenUncheckedCreateWithoutTeamTokensInput>
-    where?: TokenWhereInput
-  }
-
-  export type TokenUpdateToOneWithWhereWithoutTeamTokensInput = {
-    where?: TokenWhereInput
-    data: XOR<TokenUpdateWithoutTeamTokensInput, TokenUncheckedUpdateWithoutTeamTokensInput>
-  }
-
-  export type TokenUpdateWithoutTeamTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenUncheckedUpdateWithoutTeamTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
+  export type ContestEntryScalarWhereInput = {
+    AND?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
+    OR?: ContestEntryScalarWhereInput[]
+    NOT?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
+    id?: StringFilter<"ContestEntry"> | string
+    teamId?: StringFilter<"ContestEntry"> | string
+    contestId?: StringFilter<"ContestEntry"> | string
+    totalPoints?: IntFilter<"ContestEntry"> | number
+    joinedAt?: DateTimeFilter<"ContestEntry"> | Date | string
+    updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
   }
 
   export type ContestTokenCreateWithoutContestInput = {
     id?: string
-    token: TokenCreateNestedOneWithoutContestTokensInput
+    coinGeckoId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
   }
 
   export type ContestTokenUncheckedCreateWithoutContestInput = {
     id?: string
-    tokenId: string
+    coinGeckoId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
   }
 
   export type ContestTokenCreateOrConnectWithoutContestInput = {
@@ -15848,19 +11046,15 @@ export namespace Prisma {
     id?: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutContestEntriesInput
     team: TeamCreateNestedOneWithoutContestEntriesInput
   }
 
   export type ContestEntryUncheckedCreateWithoutContestInput = {
     id?: string
-    userId: string
     teamId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
   }
 
@@ -15871,32 +11065,6 @@ export namespace Prisma {
 
   export type ContestEntryCreateManyContestInputEnvelope = {
     data: ContestEntryCreateManyContestInput | ContestEntryCreateManyContestInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type TokenScoreCreateWithoutContestInput = {
-    id?: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    token: TokenCreateNestedOneWithoutTokenScoresInput
-  }
-
-  export type TokenScoreUncheckedCreateWithoutContestInput = {
-    id?: string
-    tokenId: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenScoreCreateOrConnectWithoutContestInput = {
-    where: TokenScoreWhereUniqueInput
-    create: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput>
-  }
-
-  export type TokenScoreCreateManyContestInputEnvelope = {
-    data: TokenScoreCreateManyContestInput | TokenScoreCreateManyContestInput[]
     skipDuplicates?: boolean
   }
 
@@ -15916,6 +11084,20 @@ export namespace Prisma {
     data: XOR<ContestTokenUpdateManyMutationInput, ContestTokenUncheckedUpdateManyWithoutContestInput>
   }
 
+  export type ContestTokenScalarWhereInput = {
+    AND?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
+    OR?: ContestTokenScalarWhereInput[]
+    NOT?: ContestTokenScalarWhereInput | ContestTokenScalarWhereInput[]
+    id?: StringFilter<"ContestToken"> | string
+    coinGeckoId?: StringFilter<"ContestToken"> | string
+    contestId?: StringFilter<"ContestToken"> | string
+    startPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    endPrice?: DecimalNullableFilter<"ContestToken"> | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    endPriceCapturedAt?: DateTimeNullableFilter<"ContestToken"> | Date | string | null
+    points?: IntFilter<"ContestToken"> | number
+  }
+
   export type ContestEntryUpsertWithWhereUniqueWithoutContestInput = {
     where: ContestEntryWhereUniqueInput
     update: XOR<ContestEntryUpdateWithoutContestInput, ContestEntryUncheckedUpdateWithoutContestInput>
@@ -15932,51 +11114,6 @@ export namespace Prisma {
     data: XOR<ContestEntryUpdateManyMutationInput, ContestEntryUncheckedUpdateManyWithoutContestInput>
   }
 
-  export type TokenScoreUpsertWithWhereUniqueWithoutContestInput = {
-    where: TokenScoreWhereUniqueInput
-    update: XOR<TokenScoreUpdateWithoutContestInput, TokenScoreUncheckedUpdateWithoutContestInput>
-    create: XOR<TokenScoreCreateWithoutContestInput, TokenScoreUncheckedCreateWithoutContestInput>
-  }
-
-  export type TokenScoreUpdateWithWhereUniqueWithoutContestInput = {
-    where: TokenScoreWhereUniqueInput
-    data: XOR<TokenScoreUpdateWithoutContestInput, TokenScoreUncheckedUpdateWithoutContestInput>
-  }
-
-  export type TokenScoreUpdateManyWithWhereWithoutContestInput = {
-    where: TokenScoreScalarWhereInput
-    data: XOR<TokenScoreUpdateManyMutationInput, TokenScoreUncheckedUpdateManyWithoutContestInput>
-  }
-
-  export type TokenCreateWithoutContestTokensInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUncheckedCreateWithoutContestTokensInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenCreateOrConnectWithoutContestTokensInput = {
-    where: TokenWhereUniqueInput
-    create: XOR<TokenCreateWithoutContestTokensInput, TokenUncheckedCreateWithoutContestTokensInput>
-  }
-
   export type ContestCreateWithoutContestTokensInput = {
     id?: string
     name: string
@@ -15989,7 +11126,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     contestEntries?: ContestEntryCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutContestInput
   }
 
   export type ContestUncheckedCreateWithoutContestTokensInput = {
@@ -16004,47 +11140,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutContestInput
   }
 
   export type ContestCreateOrConnectWithoutContestTokensInput = {
     where: ContestWhereUniqueInput
     create: XOR<ContestCreateWithoutContestTokensInput, ContestUncheckedCreateWithoutContestTokensInput>
-  }
-
-  export type TokenUpsertWithoutContestTokensInput = {
-    update: XOR<TokenUpdateWithoutContestTokensInput, TokenUncheckedUpdateWithoutContestTokensInput>
-    create: XOR<TokenCreateWithoutContestTokensInput, TokenUncheckedCreateWithoutContestTokensInput>
-    where?: TokenWhereInput
-  }
-
-  export type TokenUpdateToOneWithWhereWithoutContestTokensInput = {
-    where?: TokenWhereInput
-    data: XOR<TokenUpdateWithoutContestTokensInput, TokenUncheckedUpdateWithoutContestTokensInput>
-  }
-
-  export type TokenUpdateWithoutContestTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenUncheckedUpdateWithoutContestTokensInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutTokenNestedInput
   }
 
   export type ContestUpsertWithoutContestTokensInput = {
@@ -16070,7 +11170,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestEntries?: ContestEntryUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutContestNestedInput
   }
 
   export type ContestUncheckedUpdateWithoutContestTokensInput = {
@@ -16085,48 +11184,15 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutContestNestedInput
-  }
-
-  export type UserCreateWithoutContestEntriesInput = {
-    id?: string
-    privyId: string
-    walletAddress: string
-    userName?: string | null
-    email?: string | null
-    avatarUrl?: string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teams?: TeamCreateNestedManyWithoutUserInput
-    transactions?: TransactionCreateNestedManyWithoutUserInput
-  }
-
-  export type UserUncheckedCreateWithoutContestEntriesInput = {
-    id?: string
-    privyId: string
-    walletAddress: string
-    userName?: string | null
-    email?: string | null
-    avatarUrl?: string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teams?: TeamUncheckedCreateNestedManyWithoutUserInput
-    transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
-  }
-
-  export type UserCreateOrConnectWithoutContestEntriesInput = {
-    where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutContestEntriesInput, UserUncheckedCreateWithoutContestEntriesInput>
   }
 
   export type TeamCreateWithoutContestEntriesInput = {
     id?: string
     name: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
-    teamTokens?: TeamTokenCreateNestedManyWithoutTeamInput
     transaction?: TransactionCreateNestedOneWithoutTeamInput
   }
 
@@ -16134,10 +11200,9 @@ export namespace Prisma {
     id?: string
     name: string
     userId: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTeamInput
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
   }
 
@@ -16158,7 +11223,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     contestTokens?: ContestTokenCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreCreateNestedManyWithoutContestInput
   }
 
   export type ContestUncheckedCreateWithoutContestEntriesInput = {
@@ -16173,49 +11237,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutContestInput
-    tokenScores?: TokenScoreUncheckedCreateNestedManyWithoutContestInput
   }
 
   export type ContestCreateOrConnectWithoutContestEntriesInput = {
     where: ContestWhereUniqueInput
     create: XOR<ContestCreateWithoutContestEntriesInput, ContestUncheckedCreateWithoutContestEntriesInput>
-  }
-
-  export type UserUpsertWithoutContestEntriesInput = {
-    update: XOR<UserUpdateWithoutContestEntriesInput, UserUncheckedUpdateWithoutContestEntriesInput>
-    create: XOR<UserCreateWithoutContestEntriesInput, UserUncheckedCreateWithoutContestEntriesInput>
-    where?: UserWhereInput
-  }
-
-  export type UserUpdateToOneWithWhereWithoutContestEntriesInput = {
-    where?: UserWhereInput
-    data: XOR<UserUpdateWithoutContestEntriesInput, UserUncheckedUpdateWithoutContestEntriesInput>
-  }
-
-  export type UserUpdateWithoutContestEntriesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    privyId?: StringFieldUpdateOperationsInput | string
-    walletAddress?: StringFieldUpdateOperationsInput | string
-    userName?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teams?: TeamUpdateManyWithoutUserNestedInput
-    transactions?: TransactionUpdateManyWithoutUserNestedInput
-  }
-
-  export type UserUncheckedUpdateWithoutContestEntriesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    privyId?: StringFieldUpdateOperationsInput | string
-    walletAddress?: StringFieldUpdateOperationsInput | string
-    userName?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
-    transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type TeamUpsertWithoutContestEntriesInput = {
@@ -16232,11 +11258,10 @@ export namespace Prisma {
   export type TeamUpdateWithoutContestEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
-    teamTokens?: TeamTokenUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
   }
 
@@ -16244,10 +11269,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
   }
 
@@ -16274,7 +11298,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestTokens?: ContestTokenUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUpdateManyWithoutContestNestedInput
   }
 
   export type ContestUncheckedUpdateWithoutContestEntriesInput = {
@@ -16289,147 +11312,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestTokens?: ContestTokenUncheckedUpdateManyWithoutContestNestedInput
-    tokenScores?: TokenScoreUncheckedUpdateManyWithoutContestNestedInput
-  }
-
-  export type TokenCreateWithoutTokenScoresInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenUncheckedCreateWithoutTokenScoresInput = {
-    id?: string
-    coinGeckoId: string
-    name: string
-    symbol: string
-    image: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTokenInput
-    contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutTokenInput
-  }
-
-  export type TokenCreateOrConnectWithoutTokenScoresInput = {
-    where: TokenWhereUniqueInput
-    create: XOR<TokenCreateWithoutTokenScoresInput, TokenUncheckedCreateWithoutTokenScoresInput>
-  }
-
-  export type ContestCreateWithoutTokenScoresInput = {
-    id?: string
-    name: string
-    onChainAddress: string
-    format: $Enums.ContestFormat
-    size: number
-    startTime: Date | string
-    endTime: Date | string
-    status?: $Enums.ContestStatus
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    contestTokens?: ContestTokenCreateNestedManyWithoutContestInput
-    contestEntries?: ContestEntryCreateNestedManyWithoutContestInput
-  }
-
-  export type ContestUncheckedCreateWithoutTokenScoresInput = {
-    id?: string
-    name: string
-    onChainAddress: string
-    format: $Enums.ContestFormat
-    size: number
-    startTime: Date | string
-    endTime: Date | string
-    status?: $Enums.ContestStatus
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    contestTokens?: ContestTokenUncheckedCreateNestedManyWithoutContestInput
-    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutContestInput
-  }
-
-  export type ContestCreateOrConnectWithoutTokenScoresInput = {
-    where: ContestWhereUniqueInput
-    create: XOR<ContestCreateWithoutTokenScoresInput, ContestUncheckedCreateWithoutTokenScoresInput>
-  }
-
-  export type TokenUpsertWithoutTokenScoresInput = {
-    update: XOR<TokenUpdateWithoutTokenScoresInput, TokenUncheckedUpdateWithoutTokenScoresInput>
-    create: XOR<TokenCreateWithoutTokenScoresInput, TokenUncheckedCreateWithoutTokenScoresInput>
-    where?: TokenWhereInput
-  }
-
-  export type TokenUpdateToOneWithWhereWithoutTokenScoresInput = {
-    where?: TokenWhereInput
-    data: XOR<TokenUpdateWithoutTokenScoresInput, TokenUncheckedUpdateWithoutTokenScoresInput>
-  }
-
-  export type TokenUpdateWithoutTokenScoresInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUpdateManyWithoutTokenNestedInput
-  }
-
-  export type TokenUncheckedUpdateWithoutTokenScoresInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    coinGeckoId?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    symbol?: StringFieldUpdateOperationsInput | string
-    image?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTokenNestedInput
-    contestTokens?: ContestTokenUncheckedUpdateManyWithoutTokenNestedInput
-  }
-
-  export type ContestUpsertWithoutTokenScoresInput = {
-    update: XOR<ContestUpdateWithoutTokenScoresInput, ContestUncheckedUpdateWithoutTokenScoresInput>
-    create: XOR<ContestCreateWithoutTokenScoresInput, ContestUncheckedCreateWithoutTokenScoresInput>
-    where?: ContestWhereInput
-  }
-
-  export type ContestUpdateToOneWithWhereWithoutTokenScoresInput = {
-    where?: ContestWhereInput
-    data: XOR<ContestUpdateWithoutTokenScoresInput, ContestUncheckedUpdateWithoutTokenScoresInput>
-  }
-
-  export type ContestUpdateWithoutTokenScoresInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    onChainAddress?: StringFieldUpdateOperationsInput | string
-    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
-    size?: IntFieldUpdateOperationsInput | number
-    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
-    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestTokens?: ContestTokenUpdateManyWithoutContestNestedInput
-    contestEntries?: ContestEntryUpdateManyWithoutContestNestedInput
-  }
-
-  export type ContestUncheckedUpdateWithoutTokenScoresInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    onChainAddress?: StringFieldUpdateOperationsInput | string
-    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
-    size?: IntFieldUpdateOperationsInput | number
-    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
-    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contestTokens?: ContestTokenUncheckedUpdateManyWithoutContestNestedInput
-    contestEntries?: ContestEntryUncheckedUpdateManyWithoutContestNestedInput
   }
 
   export type UserCreateWithoutTransactionsInput = {
@@ -16442,7 +11324,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teams?: TeamCreateNestedManyWithoutUserInput
-    contestEntries?: ContestEntryCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutTransactionsInput = {
@@ -16455,7 +11336,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
-    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutTransactionsInput = {
@@ -16466,11 +11346,10 @@ export namespace Prisma {
   export type TeamCreateWithoutTransactionInput = {
     id?: string
     name: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
-    teamTokens?: TeamTokenCreateNestedManyWithoutTeamInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
   }
 
@@ -16478,10 +11357,9 @@ export namespace Prisma {
     id?: string
     name: string
     userId: string
-    teamSize: number
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
-    teamTokens?: TeamTokenUncheckedCreateNestedManyWithoutTeamInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
   }
 
@@ -16511,7 +11389,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUpdateManyWithoutUserNestedInput
-    contestEntries?: ContestEntryUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutTransactionsInput = {
@@ -16524,7 +11401,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
-    contestEntries?: ContestEntryUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type TeamUpsertWithoutTransactionInput = {
@@ -16541,11 +11417,10 @@ export namespace Prisma {
   export type TeamUpdateWithoutTransactionInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
-    teamTokens?: TeamTokenUpdateManyWithoutTeamNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
   }
 
@@ -16553,27 +11428,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTeamNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamCreateManyUserInput = {
     id?: string
     name: string
-    teamSize: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type ContestEntryCreateManyUserInput = {
-    id?: string
-    teamId: string
-    contestId: string
-    totalPoints?: number
-    joinedAt?: Date | string
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -16592,10 +11456,9 @@ export namespace Prisma {
   export type TeamUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
   }
@@ -16603,10 +11466,9 @@ export namespace Prisma {
   export type TeamUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    teamTokens?: TeamTokenUncheckedUpdateManyWithoutTeamNestedInput
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
   }
@@ -16614,37 +11476,7 @@ export namespace Prisma {
   export type TeamUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    teamSize?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type ContestEntryUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    totalPoints?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
-    contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
-  }
-
-  export type ContestEntryUncheckedUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    totalPoints?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type ContestEntryUncheckedUpdateManyWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    totalPoints?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -16682,227 +11514,107 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TeamTokenCreateManyTeamInput = {
-    id?: string
-    tokenId: string
-  }
-
   export type ContestEntryCreateManyTeamInput = {
     id?: string
-    userId: string
     contestId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
     updatedAt?: Date | string
-  }
-
-  export type TeamTokenUpdateWithoutTeamInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    token?: TokenUpdateOneRequiredWithoutTeamTokensNestedInput
-  }
-
-  export type TeamTokenUncheckedUpdateWithoutTeamInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TeamTokenUncheckedUpdateManyWithoutTeamInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
   }
 
   export type ContestEntryUpdateWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutContestEntriesNestedInput
     contest?: ContestUpdateOneRequiredWithoutContestEntriesNestedInput
   }
 
   export type ContestEntryUncheckedUpdateWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestEntryUncheckedUpdateManyWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     contestId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TeamTokenCreateManyTokenInput = {
-    id?: string
-    teamId: string
-  }
-
-  export type ContestTokenCreateManyTokenInput = {
-    id?: string
-    contestId: string
-  }
-
-  export type TokenScoreCreateManyTokenInput = {
-    id?: string
-    contestId: string
-    points?: number
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TeamTokenUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    team?: TeamUpdateOneRequiredWithoutTeamTokensNestedInput
-  }
-
-  export type TeamTokenUncheckedUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TeamTokenUncheckedUpdateManyWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    teamId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type ContestTokenUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    contest?: ContestUpdateOneRequiredWithoutContestTokensNestedInput
-  }
-
-  export type ContestTokenUncheckedUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type ContestTokenUncheckedUpdateManyWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TokenScoreUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    contest?: ContestUpdateOneRequiredWithoutTokenScoresNestedInput
-  }
-
-  export type TokenScoreUncheckedUpdateWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreUncheckedUpdateManyWithoutTokenInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    contestId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestTokenCreateManyContestInput = {
     id?: string
-    tokenId: string
+    coinGeckoId: string
+    startPrice?: Decimal | DecimalJsLike | number | string | null
+    endPrice?: Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: Date | string | null
+    endPriceCapturedAt?: Date | string | null
+    points?: number
   }
 
   export type ContestEntryCreateManyContestInput = {
     id?: string
-    userId: string
     teamId: string
     totalPoints?: number
     joinedAt?: Date | string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TokenScoreCreateManyContestInput = {
-    id?: string
-    tokenId: string
-    points?: number
-    createdAt?: Date | string
     updatedAt?: Date | string
   }
 
   export type ContestTokenUpdateWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
-    token?: TokenUpdateOneRequiredWithoutContestTokensNestedInput
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestTokenUncheckedUpdateWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestTokenUncheckedUpdateManyWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    startPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    endPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    startPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endPriceCapturedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    points?: IntFieldUpdateOperationsInput | number
   }
 
   export type ContestEntryUpdateWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutContestEntriesNestedInput
     team?: TeamUpdateOneRequiredWithoutContestEntriesNestedInput
   }
 
   export type ContestEntryUncheckedUpdateWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     teamId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestEntryUncheckedUpdateManyWithoutContestInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     teamId?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreUpdateWithoutContestInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    token?: TokenUpdateOneRequiredWithoutTokenScoresNestedInput
-  }
-
-  export type TokenScoreUncheckedUpdateWithoutContestInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TokenScoreUncheckedUpdateManyWithoutContestInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tokenId?: StringFieldUpdateOperationsInput | string
-    points?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
