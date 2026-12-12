@@ -1,8 +1,8 @@
 import { api } from "~/trpc/react";
 
-export const useSolanaTokens = () => {
+export const useSolanaTokens = (limit: number) => {
 	return api.tokens.getSolanaTokens.useInfiniteQuery(
-		{ limit: 20 },
+		{ limit },
 		{
 			initialCursor: 1,
 			getNextPageParam: (lastPage) => lastPage.nextCursor,

@@ -13,33 +13,40 @@ export const Navbar = () => {
 				</Link>
 
 				<div className="hidden items-center gap-8 md:flex">
-					<Link
+					{/* <Link
 						className="text-sm font-medium text-white hover:text-lime-400"
 						href="/"
 					>
 						Markets
-					</Link>
+					</Link> */}
 
-					<Link
+					{/* <Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"
 						href="/contests"
 					>
 						Contests
-					</Link>
+					</Link> */}
 
-					<Link
+					{/* <Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"
 						href="/teams"
 					>
 						My Teams
-					</Link>
+					</Link> */}
 
 					<Link
+						className="text-sm font-medium text-zinc-400 hover:text-white"
+						href="/create-team"
+					>
+						Create Teams
+					</Link>
+
+					{/* <Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"
 						href="/leaderboard"
 					>
 						Leaderboard
-					</Link>
+					</Link> */}
 				</div>
 
 				<ConnectBtn />
