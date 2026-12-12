@@ -1,6 +1,14 @@
 import type { TTokenPagination, TTokens } from "@coinclash/packages";
 import { tokensSchema } from "@coinclash/packages";
 import { env } from "~/env";
+import { db } from "~/server/db";
+
+export interface IUpsertToken {
+	coinGeckoId: string;
+	name: string;
+	symbol: string;
+	image: string;
+}
 
 export const fetchSolanaTokens = async (
 	inputData: TTokenPagination,
@@ -40,4 +48,25 @@ export const fetchSolanaTokens = async (
 
 		throw error;
 	}
+};
+
+export const upsertToken = async (data: IUpsertToken) => {
+	const { coinGeckoId, image, name, symbol } = data;
+
+	const token = await db.token.upsert({
+		where: { coinGeckoId },
+		create: {
+			coinGeckoId,
+			image,
+			name,
+			symbol,
+		},
+		update: {
+			name,
+			image,
+			symbol,
+		},
+	});
+
+	return token;
 };

@@ -3,6 +3,6 @@
 import { useSyncUser } from "~/app/_hooks/useSyncUser";
 
 export const UserSync = () => {
-  useSyncUser();
-  return null;
+	useSyncUser();
+	return null;
 };
