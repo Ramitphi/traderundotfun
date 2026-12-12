@@ -22,3 +22,9 @@ export const truncateAdd = (add: string | null) => {
 
 	return `${add.slice(0, 4)}...${add.slice(-4)}`;
 };
+
+export const formatPercentage = (val: number | null): string => {
+	if (val === null) return "N/A";
+
+	return `${val > 0 ? "+" : "-"}${val.toFixed(2)}%`;
+};
