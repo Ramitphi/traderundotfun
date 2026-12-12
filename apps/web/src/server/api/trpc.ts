@@ -11,7 +11,6 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { db } from "~/server/db";
-import { env } from "../../env";
 import { verifyPrivyAccessToken } from "../privy/auth";
 
 /**
@@ -27,39 +26,39 @@ import { verifyPrivyAccessToken } from "../privy/auth";
  * @see https://trpc.io/docs/server/context
  */
 export const createTRPCContext = async (opts: { headers: Headers }) => {
-	try {
-		const accesToken = opts.headers.get("Authorization");
+  try {
+    const accesToken = opts.headers.get("Authorization");
 
-		let token: string | undefined;
+    let token: string | undefined;
 
-		const isAccessToken = accesToken?.startsWith("Bearer ");
+    const isAccessToken = accesToken?.startsWith("Bearer ");
 
-		if (isAccessToken) {
-			token = accesToken?.slice(7);
-		}
+    if (isAccessToken) {
+      token = accesToken?.slice(7);
+    }
 
-		if (!token) {
-			return {
-				db,
-				user: null,
-				...opts,
-			};
-		}
+    if (!token) {
+      return {
+        db,
+        user: null,
+        ...opts,
+      };
+    }
 
-		const user = await verifyPrivyAccessToken(token);
+    const user = await verifyPrivyAccessToken(token);
 
-		return {
-			db,
-			user,
-			...opts,
-		};
-	} catch {
-		return {
-			db,
-			user: null,
-			...opts,
-		};
-	}
+    return {
+      db,
+      user,
+      ...opts,
+    };
+  } catch {
+    return {
+      db,
+      user: null,
+      ...opts,
+    };
+  }
 };
 
 /**
@@ -70,17 +69,17 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
  * errors on the backend.
  */
 const t = initTRPC.context<typeof createTRPCContext>().create({
-	transformer: superjson,
-	errorFormatter({ shape, error }) {
-		return {
-			...shape,
-			data: {
-				...shape.data,
-				zodError:
-					error.cause instanceof ZodError ? error.cause.flatten() : null,
-			},
-		};
-	},
+  transformer: superjson,
+  errorFormatter({ shape, error }) {
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        zodError:
+          error.cause instanceof ZodError ? error.cause.flatten() : null,
+      },
+    };
+  },
 });
 
 /**
@@ -111,20 +110,20 @@ export const createTRPCRouter = t.router;
  * network latency that would occur in production but not in local development.
  */
 const timingMiddleware = t.middleware(async ({ next, path }) => {
-	const start = Date.now();
+  const start = Date.now();
 
-	if (t._config.isDev) {
-		// artificial delay in dev
-		const waitMs = Math.floor(Math.random() * 400) + 100;
-		await new Promise((resolve) => setTimeout(resolve, waitMs));
-	}
+  if (t._config.isDev) {
+    // artificial delay in dev
+    const waitMs = Math.floor(Math.random() * 400) + 100;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
 
-	const result = await next();
+  const result = await next();
 
-	const end = Date.now();
-	console.log(`[TRPC] ${path} took ${end - start}ms to execute`);
+  const end = Date.now();
+  console.log(`[TRPC] ${path} took ${end - start}ms to execute`);
 
-	return result;
+  return result;
 });
 
 /**
@@ -137,25 +136,15 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
 export const publicProcedure = t.procedure.use(timingMiddleware);
 
 export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
-	const user = ctx.user;
+  const user = ctx.user;
 
-	if (!user) {
-		throw new TRPCError({ code: "UNAUTHORIZED" });
-	}
+  if (!user) {
+    throw new TRPCError({ code: "UNAUTHORIZED" });
+  }
 
-	return next({
-		ctx: {
-			user,
-		},
-	});
-});
-
-export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-	const adminIds = env.ADMIN_PRIVY_IDS.split(",").map((id) => id.trim());
-
-	if (!adminIds.includes(ctx.user.user_id)) {
-		throw new TRPCError({ code: "FORBIDDEN" });
-	}
-
-	return next();
+  return next({
+    ctx: {
+      user,
+    },
+  });
 });
