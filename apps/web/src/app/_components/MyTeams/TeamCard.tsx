@@ -1,4 +1,8 @@
-import type { ITeam } from "@coinclash/packages";
+import {
+	type ITeam,
+	TEAM_FORMAT_CONFIG,
+	TEAM_ROLE_CONFIG,
+} from "@coinclash/packages";
 import Image from "next/image";
 
 interface Props {
@@ -29,7 +33,16 @@ const PAYMENT_STATUS_CONFIG = {
 } as const;
 
 const TeamCard = ({ team }: Props) => {
-	const completionPercentage = (team.coinGeckoIds.length / 5) * 100;
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[team.format];
+
+	const completionPercentage = Math.min(
+		100,
+		Math.round((team.coinGeckoIds.length / tokenLimit) * 100),
+	);
+
+	const roleByToken = new Map(
+		team.picks.map(({ coinGeckoId, role }) => [coinGeckoId, role]),
+	);
 
 	const paymentStatus =
 		PAYMENT_STATUS_CONFIG[team.transaction?.status ?? "UNAVAILABLE"];
@@ -59,9 +72,11 @@ const TeamCard = ({ team }: Props) => {
 						Your lineup
 					</p>
 
-					<div className="grid grid-cols-5 gap-2">
+					<div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
 						{team.coinGeckoIds.map((id, index) => {
 							const token = team.tokens[index];
+
+							const role = roleByToken.get(id);
 
 							return (
 								<div
@@ -88,6 +103,12 @@ const TeamCard = ({ team }: Props) => {
 									>
 										{token?.symbol ?? id}
 									</span>
+
+									{role ? (
+										<span className="max-w-full truncate rounded bg-lime-400/10 px-1.5 py-0.5 text-[9px] font-semibold text-lime-400 uppercase">
+											{TEAM_ROLE_CONFIG[role].label}
+										</span>
+									) : null}
 								</div>
 							);
 						})}
@@ -98,7 +119,7 @@ const TeamCard = ({ team }: Props) => {
 					<span className="text-zinc-500">Team completion</span>
 
 					<span className="font-medium text-lime-400">
-						{team.coinGeckoIds.length}/5 Tokens
+						{team.coinGeckoIds.length}/{tokenLimit} Tokens
 					</span>
 				</div>
 

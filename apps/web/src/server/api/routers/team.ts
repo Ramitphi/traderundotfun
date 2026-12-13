@@ -1,9 +1,13 @@
-import { paymentQuoteSchema } from "@coinclash/packages";
+import {
+	creationQuoteRequestSchema,
+	paymentQuoteSchema,
+} from "@coinclash/packages";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
 	generateTeamCreationQuote,
+	InvalidLineupError,
 	verifyTeamPayment,
 } from "../services/payment.service";
 import { getMyTeams } from "../services/team.service";
@@ -17,15 +21,9 @@ export const createTeamSchema = z.object({
 
 export const teamRouter = createTRPCRouter({
 	generateCreationQuote: protectedProcedure
-		.input(
-			z.object({
-				teamName: z.string().trim().min(1).max(30),
-				tokenIds: z.array(z.string().trim().min(1)),
-				format: z.enum(["MINI", "VOLLEY", "FULL"]),
-			}),
-		)
+		.input(creationQuoteRequestSchema)
 		.mutation(async ({ ctx, input }) => {
-			const { teamName, tokenIds, format } = input;
+			const { teamName, picks, format } = input;
 			const { user } = ctx;
 
 			const dbUser = await getUserByPrivyId(user.user_id);
@@ -37,15 +35,21 @@ export const teamRouter = createTRPCRouter({
 				});
 			}
 
-			const { quote, signature } = await generateTeamCreationQuote({
-				format,
-				teamName,
-				tokenIds,
-				userId: dbUser.id,
-				walletAddress: dbUser.walletAddress,
-			});
+			try {
+				return await generateTeamCreationQuote({
+					format,
+					teamName,
+					picks,
+					userId: dbUser.id,
+					walletAddress: dbUser.walletAddress,
+				});
+			} catch (error) {
+				if (error instanceof InvalidLineupError) {
+					throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+				}
 
-			return { quote, signature };
+				throw error;
+			}
 		}),
 
 	createTeam: protectedProcedure

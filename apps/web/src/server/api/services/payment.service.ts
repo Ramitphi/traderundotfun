@@ -1,7 +1,8 @@
 import {
-	TEAM_FORMAT_CONFIG,
 	type TPaymentQuote,
 	type TTeamFormat,
+	type TTeamPick,
+	validateLineup,
 } from "@coinclash/packages";
 import z from "zod";
 import { env } from "~/env";
@@ -9,6 +10,7 @@ import { Prisma } from "../../../../generated/prisma";
 import { getTransactionDetails } from "../../solana/transaction";
 import { signPaymentQuote, verifyPaymentQuote } from "../lib/lib";
 import { createTeamWithTransaction } from "../modules/team.repository";
+import { fetchTokensByIds } from "../modules/token.repository";
 import { getTransactionBySignature } from "../modules/transaction.repository";
 import { calculateTeamCreationFee } from "./token.service";
 
@@ -18,23 +20,37 @@ export const transferInstructionSchema = z.object({
 	lamports: z.bigint().positive(),
 });
 
+export class InvalidLineupError extends Error {}
+
 export const generateTeamCreationQuote = async ({
 	format,
 	teamName,
-	tokenIds,
+	picks,
 	userId,
 	walletAddress,
 }: {
 	format: TTeamFormat;
 	userId: string;
 	walletAddress: string;
-	tokenIds: string[];
+	picks: TTeamPick[];
 	teamName: string;
 }) => {
-	const { tokenLimit } = TEAM_FORMAT_CONFIG[format];
+	const lineupError = validateLineup(format, picks);
 
-	if (tokenIds.length !== tokenLimit) {
-		throw new Error("BAD_REQUEST");
+	if (lineupError) {
+		throw new InvalidLineupError(lineupError);
+	}
+
+	const tokenIds = picks.map(({ tokenId }) => tokenId);
+
+	const knownTokens = await fetchTokensByIds(tokenIds);
+
+	const knownIds = new Set(knownTokens.map(({ id }) => id));
+
+	const unknownId = tokenIds.find((id) => !knownIds.has(id));
+
+	if (unknownId) {
+		throw new InvalidLineupError(`Unknown token: ${unknownId}`);
 	}
 
 	const { lamports } = await calculateTeamCreationFee();
@@ -45,7 +61,7 @@ export const generateTeamCreationQuote = async ({
 
 	const quote: TPaymentQuote = {
 		teamName,
-		tokenIds,
+		picks,
 		userId,
 		walletAddress,
 		quoteId,

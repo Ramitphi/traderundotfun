@@ -142,6 +142,14 @@ exports.Prisma.TeamScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.TeamPickScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  coinGeckoId: 'coinGeckoId',
+  role: 'role',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.ContestScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -209,6 +217,16 @@ exports.ContestFormat = exports.$Enums.ContestFormat = {
   FULL: 'FULL'
 };
 
+exports.TeamRole = exports.$Enums.TeamRole = {
+  ALPHA: 'ALPHA',
+  MOONSHOT: 'MOONSHOT',
+  ANCHOR: 'ANCHOR',
+  HEDGE: 'HEDGE',
+  VOLUME_HUNTER: 'VOLUME_HUNTER',
+  SNIPER: 'SNIPER',
+  NARRATIVE: 'NARRATIVE'
+};
+
 exports.ContestStatus = exports.$Enums.ContestStatus = {
   UPCOMING: 'UPCOMING',
   ACTIVE: 'ACTIVE',
@@ -225,6 +243,7 @@ exports.TransactionStatus = exports.$Enums.TransactionStatus = {
 exports.Prisma.ModelName = {
   User: 'User',
   Team: 'Team',
+  TeamPick: 'TeamPick',
   Contest: 'Contest',
   ContestToken: 'ContestToken',
   ContestEntry: 'ContestEntry',

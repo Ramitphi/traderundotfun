@@ -1,10 +1,10 @@
-import { TEAM_FORMAT_CONFIG } from "@coinclash/packages";
+import { TEAM_FORMAT_CONFIG, TEAM_ROLE_CONFIG } from "@coinclash/packages";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
 import { useTeamStore } from "~/app/_stores/team.store";
 import TokenSearch from "./TokenSearch";
 
 const TokenSelectionHeader = () => {
-	const { uniqueTokenIds } = useSelectedTokens();
+	const { uniqueTokenIds, nextRole } = useSelectedTokens();
 
 	const { selectedFormat } = useTeamStore();
 
@@ -20,7 +20,17 @@ const TokenSelectionHeader = () => {
 			</div>
 
 			<p className="mt-1 text-sm text-zinc-500">
-				Choose exactly {tokenLimit} unique tokens for your lineup.
+				{nextRole ? (
+					<>
+						Next pick goes to{" "}
+						<span className="font-semibold text-lime-400">
+							{TEAM_ROLE_CONFIG[nextRole].label}
+						</span>
+						. {TEAM_ROLE_CONFIG[nextRole].tagline}
+					</>
+				) : (
+					"Every role is filled. Swap roles in your lineup or create the team."
+				)}
 			</p>
 
 			<TokenSearch />

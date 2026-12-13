@@ -24,6 +24,11 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export type Team = $Result.DefaultSelection<Prisma.$TeamPayload>
 /**
+ * Model TeamPick
+ * One token in one role slot of a team. Teams created before roles existed have none.
+ */
+export type TeamPick = $Result.DefaultSelection<Prisma.$TeamPickPayload>
+/**
  * Model Contest
  * 
  */
@@ -48,7 +53,20 @@ export type Transaction = $Result.DefaultSelection<Prisma.$TransactionPayload>
  * Enums
  */
 export namespace $Enums {
-  export const ContestFormat: {
+  export const TeamRole: {
+  ALPHA: 'ALPHA',
+  MOONSHOT: 'MOONSHOT',
+  ANCHOR: 'ANCHOR',
+  HEDGE: 'HEDGE',
+  VOLUME_HUNTER: 'VOLUME_HUNTER',
+  SNIPER: 'SNIPER',
+  NARRATIVE: 'NARRATIVE'
+};
+
+export type TeamRole = (typeof TeamRole)[keyof typeof TeamRole]
+
+
+export const ContestFormat: {
   MINI: 'MINI',
   VOLLEY: 'VOLLEY',
   FULL: 'FULL'
@@ -76,6 +94,10 @@ export const TransactionStatus: {
 export type TransactionStatus = (typeof TransactionStatus)[keyof typeof TransactionStatus]
 
 }
+
+export type TeamRole = $Enums.TeamRole
+
+export const TeamRole: typeof $Enums.TeamRole
 
 export type ContestFormat = $Enums.ContestFormat
 
@@ -226,6 +248,16 @@ export class PrismaClient<
     * ```
     */
   get team(): Prisma.TeamDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.teamPick`: Exposes CRUD operations for the **TeamPick** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TeamPicks
+    * const teamPicks = await prisma.teamPick.findMany()
+    * ```
+    */
+  get teamPick(): Prisma.TeamPickDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.contest`: Exposes CRUD operations for the **Contest** model.
@@ -709,6 +741,7 @@ export namespace Prisma {
   export const ModelName: {
     User: 'User',
     Team: 'Team',
+    TeamPick: 'TeamPick',
     Contest: 'Contest',
     ContestToken: 'ContestToken',
     ContestEntry: 'ContestEntry',
@@ -731,7 +764,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "team" | "contest" | "contestToken" | "contestEntry" | "transaction"
+      modelProps: "user" | "team" | "teamPick" | "contest" | "contestToken" | "contestEntry" | "transaction"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -880,6 +913,80 @@ export namespace Prisma {
           count: {
             args: Prisma.TeamCountArgs<ExtArgs>
             result: $Utils.Optional<TeamCountAggregateOutputType> | number
+          }
+        }
+      }
+      TeamPick: {
+        payload: Prisma.$TeamPickPayload<ExtArgs>
+        fields: Prisma.TeamPickFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TeamPickFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TeamPickFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          findFirst: {
+            args: Prisma.TeamPickFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TeamPickFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          findMany: {
+            args: Prisma.TeamPickFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>[]
+          }
+          create: {
+            args: Prisma.TeamPickCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          createMany: {
+            args: Prisma.TeamPickCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TeamPickCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>[]
+          }
+          delete: {
+            args: Prisma.TeamPickDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          update: {
+            args: Prisma.TeamPickUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          deleteMany: {
+            args: Prisma.TeamPickDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TeamPickUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TeamPickUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>[]
+          }
+          upsert: {
+            args: Prisma.TeamPickUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TeamPickPayload>
+          }
+          aggregate: {
+            args: Prisma.TeamPickAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTeamPick>
+          }
+          groupBy: {
+            args: Prisma.TeamPickGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TeamPickGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TeamPickCountArgs<ExtArgs>
+            result: $Utils.Optional<TeamPickCountAggregateOutputType> | number
           }
         }
       }
@@ -1277,6 +1384,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     user?: UserOmit
     team?: TeamOmit
+    teamPick?: TeamPickOmit
     contest?: ContestOmit
     contestToken?: ContestTokenOmit
     contestEntry?: ContestEntryOmit
@@ -1402,10 +1510,12 @@ export namespace Prisma {
 
   export type TeamCountOutputType = {
     contestEntries: number
+    picks: number
   }
 
   export type TeamCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     contestEntries?: boolean | TeamCountOutputTypeCountContestEntriesArgs
+    picks?: boolean | TeamCountOutputTypeCountPicksArgs
   }
 
   // Custom InputTypes
@@ -1424,6 +1534,13 @@ export namespace Prisma {
    */
   export type TeamCountOutputTypeCountContestEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ContestEntryWhereInput
+  }
+
+  /**
+   * TeamCountOutputType without action
+   */
+  export type TeamCountOutputTypeCountPicksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TeamPickWhereInput
   }
 
 
@@ -2787,6 +2904,7 @@ export namespace Prisma {
     user?: boolean | UserDefaultArgs<ExtArgs>
     transaction?: boolean | Team$transactionArgs<ExtArgs>
     contestEntries?: boolean | Team$contestEntriesArgs<ExtArgs>
+    picks?: boolean | Team$picksArgs<ExtArgs>
     _count?: boolean | TeamCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["team"]>
 
@@ -2827,6 +2945,7 @@ export namespace Prisma {
     user?: boolean | UserDefaultArgs<ExtArgs>
     transaction?: boolean | Team$transactionArgs<ExtArgs>
     contestEntries?: boolean | Team$contestEntriesArgs<ExtArgs>
+    picks?: boolean | Team$picksArgs<ExtArgs>
     _count?: boolean | TeamCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TeamIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2842,6 +2961,7 @@ export namespace Prisma {
       user: Prisma.$UserPayload<ExtArgs>
       transaction: Prisma.$TransactionPayload<ExtArgs> | null
       contestEntries: Prisma.$ContestEntryPayload<ExtArgs>[]
+      picks: Prisma.$TeamPickPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3248,6 +3368,7 @@ export namespace Prisma {
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     transaction<T extends Team$transactionArgs<ExtArgs> = {}>(args?: Subset<T, Team$transactionArgs<ExtArgs>>): Prisma__TransactionClient<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     contestEntries<T extends Team$contestEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Team$contestEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContestEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    picks<T extends Team$picksArgs<ExtArgs> = {}>(args?: Subset<T, Team$picksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3723,6 +3844,30 @@ export namespace Prisma {
   }
 
   /**
+   * Team.picks
+   */
+  export type Team$picksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    where?: TeamPickWhereInput
+    orderBy?: TeamPickOrderByWithRelationInput | TeamPickOrderByWithRelationInput[]
+    cursor?: TeamPickWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TeamPickScalarFieldEnum | TeamPickScalarFieldEnum[]
+  }
+
+  /**
    * Team without action
    */
   export type TeamDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3738,6 +3883,1064 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TeamInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model TeamPick
+   */
+
+  export type AggregateTeamPick = {
+    _count: TeamPickCountAggregateOutputType | null
+    _min: TeamPickMinAggregateOutputType | null
+    _max: TeamPickMaxAggregateOutputType | null
+  }
+
+  export type TeamPickMinAggregateOutputType = {
+    id: string | null
+    teamId: string | null
+    coinGeckoId: string | null
+    role: $Enums.TeamRole | null
+    createdAt: Date | null
+  }
+
+  export type TeamPickMaxAggregateOutputType = {
+    id: string | null
+    teamId: string | null
+    coinGeckoId: string | null
+    role: $Enums.TeamRole | null
+    createdAt: Date | null
+  }
+
+  export type TeamPickCountAggregateOutputType = {
+    id: number
+    teamId: number
+    coinGeckoId: number
+    role: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type TeamPickMinAggregateInputType = {
+    id?: true
+    teamId?: true
+    coinGeckoId?: true
+    role?: true
+    createdAt?: true
+  }
+
+  export type TeamPickMaxAggregateInputType = {
+    id?: true
+    teamId?: true
+    coinGeckoId?: true
+    role?: true
+    createdAt?: true
+  }
+
+  export type TeamPickCountAggregateInputType = {
+    id?: true
+    teamId?: true
+    coinGeckoId?: true
+    role?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type TeamPickAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TeamPick to aggregate.
+     */
+    where?: TeamPickWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TeamPicks to fetch.
+     */
+    orderBy?: TeamPickOrderByWithRelationInput | TeamPickOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TeamPickWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TeamPicks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TeamPicks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TeamPicks
+    **/
+    _count?: true | TeamPickCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TeamPickMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TeamPickMaxAggregateInputType
+  }
+
+  export type GetTeamPickAggregateType<T extends TeamPickAggregateArgs> = {
+        [P in keyof T & keyof AggregateTeamPick]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTeamPick[P]>
+      : GetScalarType<T[P], AggregateTeamPick[P]>
+  }
+
+
+
+
+  export type TeamPickGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TeamPickWhereInput
+    orderBy?: TeamPickOrderByWithAggregationInput | TeamPickOrderByWithAggregationInput[]
+    by: TeamPickScalarFieldEnum[] | TeamPickScalarFieldEnum
+    having?: TeamPickScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TeamPickCountAggregateInputType | true
+    _min?: TeamPickMinAggregateInputType
+    _max?: TeamPickMaxAggregateInputType
+  }
+
+  export type TeamPickGroupByOutputType = {
+    id: string
+    teamId: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt: Date
+    _count: TeamPickCountAggregateOutputType | null
+    _min: TeamPickMinAggregateOutputType | null
+    _max: TeamPickMaxAggregateOutputType | null
+  }
+
+  type GetTeamPickGroupByPayload<T extends TeamPickGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TeamPickGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TeamPickGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TeamPickGroupByOutputType[P]>
+            : GetScalarType<T[P], TeamPickGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TeamPickSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamId?: boolean
+    coinGeckoId?: boolean
+    role?: boolean
+    createdAt?: boolean
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["teamPick"]>
+
+  export type TeamPickSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamId?: boolean
+    coinGeckoId?: boolean
+    role?: boolean
+    createdAt?: boolean
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["teamPick"]>
+
+  export type TeamPickSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamId?: boolean
+    coinGeckoId?: boolean
+    role?: boolean
+    createdAt?: boolean
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["teamPick"]>
+
+  export type TeamPickSelectScalar = {
+    id?: boolean
+    teamId?: boolean
+    coinGeckoId?: boolean
+    role?: boolean
+    createdAt?: boolean
+  }
+
+  export type TeamPickOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamId" | "coinGeckoId" | "role" | "createdAt", ExtArgs["result"]["teamPick"]>
+  export type TeamPickInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }
+  export type TeamPickIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }
+  export type TeamPickIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    team?: boolean | TeamDefaultArgs<ExtArgs>
+  }
+
+  export type $TeamPickPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TeamPick"
+    objects: {
+      team: Prisma.$TeamPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      teamId: string
+      coinGeckoId: string
+      role: $Enums.TeamRole
+      createdAt: Date
+    }, ExtArgs["result"]["teamPick"]>
+    composites: {}
+  }
+
+  type TeamPickGetPayload<S extends boolean | null | undefined | TeamPickDefaultArgs> = $Result.GetResult<Prisma.$TeamPickPayload, S>
+
+  type TeamPickCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TeamPickFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TeamPickCountAggregateInputType | true
+    }
+
+  export interface TeamPickDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TeamPick'], meta: { name: 'TeamPick' } }
+    /**
+     * Find zero or one TeamPick that matches the filter.
+     * @param {TeamPickFindUniqueArgs} args - Arguments to find a TeamPick
+     * @example
+     * // Get one TeamPick
+     * const teamPick = await prisma.teamPick.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TeamPickFindUniqueArgs>(args: SelectSubset<T, TeamPickFindUniqueArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TeamPick that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TeamPickFindUniqueOrThrowArgs} args - Arguments to find a TeamPick
+     * @example
+     * // Get one TeamPick
+     * const teamPick = await prisma.teamPick.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TeamPickFindUniqueOrThrowArgs>(args: SelectSubset<T, TeamPickFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TeamPick that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickFindFirstArgs} args - Arguments to find a TeamPick
+     * @example
+     * // Get one TeamPick
+     * const teamPick = await prisma.teamPick.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TeamPickFindFirstArgs>(args?: SelectSubset<T, TeamPickFindFirstArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TeamPick that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickFindFirstOrThrowArgs} args - Arguments to find a TeamPick
+     * @example
+     * // Get one TeamPick
+     * const teamPick = await prisma.teamPick.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TeamPickFindFirstOrThrowArgs>(args?: SelectSubset<T, TeamPickFindFirstOrThrowArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TeamPicks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TeamPicks
+     * const teamPicks = await prisma.teamPick.findMany()
+     * 
+     * // Get first 10 TeamPicks
+     * const teamPicks = await prisma.teamPick.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const teamPickWithIdOnly = await prisma.teamPick.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TeamPickFindManyArgs>(args?: SelectSubset<T, TeamPickFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TeamPick.
+     * @param {TeamPickCreateArgs} args - Arguments to create a TeamPick.
+     * @example
+     * // Create one TeamPick
+     * const TeamPick = await prisma.teamPick.create({
+     *   data: {
+     *     // ... data to create a TeamPick
+     *   }
+     * })
+     * 
+     */
+    create<T extends TeamPickCreateArgs>(args: SelectSubset<T, TeamPickCreateArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TeamPicks.
+     * @param {TeamPickCreateManyArgs} args - Arguments to create many TeamPicks.
+     * @example
+     * // Create many TeamPicks
+     * const teamPick = await prisma.teamPick.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TeamPickCreateManyArgs>(args?: SelectSubset<T, TeamPickCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TeamPicks and returns the data saved in the database.
+     * @param {TeamPickCreateManyAndReturnArgs} args - Arguments to create many TeamPicks.
+     * @example
+     * // Create many TeamPicks
+     * const teamPick = await prisma.teamPick.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TeamPicks and only return the `id`
+     * const teamPickWithIdOnly = await prisma.teamPick.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TeamPickCreateManyAndReturnArgs>(args?: SelectSubset<T, TeamPickCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TeamPick.
+     * @param {TeamPickDeleteArgs} args - Arguments to delete one TeamPick.
+     * @example
+     * // Delete one TeamPick
+     * const TeamPick = await prisma.teamPick.delete({
+     *   where: {
+     *     // ... filter to delete one TeamPick
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TeamPickDeleteArgs>(args: SelectSubset<T, TeamPickDeleteArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TeamPick.
+     * @param {TeamPickUpdateArgs} args - Arguments to update one TeamPick.
+     * @example
+     * // Update one TeamPick
+     * const teamPick = await prisma.teamPick.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TeamPickUpdateArgs>(args: SelectSubset<T, TeamPickUpdateArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TeamPicks.
+     * @param {TeamPickDeleteManyArgs} args - Arguments to filter TeamPicks to delete.
+     * @example
+     * // Delete a few TeamPicks
+     * const { count } = await prisma.teamPick.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TeamPickDeleteManyArgs>(args?: SelectSubset<T, TeamPickDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TeamPicks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TeamPicks
+     * const teamPick = await prisma.teamPick.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TeamPickUpdateManyArgs>(args: SelectSubset<T, TeamPickUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TeamPicks and returns the data updated in the database.
+     * @param {TeamPickUpdateManyAndReturnArgs} args - Arguments to update many TeamPicks.
+     * @example
+     * // Update many TeamPicks
+     * const teamPick = await prisma.teamPick.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TeamPicks and only return the `id`
+     * const teamPickWithIdOnly = await prisma.teamPick.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TeamPickUpdateManyAndReturnArgs>(args: SelectSubset<T, TeamPickUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TeamPick.
+     * @param {TeamPickUpsertArgs} args - Arguments to update or create a TeamPick.
+     * @example
+     * // Update or create a TeamPick
+     * const teamPick = await prisma.teamPick.upsert({
+     *   create: {
+     *     // ... data to create a TeamPick
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TeamPick we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TeamPickUpsertArgs>(args: SelectSubset<T, TeamPickUpsertArgs<ExtArgs>>): Prisma__TeamPickClient<$Result.GetResult<Prisma.$TeamPickPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TeamPicks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickCountArgs} args - Arguments to filter TeamPicks to count.
+     * @example
+     * // Count the number of TeamPicks
+     * const count = await prisma.teamPick.count({
+     *   where: {
+     *     // ... the filter for the TeamPicks we want to count
+     *   }
+     * })
+    **/
+    count<T extends TeamPickCountArgs>(
+      args?: Subset<T, TeamPickCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TeamPickCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TeamPick.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TeamPickAggregateArgs>(args: Subset<T, TeamPickAggregateArgs>): Prisma.PrismaPromise<GetTeamPickAggregateType<T>>
+
+    /**
+     * Group by TeamPick.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TeamPickGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TeamPickGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TeamPickGroupByArgs['orderBy'] }
+        : { orderBy?: TeamPickGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TeamPickGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTeamPickGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TeamPick model
+   */
+  readonly fields: TeamPickFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TeamPick.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TeamPickClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    team<T extends TeamDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TeamDefaultArgs<ExtArgs>>): Prisma__TeamClient<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TeamPick model
+   */
+  interface TeamPickFieldRefs {
+    readonly id: FieldRef<"TeamPick", 'String'>
+    readonly teamId: FieldRef<"TeamPick", 'String'>
+    readonly coinGeckoId: FieldRef<"TeamPick", 'String'>
+    readonly role: FieldRef<"TeamPick", 'TeamRole'>
+    readonly createdAt: FieldRef<"TeamPick", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TeamPick findUnique
+   */
+  export type TeamPickFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter, which TeamPick to fetch.
+     */
+    where: TeamPickWhereUniqueInput
+  }
+
+  /**
+   * TeamPick findUniqueOrThrow
+   */
+  export type TeamPickFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter, which TeamPick to fetch.
+     */
+    where: TeamPickWhereUniqueInput
+  }
+
+  /**
+   * TeamPick findFirst
+   */
+  export type TeamPickFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter, which TeamPick to fetch.
+     */
+    where?: TeamPickWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TeamPicks to fetch.
+     */
+    orderBy?: TeamPickOrderByWithRelationInput | TeamPickOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TeamPicks.
+     */
+    cursor?: TeamPickWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TeamPicks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TeamPicks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TeamPicks.
+     */
+    distinct?: TeamPickScalarFieldEnum | TeamPickScalarFieldEnum[]
+  }
+
+  /**
+   * TeamPick findFirstOrThrow
+   */
+  export type TeamPickFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter, which TeamPick to fetch.
+     */
+    where?: TeamPickWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TeamPicks to fetch.
+     */
+    orderBy?: TeamPickOrderByWithRelationInput | TeamPickOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TeamPicks.
+     */
+    cursor?: TeamPickWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TeamPicks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TeamPicks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TeamPicks.
+     */
+    distinct?: TeamPickScalarFieldEnum | TeamPickScalarFieldEnum[]
+  }
+
+  /**
+   * TeamPick findMany
+   */
+  export type TeamPickFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter, which TeamPicks to fetch.
+     */
+    where?: TeamPickWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TeamPicks to fetch.
+     */
+    orderBy?: TeamPickOrderByWithRelationInput | TeamPickOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TeamPicks.
+     */
+    cursor?: TeamPickWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TeamPicks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TeamPicks.
+     */
+    skip?: number
+    distinct?: TeamPickScalarFieldEnum | TeamPickScalarFieldEnum[]
+  }
+
+  /**
+   * TeamPick create
+   */
+  export type TeamPickCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TeamPick.
+     */
+    data: XOR<TeamPickCreateInput, TeamPickUncheckedCreateInput>
+  }
+
+  /**
+   * TeamPick createMany
+   */
+  export type TeamPickCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TeamPicks.
+     */
+    data: TeamPickCreateManyInput | TeamPickCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TeamPick createManyAndReturn
+   */
+  export type TeamPickCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * The data used to create many TeamPicks.
+     */
+    data: TeamPickCreateManyInput | TeamPickCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TeamPick update
+   */
+  export type TeamPickUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TeamPick.
+     */
+    data: XOR<TeamPickUpdateInput, TeamPickUncheckedUpdateInput>
+    /**
+     * Choose, which TeamPick to update.
+     */
+    where: TeamPickWhereUniqueInput
+  }
+
+  /**
+   * TeamPick updateMany
+   */
+  export type TeamPickUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TeamPicks.
+     */
+    data: XOR<TeamPickUpdateManyMutationInput, TeamPickUncheckedUpdateManyInput>
+    /**
+     * Filter which TeamPicks to update
+     */
+    where?: TeamPickWhereInput
+    /**
+     * Limit how many TeamPicks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TeamPick updateManyAndReturn
+   */
+  export type TeamPickUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * The data used to update TeamPicks.
+     */
+    data: XOR<TeamPickUpdateManyMutationInput, TeamPickUncheckedUpdateManyInput>
+    /**
+     * Filter which TeamPicks to update
+     */
+    where?: TeamPickWhereInput
+    /**
+     * Limit how many TeamPicks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TeamPick upsert
+   */
+  export type TeamPickUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TeamPick to update in case it exists.
+     */
+    where: TeamPickWhereUniqueInput
+    /**
+     * In case the TeamPick found by the `where` argument doesn't exist, create a new TeamPick with this data.
+     */
+    create: XOR<TeamPickCreateInput, TeamPickUncheckedCreateInput>
+    /**
+     * In case the TeamPick was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TeamPickUpdateInput, TeamPickUncheckedUpdateInput>
+  }
+
+  /**
+   * TeamPick delete
+   */
+  export type TeamPickDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
+    /**
+     * Filter which TeamPick to delete.
+     */
+    where: TeamPickWhereUniqueInput
+  }
+
+  /**
+   * TeamPick deleteMany
+   */
+  export type TeamPickDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TeamPicks to delete
+     */
+    where?: TeamPickWhereInput
+    /**
+     * Limit how many TeamPicks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TeamPick without action
+   */
+  export type TeamPickDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TeamPick
+     */
+    select?: TeamPickSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TeamPick
+     */
+    omit?: TeamPickOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TeamPickInclude<ExtArgs> | null
   }
 
 
@@ -8417,6 +9620,17 @@ export namespace Prisma {
   export type TeamScalarFieldEnum = (typeof TeamScalarFieldEnum)[keyof typeof TeamScalarFieldEnum]
 
 
+  export const TeamPickScalarFieldEnum: {
+    id: 'id',
+    teamId: 'teamId',
+    coinGeckoId: 'coinGeckoId',
+    role: 'role',
+    createdAt: 'createdAt'
+  };
+
+  export type TeamPickScalarFieldEnum = (typeof TeamPickScalarFieldEnum)[keyof typeof TeamPickScalarFieldEnum]
+
+
   export const ContestScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -8544,6 +9758,20 @@ export namespace Prisma {
    * Reference to a field of type 'ContestFormat[]'
    */
   export type ListEnumContestFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContestFormat[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'TeamRole'
+   */
+  export type EnumTeamRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TeamRole'>
+    
+
+
+  /**
+   * Reference to a field of type 'TeamRole[]'
+   */
+  export type ListEnumTeamRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TeamRole[]'>
     
 
 
@@ -8721,6 +9949,7 @@ export namespace Prisma {
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
     contestEntries?: ContestEntryListRelationFilter
+    picks?: TeamPickListRelationFilter
   }
 
   export type TeamOrderByWithRelationInput = {
@@ -8734,6 +9963,7 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
     transaction?: TransactionOrderByWithRelationInput
     contestEntries?: ContestEntryOrderByRelationAggregateInput
+    picks?: TeamPickOrderByRelationAggregateInput
   }
 
   export type TeamWhereUniqueInput = Prisma.AtLeast<{
@@ -8750,6 +9980,7 @@ export namespace Prisma {
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     transaction?: XOR<TransactionNullableScalarRelationFilter, TransactionWhereInput> | null
     contestEntries?: ContestEntryListRelationFilter
+    picks?: TeamPickListRelationFilter
   }, "id">
 
   export type TeamOrderByWithAggregationInput = {
@@ -8776,6 +10007,63 @@ export namespace Prisma {
     format?: EnumContestFormatWithAggregatesFilter<"Team"> | $Enums.ContestFormat
     createdAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
+  }
+
+  export type TeamPickWhereInput = {
+    AND?: TeamPickWhereInput | TeamPickWhereInput[]
+    OR?: TeamPickWhereInput[]
+    NOT?: TeamPickWhereInput | TeamPickWhereInput[]
+    id?: StringFilter<"TeamPick"> | string
+    teamId?: StringFilter<"TeamPick"> | string
+    coinGeckoId?: StringFilter<"TeamPick"> | string
+    role?: EnumTeamRoleFilter<"TeamPick"> | $Enums.TeamRole
+    createdAt?: DateTimeFilter<"TeamPick"> | Date | string
+    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
+  }
+
+  export type TeamPickOrderByWithRelationInput = {
+    id?: SortOrder
+    teamId?: SortOrder
+    coinGeckoId?: SortOrder
+    role?: SortOrder
+    createdAt?: SortOrder
+    team?: TeamOrderByWithRelationInput
+  }
+
+  export type TeamPickWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    teamId_role?: TeamPickTeamIdRoleCompoundUniqueInput
+    teamId_coinGeckoId?: TeamPickTeamIdCoinGeckoIdCompoundUniqueInput
+    AND?: TeamPickWhereInput | TeamPickWhereInput[]
+    OR?: TeamPickWhereInput[]
+    NOT?: TeamPickWhereInput | TeamPickWhereInput[]
+    teamId?: StringFilter<"TeamPick"> | string
+    coinGeckoId?: StringFilter<"TeamPick"> | string
+    role?: EnumTeamRoleFilter<"TeamPick"> | $Enums.TeamRole
+    createdAt?: DateTimeFilter<"TeamPick"> | Date | string
+    team?: XOR<TeamScalarRelationFilter, TeamWhereInput>
+  }, "id" | "teamId_role" | "teamId_coinGeckoId">
+
+  export type TeamPickOrderByWithAggregationInput = {
+    id?: SortOrder
+    teamId?: SortOrder
+    coinGeckoId?: SortOrder
+    role?: SortOrder
+    createdAt?: SortOrder
+    _count?: TeamPickCountOrderByAggregateInput
+    _max?: TeamPickMaxOrderByAggregateInput
+    _min?: TeamPickMinOrderByAggregateInput
+  }
+
+  export type TeamPickScalarWhereWithAggregatesInput = {
+    AND?: TeamPickScalarWhereWithAggregatesInput | TeamPickScalarWhereWithAggregatesInput[]
+    OR?: TeamPickScalarWhereWithAggregatesInput[]
+    NOT?: TeamPickScalarWhereWithAggregatesInput | TeamPickScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"TeamPick"> | string
+    teamId?: StringWithAggregatesFilter<"TeamPick"> | string
+    coinGeckoId?: StringWithAggregatesFilter<"TeamPick"> | string
+    role?: EnumTeamRoleWithAggregatesFilter<"TeamPick"> | $Enums.TeamRole
+    createdAt?: DateTimeWithAggregatesFilter<"TeamPick"> | Date | string
   }
 
   export type ContestWhereInput = {
@@ -9187,6 +10475,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutTeamsInput
     transaction?: TransactionCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
+    picks?: TeamPickCreateNestedManyWithoutTeamInput
   }
 
   export type TeamUncheckedCreateInput = {
@@ -9199,6 +10488,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
+    picks?: TeamPickUncheckedCreateNestedManyWithoutTeamInput
   }
 
   export type TeamUpdateInput = {
@@ -9211,6 +10501,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamUncheckedUpdateInput = {
@@ -9223,6 +10514,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamCreateManyInput = {
@@ -9252,6 +10544,61 @@ export namespace Prisma {
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickCreateInput = {
+    id?: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+    team: TeamCreateNestedOneWithoutPicksInput
+  }
+
+  export type TeamPickUncheckedCreateInput = {
+    id?: string
+    teamId: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+  }
+
+  export type TeamPickUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    team?: TeamUpdateOneRequiredWithoutPicksNestedInput
+  }
+
+  export type TeamPickUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    teamId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickCreateManyInput = {
+    id?: string
+    teamId: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+  }
+
+  export type TeamPickUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    teamId?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestCreateInput = {
@@ -9766,7 +11113,17 @@ export namespace Prisma {
     none?: ContestEntryWhereInput
   }
 
+  export type TeamPickListRelationFilter = {
+    every?: TeamPickWhereInput
+    some?: TeamPickWhereInput
+    none?: TeamPickWhereInput
+  }
+
   export type ContestEntryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TeamPickOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -9806,6 +11163,62 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumContestFormatFilter<$PrismaModel>
     _max?: NestedEnumContestFormatFilter<$PrismaModel>
+  }
+
+  export type EnumTeamRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.TeamRole | EnumTeamRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumTeamRoleFilter<$PrismaModel> | $Enums.TeamRole
+  }
+
+  export type TeamScalarRelationFilter = {
+    is?: TeamWhereInput
+    isNot?: TeamWhereInput
+  }
+
+  export type TeamPickTeamIdRoleCompoundUniqueInput = {
+    teamId: string
+    role: $Enums.TeamRole
+  }
+
+  export type TeamPickTeamIdCoinGeckoIdCompoundUniqueInput = {
+    teamId: string
+    coinGeckoId: string
+  }
+
+  export type TeamPickCountOrderByAggregateInput = {
+    id?: SortOrder
+    teamId?: SortOrder
+    coinGeckoId?: SortOrder
+    role?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TeamPickMaxOrderByAggregateInput = {
+    id?: SortOrder
+    teamId?: SortOrder
+    coinGeckoId?: SortOrder
+    role?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TeamPickMinOrderByAggregateInput = {
+    id?: SortOrder
+    teamId?: SortOrder
+    coinGeckoId?: SortOrder
+    role?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumTeamRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TeamRole | EnumTeamRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumTeamRoleWithAggregatesFilter<$PrismaModel> | $Enums.TeamRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTeamRoleFilter<$PrismaModel>
+    _max?: NestedEnumTeamRoleFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -10053,11 +11466,6 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
-  export type TeamScalarRelationFilter = {
-    is?: TeamWhereInput
-    isNot?: TeamWhereInput
-  }
-
   export type ContestEntryTeamIdContestIdCompoundUniqueInput = {
     teamId: string
     contestId: string
@@ -10278,6 +11686,13 @@ export namespace Prisma {
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
   }
 
+  export type TeamPickCreateNestedManyWithoutTeamInput = {
+    create?: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput> | TeamPickCreateWithoutTeamInput[] | TeamPickUncheckedCreateWithoutTeamInput[]
+    connectOrCreate?: TeamPickCreateOrConnectWithoutTeamInput | TeamPickCreateOrConnectWithoutTeamInput[]
+    createMany?: TeamPickCreateManyTeamInputEnvelope
+    connect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+  }
+
   export type TransactionUncheckedCreateNestedOneWithoutTeamInput = {
     create?: XOR<TransactionCreateWithoutTeamInput, TransactionUncheckedCreateWithoutTeamInput>
     connectOrCreate?: TransactionCreateOrConnectWithoutTeamInput
@@ -10289,6 +11704,13 @@ export namespace Prisma {
     connectOrCreate?: ContestEntryCreateOrConnectWithoutTeamInput | ContestEntryCreateOrConnectWithoutTeamInput[]
     createMany?: ContestEntryCreateManyTeamInputEnvelope
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
+  }
+
+  export type TeamPickUncheckedCreateNestedManyWithoutTeamInput = {
+    create?: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput> | TeamPickCreateWithoutTeamInput[] | TeamPickUncheckedCreateWithoutTeamInput[]
+    connectOrCreate?: TeamPickCreateOrConnectWithoutTeamInput | TeamPickCreateOrConnectWithoutTeamInput[]
+    createMany?: TeamPickCreateManyTeamInputEnvelope
+    connect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
   }
 
   export type TeamUpdatecoinGeckoIdsInput = {
@@ -10332,6 +11754,20 @@ export namespace Prisma {
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
   }
 
+  export type TeamPickUpdateManyWithoutTeamNestedInput = {
+    create?: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput> | TeamPickCreateWithoutTeamInput[] | TeamPickUncheckedCreateWithoutTeamInput[]
+    connectOrCreate?: TeamPickCreateOrConnectWithoutTeamInput | TeamPickCreateOrConnectWithoutTeamInput[]
+    upsert?: TeamPickUpsertWithWhereUniqueWithoutTeamInput | TeamPickUpsertWithWhereUniqueWithoutTeamInput[]
+    createMany?: TeamPickCreateManyTeamInputEnvelope
+    set?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    disconnect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    delete?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    connect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    update?: TeamPickUpdateWithWhereUniqueWithoutTeamInput | TeamPickUpdateWithWhereUniqueWithoutTeamInput[]
+    updateMany?: TeamPickUpdateManyWithWhereWithoutTeamInput | TeamPickUpdateManyWithWhereWithoutTeamInput[]
+    deleteMany?: TeamPickScalarWhereInput | TeamPickScalarWhereInput[]
+  }
+
   export type TransactionUncheckedUpdateOneWithoutTeamNestedInput = {
     create?: XOR<TransactionCreateWithoutTeamInput, TransactionUncheckedCreateWithoutTeamInput>
     connectOrCreate?: TransactionCreateOrConnectWithoutTeamInput
@@ -10354,6 +11790,38 @@ export namespace Prisma {
     update?: ContestEntryUpdateWithWhereUniqueWithoutTeamInput | ContestEntryUpdateWithWhereUniqueWithoutTeamInput[]
     updateMany?: ContestEntryUpdateManyWithWhereWithoutTeamInput | ContestEntryUpdateManyWithWhereWithoutTeamInput[]
     deleteMany?: ContestEntryScalarWhereInput | ContestEntryScalarWhereInput[]
+  }
+
+  export type TeamPickUncheckedUpdateManyWithoutTeamNestedInput = {
+    create?: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput> | TeamPickCreateWithoutTeamInput[] | TeamPickUncheckedCreateWithoutTeamInput[]
+    connectOrCreate?: TeamPickCreateOrConnectWithoutTeamInput | TeamPickCreateOrConnectWithoutTeamInput[]
+    upsert?: TeamPickUpsertWithWhereUniqueWithoutTeamInput | TeamPickUpsertWithWhereUniqueWithoutTeamInput[]
+    createMany?: TeamPickCreateManyTeamInputEnvelope
+    set?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    disconnect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    delete?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    connect?: TeamPickWhereUniqueInput | TeamPickWhereUniqueInput[]
+    update?: TeamPickUpdateWithWhereUniqueWithoutTeamInput | TeamPickUpdateWithWhereUniqueWithoutTeamInput[]
+    updateMany?: TeamPickUpdateManyWithWhereWithoutTeamInput | TeamPickUpdateManyWithWhereWithoutTeamInput[]
+    deleteMany?: TeamPickScalarWhereInput | TeamPickScalarWhereInput[]
+  }
+
+  export type TeamCreateNestedOneWithoutPicksInput = {
+    create?: XOR<TeamCreateWithoutPicksInput, TeamUncheckedCreateWithoutPicksInput>
+    connectOrCreate?: TeamCreateOrConnectWithoutPicksInput
+    connect?: TeamWhereUniqueInput
+  }
+
+  export type EnumTeamRoleFieldUpdateOperationsInput = {
+    set?: $Enums.TeamRole
+  }
+
+  export type TeamUpdateOneRequiredWithoutPicksNestedInput = {
+    create?: XOR<TeamCreateWithoutPicksInput, TeamUncheckedCreateWithoutPicksInput>
+    connectOrCreate?: TeamCreateOrConnectWithoutPicksInput
+    upsert?: TeamUpsertWithoutPicksInput
+    connect?: TeamWhereUniqueInput
+    update?: XOR<XOR<TeamUpdateToOneWithWhereWithoutPicksInput, TeamUpdateWithoutPicksInput>, TeamUncheckedUpdateWithoutPicksInput>
   }
 
   export type ContestTokenCreateNestedManyWithoutContestInput = {
@@ -10672,6 +12140,23 @@ export namespace Prisma {
     _max?: NestedEnumContestFormatFilter<$PrismaModel>
   }
 
+  export type NestedEnumTeamRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.TeamRole | EnumTeamRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumTeamRoleFilter<$PrismaModel> | $Enums.TeamRole
+  }
+
+  export type NestedEnumTeamRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TeamRole | EnumTeamRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TeamRole[] | ListEnumTeamRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumTeamRoleWithAggregatesFilter<$PrismaModel> | $Enums.TeamRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTeamRoleFilter<$PrismaModel>
+    _max?: NestedEnumTeamRoleFilter<$PrismaModel>
+  }
+
   export type NestedBigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -10821,6 +12306,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transaction?: TransactionCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
+    picks?: TeamPickCreateNestedManyWithoutTeamInput
   }
 
   export type TeamUncheckedCreateWithoutUserInput = {
@@ -10832,6 +12318,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
+    picks?: TeamPickUncheckedCreateNestedManyWithoutTeamInput
   }
 
   export type TeamCreateOrConnectWithoutUserInput = {
@@ -11018,6 +12505,30 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type TeamPickCreateWithoutTeamInput = {
+    id?: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+  }
+
+  export type TeamPickUncheckedCreateWithoutTeamInput = {
+    id?: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+  }
+
+  export type TeamPickCreateOrConnectWithoutTeamInput = {
+    where: TeamPickWhereUniqueInput
+    create: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput>
+  }
+
+  export type TeamPickCreateManyTeamInputEnvelope = {
+    data: TeamPickCreateManyTeamInput | TeamPickCreateManyTeamInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutTeamsInput = {
     update: XOR<UserUpdateWithoutTeamsInput, UserUncheckedUpdateWithoutTeamsInput>
     create: XOR<UserCreateWithoutTeamsInput, UserUncheckedCreateWithoutTeamsInput>
@@ -11112,6 +12623,97 @@ export namespace Prisma {
     totalPoints?: IntFilter<"ContestEntry"> | number
     joinedAt?: DateTimeFilter<"ContestEntry"> | Date | string
     updatedAt?: DateTimeFilter<"ContestEntry"> | Date | string
+  }
+
+  export type TeamPickUpsertWithWhereUniqueWithoutTeamInput = {
+    where: TeamPickWhereUniqueInput
+    update: XOR<TeamPickUpdateWithoutTeamInput, TeamPickUncheckedUpdateWithoutTeamInput>
+    create: XOR<TeamPickCreateWithoutTeamInput, TeamPickUncheckedCreateWithoutTeamInput>
+  }
+
+  export type TeamPickUpdateWithWhereUniqueWithoutTeamInput = {
+    where: TeamPickWhereUniqueInput
+    data: XOR<TeamPickUpdateWithoutTeamInput, TeamPickUncheckedUpdateWithoutTeamInput>
+  }
+
+  export type TeamPickUpdateManyWithWhereWithoutTeamInput = {
+    where: TeamPickScalarWhereInput
+    data: XOR<TeamPickUpdateManyMutationInput, TeamPickUncheckedUpdateManyWithoutTeamInput>
+  }
+
+  export type TeamPickScalarWhereInput = {
+    AND?: TeamPickScalarWhereInput | TeamPickScalarWhereInput[]
+    OR?: TeamPickScalarWhereInput[]
+    NOT?: TeamPickScalarWhereInput | TeamPickScalarWhereInput[]
+    id?: StringFilter<"TeamPick"> | string
+    teamId?: StringFilter<"TeamPick"> | string
+    coinGeckoId?: StringFilter<"TeamPick"> | string
+    role?: EnumTeamRoleFilter<"TeamPick"> | $Enums.TeamRole
+    createdAt?: DateTimeFilter<"TeamPick"> | Date | string
+  }
+
+  export type TeamCreateWithoutPicksInput = {
+    id?: string
+    name: string
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutTeamsInput
+    transaction?: TransactionCreateNestedOneWithoutTeamInput
+    contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
+  }
+
+  export type TeamUncheckedCreateWithoutPicksInput = {
+    id?: string
+    name: string
+    userId: string
+    coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
+    contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
+  }
+
+  export type TeamCreateOrConnectWithoutPicksInput = {
+    where: TeamWhereUniqueInput
+    create: XOR<TeamCreateWithoutPicksInput, TeamUncheckedCreateWithoutPicksInput>
+  }
+
+  export type TeamUpsertWithoutPicksInput = {
+    update: XOR<TeamUpdateWithoutPicksInput, TeamUncheckedUpdateWithoutPicksInput>
+    create: XOR<TeamCreateWithoutPicksInput, TeamUncheckedCreateWithoutPicksInput>
+    where?: TeamWhereInput
+  }
+
+  export type TeamUpdateToOneWithWhereWithoutPicksInput = {
+    where?: TeamWhereInput
+    data: XOR<TeamUpdateWithoutPicksInput, TeamUncheckedUpdateWithoutPicksInput>
+  }
+
+  export type TeamUpdateWithoutPicksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutTeamsNestedInput
+    transaction?: TransactionUpdateOneWithoutTeamNestedInput
+    contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
+  }
+
+  export type TeamUncheckedUpdateWithoutPicksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
+    contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type ContestTokenCreateWithoutContestInput = {
@@ -11305,6 +12907,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
     transaction?: TransactionCreateNestedOneWithoutTeamInput
+    picks?: TeamPickCreateNestedManyWithoutTeamInput
   }
 
   export type TeamUncheckedCreateWithoutContestEntriesInput = {
@@ -11316,6 +12919,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
+    picks?: TeamPickUncheckedCreateNestedManyWithoutTeamInput
   }
 
   export type TeamCreateOrConnectWithoutContestEntriesInput = {
@@ -11380,6 +12984,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
+    picks?: TeamPickUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamUncheckedUpdateWithoutContestEntriesInput = {
@@ -11391,6 +12996,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
+    picks?: TeamPickUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type ContestUpsertWithoutContestEntriesInput = {
@@ -11474,6 +13080,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
     contestEntries?: ContestEntryCreateNestedManyWithoutTeamInput
+    picks?: TeamPickCreateNestedManyWithoutTeamInput
   }
 
   export type TeamUncheckedCreateWithoutTransactionInput = {
@@ -11485,6 +13092,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
+    picks?: TeamPickUncheckedCreateNestedManyWithoutTeamInput
   }
 
   export type TeamCreateOrConnectWithoutTransactionInput = {
@@ -11547,6 +13155,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamUncheckedUpdateWithoutTransactionInput = {
@@ -11558,6 +13167,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamCreateManyUserInput = {
@@ -11589,6 +13199,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamUncheckedUpdateWithoutUserInput = {
@@ -11600,6 +13211,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
+    picks?: TeamPickUncheckedUpdateManyWithoutTeamNestedInput
   }
 
   export type TeamUncheckedUpdateManyWithoutUserInput = {
@@ -11652,6 +13264,13 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type TeamPickCreateManyTeamInput = {
+    id?: string
+    coinGeckoId: string
+    role: $Enums.TeamRole
+    createdAt?: Date | string
+  }
+
   export type ContestEntryUpdateWithoutTeamInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPoints?: IntFieldUpdateOperationsInput | number
@@ -11674,6 +13293,27 @@ export namespace Prisma {
     totalPoints?: IntFieldUpdateOperationsInput | number
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickUpdateWithoutTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickUncheckedUpdateWithoutTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TeamPickUncheckedUpdateManyWithoutTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    coinGeckoId?: StringFieldUpdateOperationsInput | string
+    role?: EnumTeamRoleFieldUpdateOperationsInput | $Enums.TeamRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ContestTokenCreateManyContestInput = {

@@ -16,7 +16,13 @@ export const createTeamWithTransaction = async ({
 				format: quote.format,
 				userId: quote.userId,
 				name: quote.teamName,
-				coinGeckoIds: quote.tokenIds,
+				coinGeckoIds: quote.picks.map(({ tokenId }) => tokenId),
+				picks: {
+					create: quote.picks.map(({ tokenId, role }) => ({
+						coinGeckoId: tokenId,
+						role,
+					})),
+				},
 			},
 		});
 
@@ -45,6 +51,12 @@ export const getTeamsByUserId = async (userId: string) => {
 			format: true,
 			id: true,
 			createdAt: true,
+			picks: {
+				select: {
+					coinGeckoId: true,
+					role: true,
+				},
+			},
 			transaction: {
 				select: {
 					status: true,

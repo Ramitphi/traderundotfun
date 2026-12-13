@@ -26,14 +26,39 @@ model Team {
   name           String
   userId         String
   coinGeckoIds   String[]
-  format ContestFormat @default(MINI)
+  format         ContestFormat  @default(MINI)
   user           User           @relation(fields: [userId], references: [id])
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   transaction    Transaction?
   contestEntries ContestEntry[]
+  picks          TeamPick[]
 
   @@index([userId])
+}
+
+enum TeamRole {
+  ALPHA
+  MOONSHOT
+  ANCHOR
+  HEDGE
+  VOLUME_HUNTER
+  SNIPER
+  NARRATIVE
+}
+
+/// One token in one role slot of a team. Teams created before roles existed have none.
+model TeamPick {
+  id          String   @id @default(uuid())
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  coinGeckoId String
+  role        TeamRole
+  createdAt   DateTime @default(now())
+
+  @@unique([teamId, role])
+  @@unique([teamId, coinGeckoId])
+  @@index([coinGeckoId])
 }
 
 enum ContestFormat {
@@ -68,6 +93,7 @@ model Contest {
   @@index([status, startTime])
   @@index([format])
 }
+
 model ContestToken {
   id                   String    @id @default(uuid())
   coinGeckoId          String

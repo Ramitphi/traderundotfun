@@ -1,6 +1,11 @@
 "use client";
 
-import { TEAM_FORMAT_CONFIG } from "@coinclash/packages";
+import {
+	TEAM_FORMAT_CONFIG,
+	TEAM_ROLE_CONFIG,
+	type TTeamRole,
+	validateLineup,
+} from "@coinclash/packages";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,28 +18,14 @@ import { useTokensByIds } from "~/app/_hooks/useTokensByIds";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { useTeamStore } from "~/app/_stores/team.store";
 
-const TEAM_SLOTS = [
-	{ id: "slot-one", label: "01" },
-	{ id: "slot-two", label: "02" },
-	{ id: "slot-three", label: "03" },
-	{ id: "slot-four", label: "04" },
-	{ id: "slot-five", label: "05" },
-	{ id: "slot-six", label: "06" },
-	{ id: "slot-seven", label: "07" },
-	{ id: "slot-eight", label: "08" },
-	{ id: "slot-nine", label: "09" },
-	{ id: "slot-ten", label: "10" },
-	{ id: "slot-eleven", label: "11" },
-];
-
 const TeamPreview = () => {
 	const router = useRouter();
 
-	const { selectedFormat } = useTeamStore();
+	const { selectedFormat, setTargetRole } = useTeamStore();
 
 	const { tokenLimit } = TEAM_FORMAT_CONFIG[selectedFormat];
 
-	const CURRENT_SLOTS = TEAM_SLOTS.slice(0, tokenLimit);
+	const roles: readonly TTeamRole[] = TEAM_FORMAT_CONFIG[selectedFormat].roles;
 
 	const [teamName, setTeamName] = useState("");
 
@@ -54,22 +45,35 @@ const TeamPreview = () => {
 
 	const { executeTeamPayment } = useTeamPayment();
 
-	const { uniqueTokenIds, unselectToken, clearSelectedTokens } =
-		useSelectedTokens();
+	const {
+		lineup,
+		picks,
+		uniqueTokenIds,
+		nextRole,
+		unselectToken,
+		assignRole,
+		clearSelectedTokens,
+	} = useSelectedTokens();
 
-	const { generateCreationQuote, isQuoteError, isQuotePending } =
+	const { generateCreationQuote, isQuoteError, isQuotePending, quoteError } =
 		useGenerateCreationQuote();
 
 	const selectedTokens = uniqueTokenIds.length;
 
 	const { data, isFetching, isError } = useTokensByIds(uniqueTokenIds);
 
-	const selectedPercentage = (selectedTokens / tokenLimit) * 100;
+	const selectedPercentage = Math.round((selectedTokens / tokenLimit) * 100);
+
+	const isLineupValid = validateLineup(selectedFormat, picks) === null;
+
+	const hasAllTokenData = uniqueTokenIds.every((tokenId) =>
+		data?.some(({ id }) => id === tokenId),
+	);
 
 	const canCreateTeam =
 		!!teamName.trim() &&
-		uniqueTokenIds.length === tokenLimit &&
-		data?.length === tokenLimit &&
+		isLineupValid &&
+		hasAllTokenData &&
 		!isFetching &&
 		!isError &&
 		isConnected &&
@@ -84,10 +88,8 @@ const TeamPreview = () => {
 		setIsCreatingTeam(true);
 
 		try {
-			const tokenIds = data.map(({ id }) => id);
-
 			const { quote, signature } = await generateCreationQuote({
-				tokenIds,
+				picks,
 				teamName: teamName.trim(),
 				format: selectedFormat,
 			});
@@ -160,75 +162,123 @@ const TeamPreview = () => {
 					</button>
 				</div>
 
-				{CURRENT_SLOTS.map((slot, _idx) => {
-					const tokenId = uniqueTokenIds[_idx];
+				{roles.map((role) => {
+					const roleConfig = TEAM_ROLE_CONFIG[role];
+
+					const tokenId = lineup[role];
 
 					const token = data?.find(({ id }) => id === tokenId);
 
+					const isNext = !tokenId && nextRole === role;
+
 					return (
 						<div
-							className={`flex h-12 items-center gap-3 rounded-lg border px-3 ${
-								token
+							className={`rounded-lg border px-3 py-2.5 ${
+								tokenId
 									? "border-lime-400/20 bg-lime-400/5"
-									: "border-dashed border-zinc-700 bg-zinc-950/50"
+									: isNext
+										? "border-dashed border-lime-400/60 bg-lime-400/5"
+										: "border-dashed border-zinc-700 bg-zinc-950/50"
 							}`}
-							key={slot.id}
+							key={role}
 						>
-							<span className="text-xs font-medium text-zinc-500">
-								{slot.label}
-							</span>
+							<div className="flex items-baseline justify-between gap-2">
+								<span className="text-xs font-bold tracking-wide text-lime-400 uppercase">
+									{roleConfig.label}
+								</span>
 
-							{tokenId && !token && isFetching ? (
-								<div className="flex flex-1 animate-pulse items-center gap-3">
-									<div className="size-7 shrink-0 rounded-full bg-zinc-800" />
+								<span
+									className="truncate text-[10px] text-zinc-500"
+									title={`Scores on: ${roleConfig.scoresOn}. Risk: ${roleConfig.risk}.`}
+								>
+									{roleConfig.tagline}
+								</span>
+							</div>
 
-									<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-										<div className="h-2.5 w-20 rounded bg-zinc-800" />
-										<div className="h-2 w-10 rounded bg-zinc-800" />
+							<div className="mt-2 flex h-8 items-center gap-3">
+								{tokenId && !token && isFetching ? (
+									<div className="flex flex-1 animate-pulse items-center gap-3">
+										<div className="size-7 shrink-0 rounded-full bg-zinc-800" />
+
+										<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+											<div className="h-2.5 w-20 rounded bg-zinc-800" />
+											<div className="h-2 w-10 rounded bg-zinc-800" />
+										</div>
 									</div>
+								) : tokenId ? (
+									<>
+										{token ? (
+											<Image
+												alt={token.name}
+												className="size-7 shrink-0 rounded-full object-cover"
+												height={28}
+												src={token.image}
+												width={28}
+											/>
+										) : (
+											<div className="size-7 shrink-0 rounded-full bg-zinc-800" />
+										)}
 
-									<div className="h-5 w-12 rounded-md bg-zinc-800" />
-								</div>
-							) : token ? (
-								<>
-									<Image
-										alt={token.name}
-										className="size-7 shrink-0 rounded-full object-cover"
-										height={20}
-										src={token.image}
-										width={20}
-									/>
+										<div className="min-w-0 flex-1">
+											<p className="truncate text-xs font-medium text-zinc-100">
+												{token?.name ?? tokenId}
+											</p>
 
-									<div className="min-w-0 flex-1">
-										<p className="truncate text-xs font-medium text-zinc-100">
-											{token.name}
-										</p>
+											<p className="text-[10px] text-zinc-500 uppercase">
+												{token?.symbol ?? ""}
+											</p>
+										</div>
 
-										<p className="text-[10px] text-zinc-500 uppercase">
-											{token.symbol}
-										</p>
-									</div>
+										<select
+											aria-label={`Role for ${token?.name ?? tokenId}`}
+											className="h-7 cursor-pointer rounded-md border border-zinc-700 bg-zinc-950 px-1.5 text-[11px] text-zinc-300 outline-none focus:border-lime-400"
+											onChange={(e) =>
+												assignRole(tokenId, e.target.value as TTeamRole)
+											}
+											value={role}
+										>
+											{roles.map((option) => (
+												<option key={option} value={option}>
+													{TEAM_ROLE_CONFIG[option].label}
+												</option>
+											))}
+										</select>
 
+										<button
+											aria-label={`Remove ${token?.name ?? tokenId}`}
+											className="cursor-pointer rounded-md px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+											onClick={() => unselectToken(tokenId)}
+											type="button"
+										>
+											Remove
+										</button>
+									</>
+								) : (
 									<button
-										aria-label={`Remove ${token.name}`}
-										className="cursor-pointer rounded-md px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
-										onClick={() => unselectToken(token.id)}
+										className="flex flex-1 cursor-pointer items-center gap-3 text-left"
+										onClick={() => setTargetRole(role)}
 										type="button"
 									>
-										Remove
-									</button>
-								</>
-							) : (
-								<>
-									<div className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-zinc-700 text-sm text-zinc-500">
-										+
-									</div>
+										<span
+											className={`flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed text-sm ${
+												isNext
+													? "border-lime-400/60 text-lime-400"
+													: "border-zinc-700 text-zinc-500"
+											}`}
+										>
+											+
+										</span>
 
-									<span className="text-xs text-zinc-500">
-										Empty token slot
-									</span>
-								</>
-							)}
+										<span
+											className={`text-xs ${isNext ? "text-lime-400" : "text-zinc-500"}`}
+										>
+											{isNext
+												? "Next token you add goes here"
+												: `Pick a ${roleConfig.label}`}
+										</span>
+									</button>
+								)}
+							</div>
 						</div>
 					);
 				})}
@@ -279,7 +329,7 @@ const TeamPreview = () => {
 								: isFeeLoading
 									? "Fetching fee..."
 									: isQuoteError
-										? "Unable to fetch payment"
+										? (quoteError?.message ?? "Unable to fetch payment")
 										: isFeeError
 											? "Unable to fetch fee"
 											: feeData
@@ -288,7 +338,7 @@ const TeamPreview = () => {
 				</button>
 
 				<p className="mt-3 text-center text-xs text-zinc-500">
-					Build your team. Enter contests. Climb the leaderboard.
+					Every role scores differently each hour. Put each token where it fits.
 				</p>
 			</div>
 		</aside>

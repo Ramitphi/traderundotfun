@@ -1,8 +1,9 @@
 import z from "zod";
+import { teamPickSchema } from "./teams";
 
 export const paymentQuoteSchema = z.object({
   teamName: z.string().trim().min(1).max(30),
-  tokenIds: z.array(z.string().trim().min(1)),
+  picks: z.array(teamPickSchema),
   userId: z.uuid(),
   walletAddress: z.string().min(1),
   quoteId: z.uuid(),
@@ -14,3 +15,11 @@ export const paymentQuoteSchema = z.object({
 });
 
 export type TPaymentQuote = z.infer<typeof paymentQuoteSchema>;
+
+export const creationQuoteRequestSchema = z.object({
+  teamName: z.string().trim().min(1).max(30),
+  picks: z.array(teamPickSchema).min(1).max(11),
+  format: z.enum(["MINI", "VOLLEY", "FULL"]),
+});
+
+export type TCreationQuoteRequest = z.infer<typeof creationQuoteRequestSchema>;
