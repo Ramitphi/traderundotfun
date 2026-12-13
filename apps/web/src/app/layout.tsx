@@ -32,6 +32,18 @@ export default function RootLayout({
 								<Navbar />
 								{children}
 							</main>
+
+							<footer className="border-t border-zinc-800 bg-[#09090b] px-6 py-4 text-center text-xs text-zinc-500">
+								Data by{" "}
+								<a
+									className="font-medium text-zinc-300 hover:text-lime-400"
+									href="https://www.coingecko.com/en/api"
+									rel="noreferrer"
+									target="_blank"
+								>
+									CoinGecko API
+								</a>
+							</footer>
 						</ProviderWrapper>
 					</HydrateClient>
 				</TRPCReactProvider>

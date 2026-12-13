@@ -17,6 +17,8 @@ model User {
   avatarUrl     String?
   teams         Team[]
   transactions  Transaction[]
+  runEntries    RunEntry[]
+  createdRuns   Run[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 }
@@ -143,4 +145,124 @@ model Transaction {
   updatedAt             DateTime          @updatedAt
 
   @@index([userId])
+}
+
+enum RunFormat {
+  LOBBY
+  DUEL
+  DAILY
+  PRACTICE
+}
+
+enum RunPickRole {
+  NONE
+  CAPTAIN
+  SHORT
+}
+
+enum RunPickEnd {
+  TAKE_PROFIT
+  SWAPPED_OUT
+}
+
+enum RunTokenSource {
+  TRENDING
+  NEW
+  MOVER
+}
+
+/// One match. Its status is not stored: it is DRAFTING before startsAt, LIVE
+/// until endsAt, and ENDED after. Scores are calculated from price candles.
+model Run {
+  id           String     @id @default(uuid())
+  format       RunFormat
+  name         String
+  /// Identifies a scheduled Run (e.g. "LOBBY:2026-12-13T21:30"), so a slot is only created once.
+  slotKey      String?    @unique
+  draftOpensAt DateTime
+  startsAt     DateTime
+  endsAt       DateTime
+  tickSeconds  Int        @default(60)
+  maxPlayers   Int
+  heatBudget   Int        @default(100)
+  /// "coingecko", or "simulated" for local development without an API key.
+  dataSource   String     @default("coingecko")
+  createdById  String?
+  createdBy    User?      @relation(fields: [createdById], references: [id])
+  /// Set once house bots have topped the room up at the bell.
+  botsFilledAt DateTime?
+  settledAt    DateTime?
+  /// The full scored timeline, saved at settlement so an ended Run needs no market data.
+  finalState   Json?
+  tokens       RunToken[]
+  entries      RunEntry[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([format, startsAt])
+  @@index([endsAt])
+}
+
+/// A token on a Run's board, frozen when the Run is created.
+model RunToken {
+  id              String         @id @default(uuid())
+  runId           String
+  run             Run            @relation(fields: [runId], references: [id], onDelete: Cascade)
+  tokenAddress    String
+  /// The pool prices are read from: the token's deepest one.
+  poolAddress     String
+  symbol          String
+  name            String
+  imageUrl        String?
+  coinGeckoId     String?
+  dex             String?
+  source          RunTokenSource
+  heat            Int
+  priceUsd        Float
+  liquidityUsd    Float
+  fdvUsd          Float?
+  volume24hUsd    Float
+  change1hPct     Float
+  change24hPct    Float
+  uniqueTraders1h Int
+  poolCreatedAt   DateTime
+  picks           RunPick[]
+
+  @@unique([runId, tokenAddress])
+}
+
+/// One squad in a Run. House bots and anonymous Time Machine players have no user.
+model RunEntry {
+  id          String    @id @default(uuid())
+  runId       String
+  run         Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+  isBot       Boolean   @default(false)
+  displayName String
+  picks       RunPick[]
+  finalScore  Float?
+  finalRank   Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([runId, userId])
+  @@index([runId])
+}
+
+model RunPick {
+  id         String      @id @default(uuid())
+  entryId    String
+  entry      RunEntry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  runTokenId String
+  runToken   RunToken    @relation(fields: [runTokenId], references: [id], onDelete: Cascade)
+  role       RunPickRole @default(NONE)
+  slot       Int
+  /// Tick this pick joined at by a Swap. Null means drafted before the bell.
+  fromTick   Int?
+  /// Tick this pick stopped scoring at. Null means still scoring.
+  toTick     Int?
+  endReason  RunPickEnd?
+
+  @@index([entryId])
 }

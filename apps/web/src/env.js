@@ -15,6 +15,8 @@ export const env = createEnv({
 		COINGECKO_API_URL: z.string().url(),
 		COINGECKO_API_KEY: z.string(),
 		DATABASE_URL: z.string().url(),
+		// "simulated" plays Runs on made-up prices, for local development without an API key.
+		MARKET_DATA_SOURCE: z.enum(["coingecko", "simulated"]).default("coingecko"),
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
@@ -43,6 +45,7 @@ export const env = createEnv({
 		COINGECKO_API_URL: process.env.COINGECKO_API_URL,
 		COINGECKO_API_KEY: process.env.COINGECKO_API_KEY,
 		DATABASE_URL: process.env.DATABASE_URL,
+		MARKET_DATA_SOURCE: process.env.MARKET_DATA_SOURCE,
 		NODE_ENV: process.env.NODE_ENV,
 		// NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
 	},

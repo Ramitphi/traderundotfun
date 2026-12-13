@@ -197,9 +197,79 @@ exports.Prisma.TransactionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.RunScalarFieldEnum = {
+  id: 'id',
+  format: 'format',
+  name: 'name',
+  slotKey: 'slotKey',
+  draftOpensAt: 'draftOpensAt',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  tickSeconds: 'tickSeconds',
+  maxPlayers: 'maxPlayers',
+  heatBudget: 'heatBudget',
+  dataSource: 'dataSource',
+  createdById: 'createdById',
+  botsFilledAt: 'botsFilledAt',
+  settledAt: 'settledAt',
+  finalState: 'finalState',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RunTokenScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  tokenAddress: 'tokenAddress',
+  poolAddress: 'poolAddress',
+  symbol: 'symbol',
+  name: 'name',
+  imageUrl: 'imageUrl',
+  coinGeckoId: 'coinGeckoId',
+  dex: 'dex',
+  source: 'source',
+  heat: 'heat',
+  priceUsd: 'priceUsd',
+  liquidityUsd: 'liquidityUsd',
+  fdvUsd: 'fdvUsd',
+  volume24hUsd: 'volume24hUsd',
+  change1hPct: 'change1hPct',
+  change24hPct: 'change24hPct',
+  uniqueTraders1h: 'uniqueTraders1h',
+  poolCreatedAt: 'poolCreatedAt'
+};
+
+exports.Prisma.RunEntryScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  userId: 'userId',
+  isBot: 'isBot',
+  displayName: 'displayName',
+  finalScore: 'finalScore',
+  finalRank: 'finalRank',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RunPickScalarFieldEnum = {
+  id: 'id',
+  entryId: 'entryId',
+  runTokenId: 'runTokenId',
+  role: 'role',
+  slot: 'slot',
+  fromTick: 'fromTick',
+  toTick: 'toTick',
+  endReason: 'endReason'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -210,6 +280,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.ContestFormat = exports.$Enums.ContestFormat = {
   MINI: 'MINI',
@@ -240,6 +316,30 @@ exports.TransactionStatus = exports.$Enums.TransactionStatus = {
   FAILED: 'FAILED'
 };
 
+exports.RunFormat = exports.$Enums.RunFormat = {
+  LOBBY: 'LOBBY',
+  DUEL: 'DUEL',
+  DAILY: 'DAILY',
+  PRACTICE: 'PRACTICE'
+};
+
+exports.RunTokenSource = exports.$Enums.RunTokenSource = {
+  TRENDING: 'TRENDING',
+  NEW: 'NEW',
+  MOVER: 'MOVER'
+};
+
+exports.RunPickRole = exports.$Enums.RunPickRole = {
+  NONE: 'NONE',
+  CAPTAIN: 'CAPTAIN',
+  SHORT: 'SHORT'
+};
+
+exports.RunPickEnd = exports.$Enums.RunPickEnd = {
+  TAKE_PROFIT: 'TAKE_PROFIT',
+  SWAPPED_OUT: 'SWAPPED_OUT'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Team: 'Team',
@@ -247,7 +347,11 @@ exports.Prisma.ModelName = {
   Contest: 'Contest',
   ContestToken: 'ContestToken',
   ContestEntry: 'ContestEntry',
-  Transaction: 'Transaction'
+  Transaction: 'Transaction',
+  Run: 'Run',
+  RunToken: 'RunToken',
+  RunEntry: 'RunEntry',
+  RunPick: 'RunPick'
 };
 
 /**

@@ -26,5 +26,5 @@ export const truncateAdd = (add: string | null) => {
 export const formatPercentage = (val: number | null): string => {
 	if (val === null) return "N/A";
 
-	return `${val > 0 ? "+" : "-"}${val.toFixed(2)}%`;
+	return `${val > 0 ? "+" : ""}${val.toFixed(2)}%`;
 };

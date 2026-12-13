@@ -21,6 +21,13 @@ export const Navbar = () => {
 					</Link> */}
 
 					<Link
+						className="text-sm font-semibold text-lime-400 hover:text-lime-300"
+						href="/runs"
+					>
+						Runs
+					</Link>
+
+					<Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"
 						href="/contests"
 					>

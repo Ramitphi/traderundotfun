@@ -169,9 +169,79 @@ exports.Prisma.TransactionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.RunScalarFieldEnum = {
+  id: 'id',
+  format: 'format',
+  name: 'name',
+  slotKey: 'slotKey',
+  draftOpensAt: 'draftOpensAt',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  tickSeconds: 'tickSeconds',
+  maxPlayers: 'maxPlayers',
+  heatBudget: 'heatBudget',
+  dataSource: 'dataSource',
+  createdById: 'createdById',
+  botsFilledAt: 'botsFilledAt',
+  settledAt: 'settledAt',
+  finalState: 'finalState',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RunTokenScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  tokenAddress: 'tokenAddress',
+  poolAddress: 'poolAddress',
+  symbol: 'symbol',
+  name: 'name',
+  imageUrl: 'imageUrl',
+  coinGeckoId: 'coinGeckoId',
+  dex: 'dex',
+  source: 'source',
+  heat: 'heat',
+  priceUsd: 'priceUsd',
+  liquidityUsd: 'liquidityUsd',
+  fdvUsd: 'fdvUsd',
+  volume24hUsd: 'volume24hUsd',
+  change1hPct: 'change1hPct',
+  change24hPct: 'change24hPct',
+  uniqueTraders1h: 'uniqueTraders1h',
+  poolCreatedAt: 'poolCreatedAt'
+};
+
+exports.Prisma.RunEntryScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  userId: 'userId',
+  isBot: 'isBot',
+  displayName: 'displayName',
+  finalScore: 'finalScore',
+  finalRank: 'finalRank',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RunPickScalarFieldEnum = {
+  id: 'id',
+  entryId: 'entryId',
+  runTokenId: 'runTokenId',
+  role: 'role',
+  slot: 'slot',
+  fromTick: 'fromTick',
+  toTick: 'toTick',
+  endReason: 'endReason'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -182,6 +252,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.TeamRole = exports.$Enums.TeamRole = {
   ALPHA: 'ALPHA',
@@ -212,6 +288,30 @@ exports.TransactionStatus = exports.$Enums.TransactionStatus = {
   FAILED: 'FAILED'
 };
 
+exports.RunFormat = exports.$Enums.RunFormat = {
+  LOBBY: 'LOBBY',
+  DUEL: 'DUEL',
+  DAILY: 'DAILY',
+  PRACTICE: 'PRACTICE'
+};
+
+exports.RunPickRole = exports.$Enums.RunPickRole = {
+  NONE: 'NONE',
+  CAPTAIN: 'CAPTAIN',
+  SHORT: 'SHORT'
+};
+
+exports.RunPickEnd = exports.$Enums.RunPickEnd = {
+  TAKE_PROFIT: 'TAKE_PROFIT',
+  SWAPPED_OUT: 'SWAPPED_OUT'
+};
+
+exports.RunTokenSource = exports.$Enums.RunTokenSource = {
+  TRENDING: 'TRENDING',
+  NEW: 'NEW',
+  MOVER: 'MOVER'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Team: 'Team',
@@ -219,7 +319,11 @@ exports.Prisma.ModelName = {
   Contest: 'Contest',
   ContestToken: 'ContestToken',
   ContestEntry: 'ContestEntry',
-  Transaction: 'Transaction'
+  Transaction: 'Transaction',
+  Run: 'Run',
+  RunToken: 'RunToken',
+  RunEntry: 'RunEntry',
+  RunPick: 'RunPick'
 };
 /**
  * Create the Client
@@ -268,13 +372,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel User {\n  id            String        @id @default(uuid())\n  privyId       String        @unique\n  walletAddress String        @unique\n  userName      String?       @unique\n  email         String?       @unique\n  avatarUrl     String?\n  teams         Team[]\n  transactions  Transaction[]\n  createdAt     DateTime      @default(now())\n  updatedAt     DateTime      @updatedAt\n}\n\nmodel Team {\n  id             String         @id @default(uuid())\n  name           String\n  userId         String\n  coinGeckoIds   String[]\n  format         ContestFormat  @default(MINI)\n  user           User           @relation(fields: [userId], references: [id])\n  createdAt      DateTime       @default(now())\n  updatedAt      DateTime       @updatedAt\n  transaction    Transaction?\n  contestEntries ContestEntry[]\n  picks          TeamPick[]\n\n  @@index([userId])\n}\n\nenum TeamRole {\n  ALPHA\n  MOONSHOT\n  ANCHOR\n  HEDGE\n  VOLUME_HUNTER\n  SNIPER\n  NARRATIVE\n}\n\n/// One token in one role slot of a team. Teams created before roles existed have none.\nmodel TeamPick {\n  id          String   @id @default(uuid())\n  teamId      String\n  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)\n  coinGeckoId String\n  role        TeamRole\n  createdAt   DateTime @default(now())\n\n  @@unique([teamId, role])\n  @@unique([teamId, coinGeckoId])\n  @@index([coinGeckoId])\n}\n\nenum ContestFormat {\n  MINI\n  VOLLEY\n  FULL\n}\n\nenum ContestStatus {\n  UPCOMING\n  ACTIVE\n  COMPLETED\n  CANCELLED\n}\n\nmodel Contest {\n  id             String         @id @default(uuid())\n  name           String\n  onChainAddress String         @unique\n  format         ContestFormat\n  size           Int\n  entryFee       BigInt         @default(0)\n  prizePool      BigInt         @default(0)\n  startTime      DateTime\n  endTime        DateTime\n  status         ContestStatus  @default(UPCOMING)\n  contestTokens  ContestToken[]\n  contestEntries ContestEntry[]\n  createdAt      DateTime       @default(now())\n  updatedAt      DateTime       @updatedAt\n\n  @@index([status, startTime])\n  @@index([format])\n}\n\nmodel ContestToken {\n  id                   String    @id @default(uuid())\n  coinGeckoId          String\n  contestId            String\n  startPrice           Decimal?\n  endPrice             Decimal?\n  startPriceCapturedAt DateTime?\n  endPriceCapturedAt   DateTime?\n  points               Int       @default(0)\n  contest              Contest   @relation(fields: [contestId], references: [id])\n\n  @@unique([contestId, coinGeckoId])\n  @@index([coinGeckoId])\n}\n\nmodel ContestEntry {\n  id          String   @id @default(uuid())\n  teamId      String\n  team        Team     @relation(fields: [teamId], references: [id])\n  contestId   String\n  contest     Contest  @relation(fields: [contestId], references: [id])\n  totalPoints Int      @default(0)\n  joinedAt    DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n\n  @@unique([teamId, contestId])\n  @@index([contestId, totalPoints])\n}\n\nenum TransactionStatus {\n  PENDING\n  CONFIRMED\n  FAILED\n}\n\nmodel Transaction {\n  id                    String            @id @default(uuid())\n  userId                String\n  user                  User              @relation(fields: [userId], references: [id])\n  teamId                String            @unique\n  team                  Team              @relation(fields: [teamId], references: [id])\n  lamports              BigInt\n  signature             String            @unique\n  status                TransactionStatus @default(PENDING)\n  confirmationTimeStamp DateTime?\n  createdAt             DateTime          @default(now())\n  updatedAt             DateTime          @updatedAt\n\n  @@index([userId])\n}\n",
-  "inlineSchemaHash": "cc292e9d5eedac1275502e2459295e50be571db8717edbcd736ddfe66cf249b3",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel User {\n  id            String        @id @default(uuid())\n  privyId       String        @unique\n  walletAddress String        @unique\n  userName      String?       @unique\n  email         String?       @unique\n  avatarUrl     String?\n  teams         Team[]\n  transactions  Transaction[]\n  runEntries    RunEntry[]\n  createdRuns   Run[]\n  createdAt     DateTime      @default(now())\n  updatedAt     DateTime      @updatedAt\n}\n\nmodel Team {\n  id             String         @id @default(uuid())\n  name           String\n  userId         String\n  coinGeckoIds   String[]\n  format         ContestFormat  @default(MINI)\n  user           User           @relation(fields: [userId], references: [id])\n  createdAt      DateTime       @default(now())\n  updatedAt      DateTime       @updatedAt\n  transaction    Transaction?\n  contestEntries ContestEntry[]\n  picks          TeamPick[]\n\n  @@index([userId])\n}\n\nenum TeamRole {\n  ALPHA\n  MOONSHOT\n  ANCHOR\n  HEDGE\n  VOLUME_HUNTER\n  SNIPER\n  NARRATIVE\n}\n\n/// One token in one role slot of a team. Teams created before roles existed have none.\nmodel TeamPick {\n  id          String   @id @default(uuid())\n  teamId      String\n  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)\n  coinGeckoId String\n  role        TeamRole\n  createdAt   DateTime @default(now())\n\n  @@unique([teamId, role])\n  @@unique([teamId, coinGeckoId])\n  @@index([coinGeckoId])\n}\n\nenum ContestFormat {\n  MINI\n  VOLLEY\n  FULL\n}\n\nenum ContestStatus {\n  UPCOMING\n  ACTIVE\n  COMPLETED\n  CANCELLED\n}\n\nmodel Contest {\n  id             String         @id @default(uuid())\n  name           String\n  onChainAddress String         @unique\n  format         ContestFormat\n  size           Int\n  entryFee       BigInt         @default(0)\n  prizePool      BigInt         @default(0)\n  startTime      DateTime\n  endTime        DateTime\n  status         ContestStatus  @default(UPCOMING)\n  contestTokens  ContestToken[]\n  contestEntries ContestEntry[]\n  createdAt      DateTime       @default(now())\n  updatedAt      DateTime       @updatedAt\n\n  @@index([status, startTime])\n  @@index([format])\n}\n\nmodel ContestToken {\n  id                   String    @id @default(uuid())\n  coinGeckoId          String\n  contestId            String\n  startPrice           Decimal?\n  endPrice             Decimal?\n  startPriceCapturedAt DateTime?\n  endPriceCapturedAt   DateTime?\n  points               Int       @default(0)\n  contest              Contest   @relation(fields: [contestId], references: [id])\n\n  @@unique([contestId, coinGeckoId])\n  @@index([coinGeckoId])\n}\n\nmodel ContestEntry {\n  id          String   @id @default(uuid())\n  teamId      String\n  team        Team     @relation(fields: [teamId], references: [id])\n  contestId   String\n  contest     Contest  @relation(fields: [contestId], references: [id])\n  totalPoints Int      @default(0)\n  joinedAt    DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n\n  @@unique([teamId, contestId])\n  @@index([contestId, totalPoints])\n}\n\nenum TransactionStatus {\n  PENDING\n  CONFIRMED\n  FAILED\n}\n\nmodel Transaction {\n  id                    String            @id @default(uuid())\n  userId                String\n  user                  User              @relation(fields: [userId], references: [id])\n  teamId                String            @unique\n  team                  Team              @relation(fields: [teamId], references: [id])\n  lamports              BigInt\n  signature             String            @unique\n  status                TransactionStatus @default(PENDING)\n  confirmationTimeStamp DateTime?\n  createdAt             DateTime          @default(now())\n  updatedAt             DateTime          @updatedAt\n\n  @@index([userId])\n}\n\nenum RunFormat {\n  LOBBY\n  DUEL\n  DAILY\n  PRACTICE\n}\n\nenum RunPickRole {\n  NONE\n  CAPTAIN\n  SHORT\n}\n\nenum RunPickEnd {\n  TAKE_PROFIT\n  SWAPPED_OUT\n}\n\nenum RunTokenSource {\n  TRENDING\n  NEW\n  MOVER\n}\n\n/// One match. Its status is not stored: it is DRAFTING before startsAt, LIVE\n/// until endsAt, and ENDED after. Scores are calculated from price candles.\nmodel Run {\n  id           String     @id @default(uuid())\n  format       RunFormat\n  name         String\n  /// Identifies a scheduled Run (e.g. \"LOBBY:2026-12-13T21:30\"), so a slot is only created once.\n  slotKey      String?    @unique\n  draftOpensAt DateTime\n  startsAt     DateTime\n  endsAt       DateTime\n  tickSeconds  Int        @default(60)\n  maxPlayers   Int\n  heatBudget   Int        @default(100)\n  /// \"coingecko\", or \"simulated\" for local development without an API key.\n  dataSource   String     @default(\"coingecko\")\n  createdById  String?\n  createdBy    User?      @relation(fields: [createdById], references: [id])\n  /// Set once house bots have topped the room up at the bell.\n  botsFilledAt DateTime?\n  settledAt    DateTime?\n  /// The full scored timeline, saved at settlement so an ended Run needs no market data.\n  finalState   Json?\n  tokens       RunToken[]\n  entries      RunEntry[]\n  createdAt    DateTime   @default(now())\n  updatedAt    DateTime   @updatedAt\n\n  @@index([format, startsAt])\n  @@index([endsAt])\n}\n\n/// A token on a Run's board, frozen when the Run is created.\nmodel RunToken {\n  id              String         @id @default(uuid())\n  runId           String\n  run             Run            @relation(fields: [runId], references: [id], onDelete: Cascade)\n  tokenAddress    String\n  /// The pool prices are read from: the token's deepest one.\n  poolAddress     String\n  symbol          String\n  name            String\n  imageUrl        String?\n  coinGeckoId     String?\n  dex             String?\n  source          RunTokenSource\n  heat            Int\n  priceUsd        Float\n  liquidityUsd    Float\n  fdvUsd          Float?\n  volume24hUsd    Float\n  change1hPct     Float\n  change24hPct    Float\n  uniqueTraders1h Int\n  poolCreatedAt   DateTime\n  picks           RunPick[]\n\n  @@unique([runId, tokenAddress])\n}\n\n/// One squad in a Run. House bots and anonymous Time Machine players have no user.\nmodel RunEntry {\n  id          String    @id @default(uuid())\n  runId       String\n  run         Run       @relation(fields: [runId], references: [id], onDelete: Cascade)\n  userId      String?\n  user        User?     @relation(fields: [userId], references: [id])\n  isBot       Boolean   @default(false)\n  displayName String\n  picks       RunPick[]\n  finalScore  Float?\n  finalRank   Int?\n  createdAt   DateTime  @default(now())\n  updatedAt   DateTime  @updatedAt\n\n  @@unique([runId, userId])\n  @@index([runId])\n}\n\nmodel RunPick {\n  id         String      @id @default(uuid())\n  entryId    String\n  entry      RunEntry    @relation(fields: [entryId], references: [id], onDelete: Cascade)\n  runTokenId String\n  runToken   RunToken    @relation(fields: [runTokenId], references: [id], onDelete: Cascade)\n  role       RunPickRole @default(NONE)\n  slot       Int\n  /// Tick this pick joined at by a Swap. Null means drafted before the bell.\n  fromTick   Int?\n  /// Tick this pick stopped scoring at. Null means still scoring.\n  toTick     Int?\n  endReason  RunPickEnd?\n\n  @@index([entryId])\n}\n",
+  "inlineSchemaHash": "b0024c04c53030ddebf57d35ac568ecb3eeb59b05073474d1fdebccd47894bde",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"privyId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"walletAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"avatarUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teams\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToUser\"},{\"name\":\"transactions\",\"kind\":\"object\",\"type\":\"Transaction\",\"relationName\":\"TransactionToUser\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Team\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"coinGeckoIds\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"format\",\"kind\":\"enum\",\"type\":\"ContestFormat\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"TeamToUser\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"transaction\",\"kind\":\"object\",\"type\":\"Transaction\",\"relationName\":\"TeamToTransaction\"},{\"name\":\"contestEntries\",\"kind\":\"object\",\"type\":\"ContestEntry\",\"relationName\":\"ContestEntryToTeam\"},{\"name\":\"picks\",\"kind\":\"object\",\"type\":\"TeamPick\",\"relationName\":\"TeamToTeamPick\"}],\"dbName\":null},\"TeamPick\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToTeamPick\"},{\"name\":\"coinGeckoId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"TeamRole\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Contest\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"onChainAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"format\",\"kind\":\"enum\",\"type\":\"ContestFormat\"},{\"name\":\"size\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"entryFee\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"prizePool\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"endTime\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"ContestStatus\"},{\"name\":\"contestTokens\",\"kind\":\"object\",\"type\":\"ContestToken\",\"relationName\":\"ContestToContestToken\"},{\"name\":\"contestEntries\",\"kind\":\"object\",\"type\":\"ContestEntry\",\"relationName\":\"ContestToContestEntry\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"ContestToken\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"coinGeckoId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"contestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"startPrice\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"endPrice\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"startPriceCapturedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"endPriceCapturedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"points\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"contest\",\"kind\":\"object\",\"type\":\"Contest\",\"relationName\":\"ContestToContestToken\"}],\"dbName\":null},\"ContestEntry\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"ContestEntryToTeam\"},{\"name\":\"contestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"contest\",\"kind\":\"object\",\"type\":\"Contest\",\"relationName\":\"ContestToContestEntry\"},{\"name\":\"totalPoints\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"joinedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Transaction\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"TransactionToUser\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToTransaction\"},{\"name\":\"lamports\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"signature\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"TransactionStatus\"},{\"name\":\"confirmationTimeStamp\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"privyId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"walletAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"avatarUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teams\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToUser\"},{\"name\":\"transactions\",\"kind\":\"object\",\"type\":\"Transaction\",\"relationName\":\"TransactionToUser\"},{\"name\":\"runEntries\",\"kind\":\"object\",\"type\":\"RunEntry\",\"relationName\":\"RunEntryToUser\"},{\"name\":\"createdRuns\",\"kind\":\"object\",\"type\":\"Run\",\"relationName\":\"RunToUser\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Team\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"coinGeckoIds\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"format\",\"kind\":\"enum\",\"type\":\"ContestFormat\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"TeamToUser\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"transaction\",\"kind\":\"object\",\"type\":\"Transaction\",\"relationName\":\"TeamToTransaction\"},{\"name\":\"contestEntries\",\"kind\":\"object\",\"type\":\"ContestEntry\",\"relationName\":\"ContestEntryToTeam\"},{\"name\":\"picks\",\"kind\":\"object\",\"type\":\"TeamPick\",\"relationName\":\"TeamToTeamPick\"}],\"dbName\":null},\"TeamPick\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToTeamPick\"},{\"name\":\"coinGeckoId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"TeamRole\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Contest\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"onChainAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"format\",\"kind\":\"enum\",\"type\":\"ContestFormat\"},{\"name\":\"size\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"entryFee\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"prizePool\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"endTime\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"ContestStatus\"},{\"name\":\"contestTokens\",\"kind\":\"object\",\"type\":\"ContestToken\",\"relationName\":\"ContestToContestToken\"},{\"name\":\"contestEntries\",\"kind\":\"object\",\"type\":\"ContestEntry\",\"relationName\":\"ContestToContestEntry\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"ContestToken\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"coinGeckoId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"contestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"startPrice\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"endPrice\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"startPriceCapturedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"endPriceCapturedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"points\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"contest\",\"kind\":\"object\",\"type\":\"Contest\",\"relationName\":\"ContestToContestToken\"}],\"dbName\":null},\"ContestEntry\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"ContestEntryToTeam\"},{\"name\":\"contestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"contest\",\"kind\":\"object\",\"type\":\"Contest\",\"relationName\":\"ContestToContestEntry\"},{\"name\":\"totalPoints\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"joinedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Transaction\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"TransactionToUser\"},{\"name\":\"teamId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"team\",\"kind\":\"object\",\"type\":\"Team\",\"relationName\":\"TeamToTransaction\"},{\"name\":\"lamports\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"signature\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"TransactionStatus\"},{\"name\":\"confirmationTimeStamp\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Run\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"format\",\"kind\":\"enum\",\"type\":\"RunFormat\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slotKey\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"draftOpensAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"startsAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"endsAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"tickSeconds\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"maxPlayers\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"heatBudget\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"dataSource\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdById\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdBy\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"RunToUser\"},{\"name\":\"botsFilledAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"settledAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"finalState\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"tokens\",\"kind\":\"object\",\"type\":\"RunToken\",\"relationName\":\"RunToRunToken\"},{\"name\":\"entries\",\"kind\":\"object\",\"type\":\"RunEntry\",\"relationName\":\"RunToRunEntry\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"RunToken\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"runId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"run\",\"kind\":\"object\",\"type\":\"Run\",\"relationName\":\"RunToRunToken\"},{\"name\":\"tokenAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"poolAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"symbol\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"imageUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"coinGeckoId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dex\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"source\",\"kind\":\"enum\",\"type\":\"RunTokenSource\"},{\"name\":\"heat\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"priceUsd\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"liquidityUsd\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"fdvUsd\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"volume24hUsd\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"change1hPct\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"change24hPct\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"uniqueTraders1h\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"poolCreatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"picks\",\"kind\":\"object\",\"type\":\"RunPick\",\"relationName\":\"RunPickToRunToken\"}],\"dbName\":null},\"RunEntry\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"runId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"run\",\"kind\":\"object\",\"type\":\"Run\",\"relationName\":\"RunToRunEntry\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"RunEntryToUser\"},{\"name\":\"isBot\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"displayName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"picks\",\"kind\":\"object\",\"type\":\"RunPick\",\"relationName\":\"RunEntryToRunPick\"},{\"name\":\"finalScore\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"finalRank\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"RunPick\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"entryId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"entry\",\"kind\":\"object\",\"type\":\"RunEntry\",\"relationName\":\"RunEntryToRunPick\"},{\"name\":\"runTokenId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"runToken\",\"kind\":\"object\",\"type\":\"RunToken\",\"relationName\":\"RunPickToRunToken\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"RunPickRole\"},{\"name\":\"slot\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"fromTick\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"toTick\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"endReason\",\"kind\":\"enum\",\"type\":\"RunPickEnd\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),
