@@ -1,11 +1,20 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useSolanaTokens } from "~/app/_hooks/useSolanaTokens";
+import { useSearchTokens } from "../../_hooks/useSearchTokens";
 import TokenList from "./TokenList";
 import TokenListFooter from "./TokenListFooter";
 import TokenSelectionHeader from "./TokenSelectionHeader";
 
 const TokenSelection = () => {
+	const searchParams = useSearchParams();
+
+	const search = searchParams.get("search") ?? "";
+
+	const { isSearchError, isSearchLoading, refetchSearch, searchedTokens } =
+		useSearchTokens(search);
+
 	const {
 		data,
 		isLoading,
@@ -13,7 +22,7 @@ const TokenSelection = () => {
 		refetch,
 		isFetchingNextPage,
 		fetchNextPage,
-	} = useSolanaTokens(7);
+	} = useSolanaTokens(7, !search);
 
 	const solanaTokens = data?.pages.flatMap(({ tokens }) => tokens) ?? [];
 
@@ -24,17 +33,19 @@ const TokenSelection = () => {
 			<TokenSelectionHeader />
 
 			<TokenList
-				isError={isError}
-				isLoading={isLoading}
-				refetch={refetch}
-				solanaTokens={solanaTokens}
+				isError={search ? isSearchError : isError}
+				isLoading={search ? isSearchLoading : isLoading}
+				refetch={search ? refetchSearch : refetch}
+				solanaTokens={search ? (searchedTokens ?? []) : solanaTokens}
 			/>
 
-			<TokenListFooter
-				fetchNextPage={fetchNextPage}
-				isFetchingNextPage={isFetchingNextPage}
-				totalTokens={totalTokens}
-			/>
+			{search === "" ? (
+				<TokenListFooter
+					fetchNextPage={fetchNextPage}
+					isFetchingNextPage={isFetchingNextPage}
+					totalTokens={totalTokens}
+				/>
+			) : null}
 		</section>
 	);
 };

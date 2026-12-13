@@ -47,3 +47,21 @@ export const tokenPaginationSchema = z.object({
 });
 
 export type TTokenPagination = z.infer<typeof tokenPaginationSchema>;
+
+export const searchTokenSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  api_symbol: z.string(),
+  symbol: z.string(),
+  market_cap_rank: z.number().int().nullable(),
+  thumb: z.string(),
+  large: z.string(),
+});
+
+export const searchTokensSchema = z.object({
+  coins: z.array(searchTokenSchema),
+});
+
+export type TSearchToken = z.infer<typeof searchTokenSchema>;
+
+export type TSearchTokens = z.infer<typeof searchTokensSchema>;

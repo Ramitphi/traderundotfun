@@ -1,11 +1,10 @@
 import { TEAM_FORMAT_CONFIG, type TTokens } from "@coinclash/packages";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
-import type { useSolanaTokens } from "~/app/_hooks/useSolanaTokens";
 import { formatPercentage, formatPrice } from "~/app/_utils/helpers";
 import { useTeamStore } from "../../_stores/team.store";
 
 interface Props {
-	refetch: ReturnType<typeof useSolanaTokens>["refetch"];
+	refetch: () => void;
 	isError: boolean;
 	isLoading: boolean;
 	solanaTokens: TTokens;
