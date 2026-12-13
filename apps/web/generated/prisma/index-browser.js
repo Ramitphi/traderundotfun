@@ -148,6 +148,8 @@ exports.Prisma.ContestScalarFieldEnum = {
   onChainAddress: 'onChainAddress',
   format: 'format',
   size: 'size',
+  entryFee: 'entryFee',
+  prizePool: 'prizePool',
   startTime: 'startTime',
   endTime: 'endTime',
   status: 'status',

@@ -55,6 +55,8 @@ model Contest {
   onChainAddress String         @unique
   format         ContestFormat
   size           Int
+  entryFee       BigInt         @default(0)
+  prizePool      BigInt         @default(0)
   startTime      DateTime
   endTime        DateTime
   status         ContestStatus  @default(UPCOMING)
@@ -66,7 +68,6 @@ model Contest {
   @@index([status, startTime])
   @@index([format])
 }
-
 model ContestToken {
   id                   String    @id @default(uuid())
   coinGeckoId          String

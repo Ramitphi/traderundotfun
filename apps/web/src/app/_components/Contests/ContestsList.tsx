@@ -1,15 +1,15 @@
-import ContestCard from "./ContestCard";
+"use client";
 
-const DUMMY_CONTEST_IDS = [
-	"contest-1",
-	"contest-2",
-	"contest-3",
-	"contest-4",
-	"contest-5",
-	"contest-6",
-];
+import { useContests } from "~/app/_hooks/useContests";
+import ContestCard from "./ContestCard";
+import ContestCardSkeleton from "./ContestCardSkeleton";
+import ContestsEmptyState from "./ContestsEmptyState";
+import ContestsErrorState from "./ContestsErrorState";
 
 const ContestsList = () => {
+	const { contests, isContestsError, isContestsLoading, refetchContests } =
+		useContests();
+
 	return (
 		<section>
 			<div className="mb-5 flex items-center gap-2">
@@ -18,14 +18,22 @@ const ContestsList = () => {
 				</h2>
 
 				<span className="rounded-md bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-					{DUMMY_CONTEST_IDS.length}
+					{contests?.length ?? 0}
 				</span>
 			</div>
 
 			<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-				{DUMMY_CONTEST_IDS.map((id) => (
-					<ContestCard key={id} />
-				))}
+				{isContestsLoading ? (
+					<ContestCardSkeleton />
+				) : isContestsError ? (
+					<ContestsErrorState onRetry={() => refetchContests()} />
+				) : contests?.length === 0 ? (
+					<ContestsEmptyState />
+				) : (
+					contests?.map((contest) => (
+						<ContestCard contest={contest} key={contest.id} />
+					))
+				)}
 			</div>
 		</section>
 	);

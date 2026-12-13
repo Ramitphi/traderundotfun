@@ -3755,10 +3755,14 @@ export namespace Prisma {
 
   export type ContestAvgAggregateOutputType = {
     size: number | null
+    entryFee: number | null
+    prizePool: number | null
   }
 
   export type ContestSumAggregateOutputType = {
     size: number | null
+    entryFee: bigint | null
+    prizePool: bigint | null
   }
 
   export type ContestMinAggregateOutputType = {
@@ -3767,6 +3771,8 @@ export namespace Prisma {
     onChainAddress: string | null
     format: $Enums.ContestFormat | null
     size: number | null
+    entryFee: bigint | null
+    prizePool: bigint | null
     startTime: Date | null
     endTime: Date | null
     status: $Enums.ContestStatus | null
@@ -3780,6 +3786,8 @@ export namespace Prisma {
     onChainAddress: string | null
     format: $Enums.ContestFormat | null
     size: number | null
+    entryFee: bigint | null
+    prizePool: bigint | null
     startTime: Date | null
     endTime: Date | null
     status: $Enums.ContestStatus | null
@@ -3793,6 +3801,8 @@ export namespace Prisma {
     onChainAddress: number
     format: number
     size: number
+    entryFee: number
+    prizePool: number
     startTime: number
     endTime: number
     status: number
@@ -3804,10 +3814,14 @@ export namespace Prisma {
 
   export type ContestAvgAggregateInputType = {
     size?: true
+    entryFee?: true
+    prizePool?: true
   }
 
   export type ContestSumAggregateInputType = {
     size?: true
+    entryFee?: true
+    prizePool?: true
   }
 
   export type ContestMinAggregateInputType = {
@@ -3816,6 +3830,8 @@ export namespace Prisma {
     onChainAddress?: true
     format?: true
     size?: true
+    entryFee?: true
+    prizePool?: true
     startTime?: true
     endTime?: true
     status?: true
@@ -3829,6 +3845,8 @@ export namespace Prisma {
     onChainAddress?: true
     format?: true
     size?: true
+    entryFee?: true
+    prizePool?: true
     startTime?: true
     endTime?: true
     status?: true
@@ -3842,6 +3860,8 @@ export namespace Prisma {
     onChainAddress?: true
     format?: true
     size?: true
+    entryFee?: true
+    prizePool?: true
     startTime?: true
     endTime?: true
     status?: true
@@ -3942,6 +3962,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee: bigint
+    prizePool: bigint
     startTime: Date
     endTime: Date
     status: $Enums.ContestStatus
@@ -3974,6 +3996,8 @@ export namespace Prisma {
     onChainAddress?: boolean
     format?: boolean
     size?: boolean
+    entryFee?: boolean
+    prizePool?: boolean
     startTime?: boolean
     endTime?: boolean
     status?: boolean
@@ -3990,6 +4014,8 @@ export namespace Prisma {
     onChainAddress?: boolean
     format?: boolean
     size?: boolean
+    entryFee?: boolean
+    prizePool?: boolean
     startTime?: boolean
     endTime?: boolean
     status?: boolean
@@ -4003,6 +4029,8 @@ export namespace Prisma {
     onChainAddress?: boolean
     format?: boolean
     size?: boolean
+    entryFee?: boolean
+    prizePool?: boolean
     startTime?: boolean
     endTime?: boolean
     status?: boolean
@@ -4016,6 +4044,8 @@ export namespace Prisma {
     onChainAddress?: boolean
     format?: boolean
     size?: boolean
+    entryFee?: boolean
+    prizePool?: boolean
     startTime?: boolean
     endTime?: boolean
     status?: boolean
@@ -4023,7 +4053,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ContestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "onChainAddress" | "format" | "size" | "startTime" | "endTime" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["contest"]>
+  export type ContestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "onChainAddress" | "format" | "size" | "entryFee" | "prizePool" | "startTime" | "endTime" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["contest"]>
   export type ContestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     contestTokens?: boolean | Contest$contestTokensArgs<ExtArgs>
     contestEntries?: boolean | Contest$contestEntriesArgs<ExtArgs>
@@ -4044,6 +4074,8 @@ export namespace Prisma {
       onChainAddress: string
       format: $Enums.ContestFormat
       size: number
+      entryFee: bigint
+      prizePool: bigint
       startTime: Date
       endTime: Date
       status: $Enums.ContestStatus
@@ -4479,6 +4511,8 @@ export namespace Prisma {
     readonly onChainAddress: FieldRef<"Contest", 'String'>
     readonly format: FieldRef<"Contest", 'ContestFormat'>
     readonly size: FieldRef<"Contest", 'Int'>
+    readonly entryFee: FieldRef<"Contest", 'BigInt'>
+    readonly prizePool: FieldRef<"Contest", 'BigInt'>
     readonly startTime: FieldRef<"Contest", 'DateTime'>
     readonly endTime: FieldRef<"Contest", 'DateTime'>
     readonly status: FieldRef<"Contest", 'ContestStatus'>
@@ -8389,6 +8423,8 @@ export namespace Prisma {
     onChainAddress: 'onChainAddress',
     format: 'format',
     size: 'size',
+    entryFee: 'entryFee',
+    prizePool: 'prizePool',
     startTime: 'startTime',
     endTime: 'endTime',
     status: 'status',
@@ -8526,6 +8562,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+  /**
    * Reference to a field of type 'ContestStatus'
    */
   export type EnumContestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContestStatus'>
@@ -8550,20 +8600,6 @@ export namespace Prisma {
    * Reference to a field of type 'Decimal[]'
    */
   export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'BigInt'
-   */
-  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
-
-
-  /**
-   * Reference to a field of type 'BigInt[]'
-   */
-  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -8751,6 +8787,8 @@ export namespace Prisma {
     onChainAddress?: StringFilter<"Contest"> | string
     format?: EnumContestFormatFilter<"Contest"> | $Enums.ContestFormat
     size?: IntFilter<"Contest"> | number
+    entryFee?: BigIntFilter<"Contest"> | bigint | number
+    prizePool?: BigIntFilter<"Contest"> | bigint | number
     startTime?: DateTimeFilter<"Contest"> | Date | string
     endTime?: DateTimeFilter<"Contest"> | Date | string
     status?: EnumContestStatusFilter<"Contest"> | $Enums.ContestStatus
@@ -8766,6 +8804,8 @@ export namespace Prisma {
     onChainAddress?: SortOrder
     format?: SortOrder
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
     startTime?: SortOrder
     endTime?: SortOrder
     status?: SortOrder
@@ -8784,6 +8824,8 @@ export namespace Prisma {
     name?: StringFilter<"Contest"> | string
     format?: EnumContestFormatFilter<"Contest"> | $Enums.ContestFormat
     size?: IntFilter<"Contest"> | number
+    entryFee?: BigIntFilter<"Contest"> | bigint | number
+    prizePool?: BigIntFilter<"Contest"> | bigint | number
     startTime?: DateTimeFilter<"Contest"> | Date | string
     endTime?: DateTimeFilter<"Contest"> | Date | string
     status?: EnumContestStatusFilter<"Contest"> | $Enums.ContestStatus
@@ -8799,6 +8841,8 @@ export namespace Prisma {
     onChainAddress?: SortOrder
     format?: SortOrder
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
     startTime?: SortOrder
     endTime?: SortOrder
     status?: SortOrder
@@ -8820,6 +8864,8 @@ export namespace Prisma {
     onChainAddress?: StringWithAggregatesFilter<"Contest"> | string
     format?: EnumContestFormatWithAggregatesFilter<"Contest"> | $Enums.ContestFormat
     size?: IntWithAggregatesFilter<"Contest"> | number
+    entryFee?: BigIntWithAggregatesFilter<"Contest"> | bigint | number
+    prizePool?: BigIntWithAggregatesFilter<"Contest"> | bigint | number
     startTime?: DateTimeWithAggregatesFilter<"Contest"> | Date | string
     endTime?: DateTimeWithAggregatesFilter<"Contest"> | Date | string
     status?: EnumContestStatusWithAggregatesFilter<"Contest"> | $Enums.ContestStatus
@@ -9214,6 +9260,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -9229,6 +9277,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -9244,6 +9294,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -9259,6 +9311,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -9274,6 +9328,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -9287,6 +9343,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -9300,6 +9358,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -9759,6 +9819,17 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
+  export type BigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
   export type EnumContestStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
@@ -9782,6 +9853,8 @@ export namespace Prisma {
     onChainAddress?: SortOrder
     format?: SortOrder
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
     startTime?: SortOrder
     endTime?: SortOrder
     status?: SortOrder
@@ -9791,6 +9864,8 @@ export namespace Prisma {
 
   export type ContestAvgOrderByAggregateInput = {
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
   }
 
   export type ContestMaxOrderByAggregateInput = {
@@ -9799,6 +9874,8 @@ export namespace Prisma {
     onChainAddress?: SortOrder
     format?: SortOrder
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
     startTime?: SortOrder
     endTime?: SortOrder
     status?: SortOrder
@@ -9812,6 +9889,8 @@ export namespace Prisma {
     onChainAddress?: SortOrder
     format?: SortOrder
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
     startTime?: SortOrder
     endTime?: SortOrder
     status?: SortOrder
@@ -9821,6 +9900,8 @@ export namespace Prisma {
 
   export type ContestSumOrderByAggregateInput = {
     size?: SortOrder
+    entryFee?: SortOrder
+    prizePool?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -9837,6 +9918,22 @@ export namespace Prisma {
     _sum?: NestedIntFilter<$PrismaModel>
     _min?: NestedIntFilter<$PrismaModel>
     _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type EnumContestStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -10001,17 +10098,6 @@ export namespace Prisma {
     totalPoints?: SortOrder
   }
 
-  export type BigIntFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-
   export type EnumTransactionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.TransactionStatus | EnumTransactionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
@@ -10061,22 +10147,6 @@ export namespace Prisma {
 
   export type TransactionSumOrderByAggregateInput = {
     lamports?: SortOrder
-  }
-
-  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedBigIntFilter<$PrismaModel>
-    _min?: NestedBigIntFilter<$PrismaModel>
-    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type EnumTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -10322,6 +10392,14 @@ export namespace Prisma {
     divide?: number
   }
 
+  export type BigIntFieldUpdateOperationsInput = {
+    set?: bigint | number
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
   export type EnumContestStatusFieldUpdateOperationsInput = {
     set?: $Enums.ContestStatus
   }
@@ -10446,14 +10524,6 @@ export namespace Prisma {
     create?: XOR<TeamCreateWithoutTransactionInput, TeamUncheckedCreateWithoutTransactionInput>
     connectOrCreate?: TeamCreateOrConnectWithoutTransactionInput
     connect?: TeamWhereUniqueInput
-  }
-
-  export type BigIntFieldUpdateOperationsInput = {
-    set?: bigint | number
-    increment?: bigint | number
-    decrement?: bigint | number
-    multiply?: bigint | number
-    divide?: bigint | number
   }
 
   export type EnumTransactionStatusFieldUpdateOperationsInput = {
@@ -10602,6 +10672,17 @@ export namespace Prisma {
     _max?: NestedEnumContestFormatFilter<$PrismaModel>
   }
 
+  export type NestedBigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
   export type NestedEnumContestStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
@@ -10634,6 +10715,22 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type NestedEnumContestStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -10698,38 +10795,11 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
-  export type NestedBigIntFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-
   export type NestedEnumTransactionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.TransactionStatus | EnumTransactionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.TransactionStatus[] | ListEnumTransactionStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumTransactionStatusFilter<$PrismaModel> | $Enums.TransactionStatus
-  }
-
-  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedBigIntFilter<$PrismaModel>
-    _min?: NestedBigIntFilter<$PrismaModel>
-    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type NestedEnumTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -11152,6 +11222,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -11166,6 +11238,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -11196,6 +11270,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -11210,6 +11286,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -11251,6 +11329,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -11265,6 +11345,8 @@ export namespace Prisma {
     onChainAddress: string
     format: $Enums.ContestFormat
     size: number
+    entryFee?: bigint | number
+    prizePool?: bigint | number
     startTime: Date | string
     endTime: Date | string
     status?: $Enums.ContestStatus
@@ -11328,6 +11410,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus
@@ -11342,6 +11426,8 @@ export namespace Prisma {
     onChainAddress?: StringFieldUpdateOperationsInput | string
     format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     size?: IntFieldUpdateOperationsInput | number
+    entryFee?: BigIntFieldUpdateOperationsInput | bigint | number
+    prizePool?: BigIntFieldUpdateOperationsInput | bigint | number
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
     endTime?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: EnumContestStatusFieldUpdateOperationsInput | $Enums.ContestStatus

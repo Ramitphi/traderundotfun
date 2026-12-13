@@ -1,5 +1,6 @@
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 import { adminRouter } from "./routers/admin";
+import { contestRouter } from "./routers/contest";
 import { searchRouter } from "./routers/search";
 import { teamRouter } from "./routers/team";
 import { tokensRouter } from "./routers/tokens";
@@ -13,6 +14,7 @@ export const appRouter = createTRPCRouter({
 	admin: adminRouter,
 	team: teamRouter,
 	search: searchRouter,
+	contest: contestRouter,
 });
 
 export type AppRouter = typeof appRouter;

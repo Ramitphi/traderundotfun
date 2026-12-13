@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Contest" ADD COLUMN     "entryFee" BIGINT NOT NULL DEFAULT 0,
+ADD COLUMN     "prizePool" BIGINT NOT NULL DEFAULT 0;
