@@ -21,7 +21,7 @@ export const tokensRouter = createTRPCRouter({
 	getTokensByIds: publicProcedure
 		.input(
 			z.object({
-				tokenIds: z.array(z.string().trim()).min(1).max(5),
+				tokenIds: z.array(z.string().trim()).min(1),
 			}),
 		)
 		.query(async ({ input }) => {

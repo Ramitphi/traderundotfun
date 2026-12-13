@@ -1,7 +1,13 @@
+import { TEAM_FORMAT_CONFIG } from "@coinclash/packages";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTeamStore } from "../_stores/team.store";
 
 export const useSelectedTokens = () => {
 	const searchParams = useSearchParams();
+
+	const { selectedFormat } = useTeamStore();
+
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[selectedFormat];
 
 	const router = useRouter();
 
@@ -17,7 +23,7 @@ export const useSelectedTokens = () => {
 	const uniqueTokenIds = [...new Set(selectedTokenIds)];
 
 	const selectToken = (tokenId: string) => {
-		if (uniqueTokenIds.length >= 5) return;
+		if (uniqueTokenIds.length >= tokenLimit) return;
 
 		if (uniqueTokenIds.includes(tokenId)) return;
 

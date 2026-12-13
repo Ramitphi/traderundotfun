@@ -20,11 +20,12 @@ export const teamRouter = createTRPCRouter({
 		.input(
 			z.object({
 				teamName: z.string().trim().min(1).max(30),
-				tokenIds: z.array(z.string().trim().min(1)).length(5),
+				tokenIds: z.array(z.string().trim().min(1)),
+				format: z.enum(["MINI", "VOLLEY", "FULL"]),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const { teamName, tokenIds } = input;
+			const { teamName, tokenIds, format } = input;
 			const { user } = ctx;
 
 			const dbUser = await getUserByPrivyId(user.user_id);
@@ -37,6 +38,7 @@ export const teamRouter = createTRPCRouter({
 			}
 
 			const { quote, signature } = await generateTeamCreationQuote({
+				format,
 				teamName,
 				tokenIds,
 				userId: dbUser.id,

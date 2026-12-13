@@ -1,5 +1,6 @@
 "use client";
 
+import { TEAM_FORMAT_CONFIG } from "@coinclash/packages";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import { useTeamCreationFee } from "~/app/_hooks/useTeamCreationFee";
 import { useTeamPayment } from "~/app/_hooks/useTeamPayment";
 import { useTokensByIds } from "~/app/_hooks/useTokensByIds";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { useTeamStore } from "~/app/_stores/team.store";
 
 const TEAM_SLOTS = [
 	{ id: "slot-one", label: "01" },
@@ -17,10 +19,22 @@ const TEAM_SLOTS = [
 	{ id: "slot-three", label: "03" },
 	{ id: "slot-four", label: "04" },
 	{ id: "slot-five", label: "05" },
+	{ id: "slot-six", label: "06" },
+	{ id: "slot-seven", label: "07" },
+	{ id: "slot-eight", label: "08" },
+	{ id: "slot-nine", label: "09" },
+	{ id: "slot-ten", label: "10" },
+	{ id: "slot-eleven", label: "11" },
 ];
 
 const TeamPreview = () => {
 	const router = useRouter();
+
+	const { selectedFormat } = useTeamStore();
+
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[selectedFormat];
+
+	const CURRENT_SLOTS = TEAM_SLOTS.slice(0, tokenLimit);
 
 	const [teamName, setTeamName] = useState("");
 
@@ -50,12 +64,12 @@ const TeamPreview = () => {
 
 	const { data, isFetching, isError } = useTokensByIds(uniqueTokenIds);
 
-	const selectedPercentage = (selectedTokens / 5) * 100;
+	const selectedPercentage = (selectedTokens / tokenLimit) * 100;
 
 	const canCreateTeam =
 		!!teamName.trim() &&
-		uniqueTokenIds.length === 5 &&
-		data?.length === 5 &&
+		uniqueTokenIds.length === tokenLimit &&
+		data?.length === tokenLimit &&
 		!isFetching &&
 		!isError &&
 		isConnected &&
@@ -75,6 +89,7 @@ const TeamPreview = () => {
 			const { quote, signature } = await generateCreationQuote({
 				tokenIds,
 				teamName: teamName.trim(),
+				format: selectedFormat,
 			});
 
 			const base58Sign = await executeTeamPayment({ quote });
@@ -100,11 +115,13 @@ const TeamPreview = () => {
 					<h2 className="text-lg font-semibold">Your Team</h2>
 
 					<span className="rounded-md border border-lime-400/20 bg-lime-400/10 px-2.5 py-1 text-xs font-semibold text-lime-400">
-						MINI
+						{selectedFormat}
 					</span>
 				</div>
 
-				<p className="mt-1 text-sm text-zinc-500">5-token team format</p>
+				<p className="mt-1 text-sm text-zinc-500">
+					{tokenLimit}-token team format
+				</p>
 
 				<label
 					className="mt-4 mb-2 block text-sm font-medium text-zinc-300"
@@ -143,7 +160,7 @@ const TeamPreview = () => {
 					</button>
 				</div>
 
-				{TEAM_SLOTS.map((slot, _idx) => {
+				{CURRENT_SLOTS.map((slot, _idx) => {
 					const tokenId = uniqueTokenIds[_idx];
 
 					const token = data?.find(({ id }) => id === tokenId);

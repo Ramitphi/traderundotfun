@@ -1,4 +1,8 @@
-import type { TPaymentQuote } from "@coinclash/packages";
+import {
+	TEAM_FORMAT_CONFIG,
+	type TPaymentQuote,
+	type TTeamFormat,
+} from "@coinclash/packages";
 import z from "zod";
 import { env } from "~/env";
 import { Prisma } from "../../../../generated/prisma";
@@ -15,16 +19,24 @@ export const transferInstructionSchema = z.object({
 });
 
 export const generateTeamCreationQuote = async ({
+	format,
 	teamName,
 	tokenIds,
 	userId,
 	walletAddress,
 }: {
+	format: TTeamFormat;
 	userId: string;
 	walletAddress: string;
 	tokenIds: string[];
 	teamName: string;
 }) => {
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[format];
+
+	if (tokenIds.length !== tokenLimit) {
+		throw new Error("BAD_REQUEST");
+	}
+
 	const { lamports } = await calculateTeamCreationFee();
 
 	const now = Date.now();
@@ -41,6 +53,7 @@ export const generateTeamCreationQuote = async ({
 		treasuryAddress: env.TREASURY_WALLET_ADDRESS,
 		issuedAt: now,
 		expiresAt: now + 5 * 60 * 1000,
+		format,
 	};
 
 	const signature = signPaymentQuote(quote);

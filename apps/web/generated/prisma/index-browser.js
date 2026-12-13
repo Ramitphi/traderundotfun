@@ -137,6 +137,7 @@ exports.Prisma.TeamScalarFieldEnum = {
   name: 'name',
   userId: 'userId',
   coinGeckoIds: 'coinGeckoIds',
+  format: 'format',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

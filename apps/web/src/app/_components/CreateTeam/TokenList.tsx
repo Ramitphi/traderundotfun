@@ -1,7 +1,8 @@
-import type { TTokens } from "@coinclash/packages";
+import { TEAM_FORMAT_CONFIG, type TTokens } from "@coinclash/packages";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
 import type { useSolanaTokens } from "~/app/_hooks/useSolanaTokens";
 import { formatPercentage, formatPrice } from "~/app/_utils/helpers";
+import { useTeamStore } from "../../_stores/team.store";
 
 interface Props {
 	refetch: ReturnType<typeof useSolanaTokens>["refetch"];
@@ -12,6 +13,10 @@ interface Props {
 
 const TokenList = ({ solanaTokens, isLoading, isError, refetch }: Props) => {
 	const { uniqueTokenIds, selectToken, unselectToken } = useSelectedTokens();
+
+	const { selectedFormat } = useTeamStore();
+
+	const { tokenLimit } = TEAM_FORMAT_CONFIG[selectedFormat];
 
 	return (
 		<div className="min-h-0 flex-1 overflow-auto">
@@ -137,7 +142,9 @@ const TokenList = ({ solanaTokens, isLoading, isError, refetch }: Props) => {
 													? "border-lime-400/30 bg-lime-400/10 text-lime-400"
 													: "border-zinc-700 text-zinc-300 hover:border-lime-400 hover:text-lime-400"
 											}`}
-											disabled={uniqueTokenIds.length >= 5 && !isSelected}
+											disabled={
+												uniqueTokenIds.length >= tokenLimit && !isSelected
+											}
 											onClick={() => {
 												isSelected
 													? unselectToken(token.id)

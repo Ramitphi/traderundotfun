@@ -13,6 +13,7 @@ export const createTeamWithTransaction = async ({
 	const result = await db.$transaction(async ({ team, transaction }) => {
 		const createdTeam = await team.create({
 			data: {
+				format: quote.format,
 				userId: quote.userId,
 				name: quote.teamName,
 				coinGeckoIds: quote.tokenIds,
@@ -41,6 +42,7 @@ export const getTeamsByUserId = async (userId: string) => {
 		select: {
 			coinGeckoIds: true,
 			name: true,
+			format: true,
 			id: true,
 			createdAt: true,
 			transaction: {

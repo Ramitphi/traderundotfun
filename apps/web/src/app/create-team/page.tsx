@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import TeamFormatSelector from "../_components/CreateTeam/TeamFormatSelector";
 import TeamPreview from "../_components/CreateTeam/TeamPreview";
 import TokenSelection from "../_components/CreateTeam/TokenSelection";
 
@@ -20,6 +21,8 @@ export default function CreateTeamPage() {
 						contests.
 					</p>
 				</div>
+
+				<TeamFormatSelector />
 
 				<div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[minmax(0,1fr)]">
 					<Suspense fallback={<div>...loading</div>}>

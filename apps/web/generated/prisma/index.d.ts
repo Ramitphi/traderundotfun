@@ -2622,6 +2622,7 @@ export namespace Prisma {
     id: string | null
     name: string | null
     userId: string | null
+    format: $Enums.ContestFormat | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2630,6 +2631,7 @@ export namespace Prisma {
     id: string | null
     name: string | null
     userId: string | null
+    format: $Enums.ContestFormat | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2639,6 +2641,7 @@ export namespace Prisma {
     name: number
     userId: number
     coinGeckoIds: number
+    format: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -2649,6 +2652,7 @@ export namespace Prisma {
     id?: true
     name?: true
     userId?: true
+    format?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2657,6 +2661,7 @@ export namespace Prisma {
     id?: true
     name?: true
     userId?: true
+    format?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2666,6 +2671,7 @@ export namespace Prisma {
     name?: true
     userId?: true
     coinGeckoIds?: true
+    format?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -2748,6 +2754,7 @@ export namespace Prisma {
     name: string
     userId: string
     coinGeckoIds: string[]
+    format: $Enums.ContestFormat
     createdAt: Date
     updatedAt: Date
     _count: TeamCountAggregateOutputType | null
@@ -2774,6 +2781,7 @@ export namespace Prisma {
     name?: boolean
     userId?: boolean
     coinGeckoIds?: boolean
+    format?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -2787,6 +2795,7 @@ export namespace Prisma {
     name?: boolean
     userId?: boolean
     coinGeckoIds?: boolean
+    format?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -2797,6 +2806,7 @@ export namespace Prisma {
     name?: boolean
     userId?: boolean
     coinGeckoIds?: boolean
+    format?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -2807,11 +2817,12 @@ export namespace Prisma {
     name?: boolean
     userId?: boolean
     coinGeckoIds?: boolean
+    format?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TeamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "userId" | "coinGeckoIds" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
+  export type TeamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "userId" | "coinGeckoIds" | "format" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
   export type TeamInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     transaction?: boolean | Team$transactionArgs<ExtArgs>
@@ -2837,6 +2848,7 @@ export namespace Prisma {
       name: string
       userId: string
       coinGeckoIds: string[]
+      format: $Enums.ContestFormat
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["team"]>
@@ -3269,6 +3281,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Team", 'String'>
     readonly userId: FieldRef<"Team", 'String'>
     readonly coinGeckoIds: FieldRef<"Team", 'String[]'>
+    readonly format: FieldRef<"Team", 'ContestFormat'>
     readonly createdAt: FieldRef<"Team", 'DateTime'>
     readonly updatedAt: FieldRef<"Team", 'DateTime'>
   }
@@ -8362,6 +8375,7 @@ export namespace Prisma {
     name: 'name',
     userId: 'userId',
     coinGeckoIds: 'coinGeckoIds',
+    format: 'format',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -8665,6 +8679,7 @@ export namespace Prisma {
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
     coinGeckoIds?: StringNullableListFilter<"Team">
+    format?: EnumContestFormatFilter<"Team"> | $Enums.ContestFormat
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -8677,6 +8692,7 @@ export namespace Prisma {
     name?: SortOrder
     userId?: SortOrder
     coinGeckoIds?: SortOrder
+    format?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -8692,6 +8708,7 @@ export namespace Prisma {
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
     coinGeckoIds?: StringNullableListFilter<"Team">
+    format?: EnumContestFormatFilter<"Team"> | $Enums.ContestFormat
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -8704,6 +8721,7 @@ export namespace Prisma {
     name?: SortOrder
     userId?: SortOrder
     coinGeckoIds?: SortOrder
+    format?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TeamCountOrderByAggregateInput
@@ -8719,6 +8737,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Team"> | string
     userId?: StringWithAggregatesFilter<"Team"> | string
     coinGeckoIds?: StringNullableListFilter<"Team">
+    format?: EnumContestFormatWithAggregatesFilter<"Team"> | $Enums.ContestFormat
     createdAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Team"> | Date | string
   }
@@ -9116,6 +9135,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
@@ -9128,6 +9148,7 @@ export namespace Prisma {
     name: string
     userId: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
@@ -9138,6 +9159,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
@@ -9150,6 +9172,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
@@ -9161,6 +9184,7 @@ export namespace Prisma {
     name: string
     userId: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9169,6 +9193,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9178,6 +9203,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9657,6 +9683,13 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+  export type EnumContestFormatFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
@@ -9682,6 +9715,7 @@ export namespace Prisma {
     name?: SortOrder
     userId?: SortOrder
     coinGeckoIds?: SortOrder
+    format?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -9690,6 +9724,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     userId?: SortOrder
+    format?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -9698,15 +9733,19 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     userId?: SortOrder
+    format?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type EnumContestFormatFilter<$PrismaModel = never> = {
+  export type EnumContestFormatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
     in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
     notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
+    not?: NestedEnumContestFormatWithAggregatesFilter<$PrismaModel> | $Enums.ContestFormat
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumContestFormatFilter<$PrismaModel>
+    _max?: NestedEnumContestFormatFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -9782,16 +9821,6 @@ export namespace Prisma {
 
   export type ContestSumOrderByAggregateInput = {
     size?: SortOrder
-  }
-
-  export type EnumContestFormatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestFormatWithAggregatesFilter<$PrismaModel> | $Enums.ContestFormat
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumContestFormatFilter<$PrismaModel>
-    _max?: NestedEnumContestFormatFilter<$PrismaModel>
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -10197,6 +10226,10 @@ export namespace Prisma {
     push?: string | string[]
   }
 
+  export type EnumContestFormatFieldUpdateOperationsInput = {
+    set?: $Enums.ContestFormat
+  }
+
   export type UserUpdateOneRequiredWithoutTeamsNestedInput = {
     create?: XOR<UserCreateWithoutTeamsInput, UserUncheckedCreateWithoutTeamsInput>
     connectOrCreate?: UserCreateOrConnectWithoutTeamsInput
@@ -10279,10 +10312,6 @@ export namespace Prisma {
     connectOrCreate?: ContestEntryCreateOrConnectWithoutContestInput | ContestEntryCreateOrConnectWithoutContestInput[]
     createMany?: ContestEntryCreateManyContestInputEnvelope
     connect?: ContestEntryWhereUniqueInput | ContestEntryWhereUniqueInput[]
-  }
-
-  export type EnumContestFormatFieldUpdateOperationsInput = {
-    set?: $Enums.ContestFormat
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -10563,13 +10592,6 @@ export namespace Prisma {
     not?: NestedEnumContestFormatFilter<$PrismaModel> | $Enums.ContestFormat
   }
 
-  export type NestedEnumContestStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
-  }
-
   export type NestedEnumContestFormatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ContestFormat | EnumContestFormatFieldRefInput<$PrismaModel>
     in?: $Enums.ContestFormat[] | ListEnumContestFormatFieldRefInput<$PrismaModel>
@@ -10578,6 +10600,13 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumContestFormatFilter<$PrismaModel>
     _max?: NestedEnumContestFormatFilter<$PrismaModel>
+  }
+
+  export type NestedEnumContestStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContestStatus | EnumContestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContestStatus[] | ListEnumContestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumContestStatusFilter<$PrismaModel> | $Enums.ContestStatus
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -10717,6 +10746,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     transaction?: TransactionCreateNestedOneWithoutTeamInput
@@ -10727,6 +10757,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
@@ -10799,6 +10830,7 @@ export namespace Prisma {
     name?: StringFilter<"Team"> | string
     userId?: StringFilter<"Team"> | string
     coinGeckoIds?: StringNullableListFilter<"Team">
+    format?: EnumContestFormatFilter<"Team"> | $Enums.ContestFormat
     createdAt?: DateTimeFilter<"Team"> | Date | string
     updatedAt?: DateTimeFilter<"Team"> | Date | string
   }
@@ -11190,6 +11222,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
@@ -11201,6 +11234,7 @@ export namespace Prisma {
     name: string
     userId: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     transaction?: TransactionUncheckedCreateNestedOneWithoutTeamInput
@@ -11259,6 +11293,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
@@ -11270,6 +11305,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
@@ -11347,6 +11383,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutTeamsInput
@@ -11358,6 +11395,7 @@ export namespace Prisma {
     name: string
     userId: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
     contestEntries?: ContestEntryUncheckedCreateNestedManyWithoutTeamInput
@@ -11418,6 +11456,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutTeamsNestedInput
@@ -11429,6 +11468,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     contestEntries?: ContestEntryUncheckedUpdateManyWithoutTeamNestedInput
@@ -11438,6 +11478,7 @@ export namespace Prisma {
     id?: string
     name: string
     coinGeckoIds?: TeamCreatecoinGeckoIdsInput | string[]
+    format?: $Enums.ContestFormat
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -11457,6 +11498,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUpdateOneWithoutTeamNestedInput
@@ -11467,6 +11509,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transaction?: TransactionUncheckedUpdateOneWithoutTeamNestedInput
@@ -11477,6 +11520,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     coinGeckoIds?: TeamUpdatecoinGeckoIdsInput | string[]
+    format?: EnumContestFormatFieldUpdateOperationsInput | $Enums.ContestFormat
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

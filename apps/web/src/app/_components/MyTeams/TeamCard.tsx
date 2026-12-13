@@ -35,13 +35,13 @@ const TeamCard = ({ team }: Props) => {
 		PAYMENT_STATUS_CONFIG[team.transaction?.status ?? "UNAVAILABLE"];
 
 	return (
-		<article className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
-			<div className="p-5">
+		<article className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
+			<div className="flex flex-1 flex-col p-5">
 				<div className="flex items-center justify-between gap-3">
 					<h3 className="truncate font-semibold text-zinc-100">{team.name}</h3>
 
 					<span className="rounded-md border border-lime-400/20 bg-lime-400/10 px-2.5 py-1 text-xs font-semibold text-lime-400">
-						MINI
+						{team.format}
 					</span>
 				</div>
 
@@ -94,7 +94,7 @@ const TeamCard = ({ team }: Props) => {
 					</div>
 				</div>
 
-				<div className="mt-5 flex items-center justify-between text-xs">
+				<div className="mt-auto flex items-center justify-between pt-5 text-xs">
 					<span className="text-zinc-500">Team completion</span>
 
 					<span className="font-medium text-lime-400">
@@ -110,7 +110,7 @@ const TeamCard = ({ team }: Props) => {
 				</div>
 			</div>
 
-			<div className="border-t border-zinc-800 p-5">
+			<div className="shrink-0 border-t border-zinc-800 p-5">
 				<div className="mb-4 flex items-center justify-between text-xs">
 					<span className="text-zinc-500">Payment status</span>
 
