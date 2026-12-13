@@ -99,8 +99,6 @@ const ContestCard = ({ contest }: Props) => {
 				</div>
 			</div>
 
-			{/* Contest footer */}
-			{/* Contest footer */}
 			<div className="space-y-4 border-t border-zinc-800 px-5 py-4">
 				<div className="grid grid-cols-2 gap-3">
 					<div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">

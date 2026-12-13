@@ -12,7 +12,7 @@ const MarketPage = () => {
 		isError,
 		isFetchingNextPage,
 		refetch,
-	} = useSolanaTokens(20);
+	} = useSolanaTokens(20, true);
 
 	const solanaTokens = data?.pages.flatMap(({ tokens }) => tokens) ?? [];
 
