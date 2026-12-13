@@ -6,6 +6,7 @@ import {
 	generateTeamCreationQuote,
 	verifyTeamPayment,
 } from "../services/payment.service";
+import { getMyTeams } from "../services/team.service";
 import { getUserByPrivyId } from "../services/user.service";
 
 export const createTeamSchema = z.object({
@@ -65,4 +66,14 @@ export const teamRouter = createTRPCRouter({
 
 			return teamId;
 		}),
+
+	getMyTeams: protectedProcedure.query(async ({ ctx }) => {
+		const user = await getUserByPrivyId(ctx.user.user_id);
+
+		if (!user) {
+			throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+		}
+
+		return await getMyTeams(user.id);
+	}),
 });

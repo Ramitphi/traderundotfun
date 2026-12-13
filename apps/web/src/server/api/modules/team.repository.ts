@@ -35,3 +35,28 @@ export const createTeamWithTransaction = async ({
 
 	return result;
 };
+
+export const getTeamsByUserId = async (userId: string) => {
+	const teams = await db.team.findMany({
+		select: {
+			coinGeckoIds: true,
+			name: true,
+			id: true,
+			createdAt: true,
+			transaction: {
+				select: {
+					status: true,
+				},
+			},
+		},
+
+		where: {
+			userId,
+		},
+		orderBy: {
+			createdAt: "desc",
+		},
+	});
+
+	return teams;
+};
