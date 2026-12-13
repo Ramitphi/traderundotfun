@@ -27,12 +27,12 @@ export const Navbar = () => {
 						Contests
 					</Link> */}
 
-					{/* <Link
+					<Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"
 						href="/teams"
 					>
 						My Teams
-					</Link> */}
+					</Link>
 
 					<Link
 						className="text-sm font-medium text-zinc-400 hover:text-white"

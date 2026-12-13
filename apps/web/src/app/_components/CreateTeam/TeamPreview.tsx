@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useCreateTeam } from "~/app/_hooks/useCreateTeam";
 import { useGenerateCreationQuote } from "~/app/_hooks/useGenerateCreationQuote";
 import { useSelectedTokens } from "~/app/_hooks/useSelectedTokens";
 import { useTeamCreationFee } from "~/app/_hooks/useTeamCreationFee";
@@ -18,6 +20,8 @@ const TEAM_SLOTS = [
 ];
 
 const TeamPreview = () => {
+	const router = useRouter();
+
 	const [teamName, setTeamName] = useState("");
 
 	const [isCreatingTeam, setIsCreatingTeam] = useState(false);
@@ -25,6 +29,8 @@ const TeamPreview = () => {
 	const { address, isConnected } = useTradeWallet();
 
 	const isAuth = !!address && isConnected;
+
+	const { createTeam, isCreatingTeamPending } = useCreateTeam();
 
 	const {
 		data: feeData,
@@ -55,6 +61,7 @@ const TeamPreview = () => {
 		isConnected &&
 		!!address &&
 		!isCreatingTeam &&
+		!isCreatingTeamPending &&
 		!isQuotePending;
 
 	const handleCreateTeam = async () => {
@@ -72,7 +79,14 @@ const TeamPreview = () => {
 
 			const base58Sign = await executeTeamPayment({ quote });
 
-			console.log({ base58Sign, signature });
+			const teamId = await createTeam({ base58Sign, quote, signature });
+
+			if (!teamId) {
+				throw new Error("Team creation failed");
+			}
+			setTeamName("");
+			clearSelectedTokens();
+			router.push("/teams");
 		} catch (error) {
 			console.log(error);
 		} finally {
@@ -241,17 +255,19 @@ const TeamPreview = () => {
 				>
 					{isQuotePending
 						? "Preparing payment..."
-						: isCreatingTeam
-							? "Processing payment..."
-							: isFeeLoading
-								? "Fetching fee..."
-								: isQuoteError
-									? "Unable to fetch payment"
-									: isFeeError
-										? "Unable to fetch fee"
-										: feeData
-											? `Create Team ${feeData.feeSol.toFixed(6)} SOL`
-											: "Create Team"}
+						: isCreatingTeamPending
+							? "Verifying payment..."
+							: isCreatingTeam
+								? "Processing payment..."
+								: isFeeLoading
+									? "Fetching fee..."
+									: isQuoteError
+										? "Unable to fetch payment"
+										: isFeeError
+											? "Unable to fetch fee"
+											: feeData
+												? `Create Team ${feeData.feeSol.toFixed(6)} SOL`
+												: "Create Team"}
 				</button>
 
 				<p className="mt-3 text-center text-xs text-zinc-500">

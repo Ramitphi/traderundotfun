@@ -1,8 +1,18 @@
+import { paymentQuoteSchema } from "@coinclash/packages";
 import { TRPCError } from "@trpc/server";
-import z from "zod";
+import { z } from "zod/v4";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
-import { generateTeamCreationQuote } from "../services/payment.service";
+import {
+	generateTeamCreationQuote,
+	verifyTeamPayment,
+} from "../services/payment.service";
 import { getUserByPrivyId } from "../services/user.service";
+
+export const createTeamSchema = z.object({
+	quote: paymentQuoteSchema,
+	signature: z.string().min(1),
+	base58Sign: z.string().min(1),
+});
 
 export const teamRouter = createTRPCRouter({
 	generateCreationQuote: protectedProcedure
@@ -33,5 +43,26 @@ export const teamRouter = createTRPCRouter({
 			});
 
 			return { quote, signature };
+		}),
+
+	createTeam: protectedProcedure
+		.input(createTeamSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { base58Sign, quote, signature } = input;
+
+			const user = await getUserByPrivyId(ctx.user.user_id);
+
+			if (!user) {
+				throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+			}
+
+			const teamId = await verifyTeamPayment({
+				base58Sign,
+				quote,
+				signature,
+				userId: user.id,
+			});
+
+			return teamId;
 		}),
 });

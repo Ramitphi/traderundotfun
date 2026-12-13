@@ -1,7 +1,18 @@
-import type { IPaymentQuote } from "@coinclash/packages";
+import type { TPaymentQuote } from "@coinclash/packages";
+import z from "zod";
 import { env } from "~/env";
-import { signPaymentQuote } from "../lib/lib";
+import { Prisma } from "../../../../generated/prisma";
+import { getTransactionDetails } from "../../solana/transaction";
+import { signPaymentQuote, verifyPaymentQuote } from "../lib/lib";
+import { createTeamWithTransaction } from "../modules/team.repository";
+import { getTransactionBySignature } from "../modules/transaction.repository";
 import { calculateTeamCreationFee } from "./token.service";
+
+export const transferInstructionSchema = z.object({
+	source: z.string(),
+	destination: z.string(),
+	lamports: z.bigint().positive(),
+});
 
 export const generateTeamCreationQuote = async ({
 	teamName,
@@ -20,7 +31,7 @@ export const generateTeamCreationQuote = async ({
 
 	const quoteId = crypto.randomUUID();
 
-	const quote: IPaymentQuote = {
+	const quote: TPaymentQuote = {
 		teamName,
 		tokenIds,
 		userId,
@@ -35,4 +46,130 @@ export const generateTeamCreationQuote = async ({
 	const signature = signPaymentQuote(quote);
 
 	return { signature, quote };
+};
+
+export const verifyTeamPayment = async ({
+	base58Sign,
+	quote,
+	signature,
+	userId,
+}: {
+	userId: string;
+	quote: TPaymentQuote;
+	signature: string;
+	base58Sign: string;
+}) => {
+	const isVerified = verifyPaymentQuote(quote, signature);
+
+	if (!isVerified) {
+		throw new Error("Invalid or expired payment quote");
+	}
+
+	if (userId !== quote.userId) {
+		throw new Error("User mismatch");
+	}
+
+	const transaction = await getTransactionDetails(base58Sign);
+
+	if (!transaction) {
+		throw new Error("Transaction not found");
+	}
+
+	if (!transaction.meta || transaction.meta.err !== null) {
+		throw new Error("Transaction failed or metadata unavailable");
+	}
+
+	const transferInstruction = transaction.transaction.message.instructions.find(
+		(tx) =>
+			"parsed" in tx &&
+			tx.program === "system" &&
+			tx.parsed.type === "transfer",
+	);
+
+	if (!transferInstruction || !("parsed" in transferInstruction)) {
+		throw new Error("Transfer instruction not found");
+	}
+
+	const { source, destination, lamports } = transferInstructionSchema.parse(
+		transferInstruction.parsed.info,
+	);
+
+	if (source !== quote.walletAddress) {
+		throw new Error("Invalid sender address");
+	}
+
+	if (
+		destination !== quote.treasuryAddress ||
+		destination !== env.TREASURY_WALLET_ADDRESS
+	) {
+		throw new Error("Invalid treasury address");
+	}
+
+	if (lamports !== BigInt(quote.lamports)) {
+		throw new Error("Invalid payment amount");
+	}
+
+	const memoInstruction = transaction.transaction.message.instructions.find(
+		(tx) => "parsed" in tx && tx.program === "spl-memo",
+	);
+
+	if (!memoInstruction || !("parsed" in memoInstruction)) {
+		throw new Error("Transfer Memo instruction not found");
+	}
+
+	const memo = z.string().parse(memoInstruction.parsed);
+
+	if (memo !== quote.quoteId) {
+		throw new Error("Invalid payment memo");
+	}
+
+	if (transaction.blockTime === null) {
+		throw new Error("Transaction timestamp not found");
+	}
+
+	const transactionTime = Number(transaction.blockTime) * 1000;
+
+	if (
+		transactionTime < Math.floor(quote.issuedAt / 1000) * 1000 ||
+		transactionTime >= quote.expiresAt
+	) {
+		throw new Error("Transaction outside quote validity period");
+	}
+
+	const dbtxns = await getTransactionBySignature(base58Sign);
+
+	if (dbtxns) {
+		if (dbtxns.userId === userId && dbtxns.status === "CONFIRMED") {
+			return dbtxns.teamId;
+		} else {
+			throw new Error("Invalid existing transaction");
+		}
+	}
+
+	try {
+		const teamId = await createTeamWithTransaction({
+			quote,
+			base58Sign,
+			transactionTime,
+		});
+
+		return teamId;
+	} catch (error) {
+		if (
+			error instanceof Prisma.PrismaClientKnownRequestError &&
+			error.code === "P2002"
+		) {
+			const dbTxns = await getTransactionBySignature(base58Sign);
+
+			if (dbTxns) {
+				if (dbTxns.userId === userId && dbTxns.status === "CONFIRMED") {
+					return dbTxns.teamId;
+				} else {
+					throw new Error("Invalid existing transaction");
+				}
+			}
+		}
+
+		throw error;
+	}
 };

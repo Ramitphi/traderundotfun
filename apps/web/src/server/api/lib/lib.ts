@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { IPaymentQuote } from "@coinclash/packages";
+import type { TPaymentQuote } from "@coinclash/packages";
 import { env } from "~/env";
 
-export const signPaymentQuote = (input: IPaymentQuote) => {
+export const signPaymentQuote = (input: TPaymentQuote) => {
 	const hmac = createHmac("sha256", env.PAYMENT_QUOTE_SECRET);
 
 	hmac.update(JSON.stringify(input));
@@ -11,14 +11,12 @@ export const signPaymentQuote = (input: IPaymentQuote) => {
 };
 
 export const verifyPaymentQuote = (
-	quote: IPaymentQuote,
+	quote: TPaymentQuote,
 	receivedSignature: string,
 ): boolean => {
 	const isValidSignature = /^[a-fA-F0-9]{64}$/.test(receivedSignature);
 
 	if (!isValidSignature) return false;
-
-	const now = Date.now();
 
 	const expectedSignature = signPaymentQuote(quote);
 
@@ -28,11 +26,5 @@ export const verifyPaymentQuote = (
 
 	if (signatureBuffer.length !== expectedBuffer.length) return false;
 
-	const isSignatureValid = timingSafeEqual(signatureBuffer, expectedBuffer);
-
-	const isExpired = now >= quote.expiresAt;
-
-	if (isSignatureValid && !isExpired) return true;
-
-	return false;
+	return timingSafeEqual(signatureBuffer, expectedBuffer);
 };
