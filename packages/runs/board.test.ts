@@ -7,7 +7,11 @@ import { assignHeat, buildBoard, rejectReason } from "./board";
 // Real CoinGecko on-chain responses for Solana, captured once.
 const now = new Date(fixture.fetchedAt);
 
-const context = { top100Ids: new Set(fixture.top100Ids), now };
+const context = {
+  top100Ids: new Set(fixture.top100Ids),
+  majorSymbols: new Set(["BTC", "ETH", "SOL", "USDC"]),
+  now,
+};
 
 const candidates = fixture.candidates.map(
   (candidate) =>
@@ -44,6 +48,12 @@ describe("rejectReason", () => {
     expect(rejectReason(base, context)).toBeNull();
   });
 
+  test("ordinary words that contain a blocked fragment are not blocked", () => {
+    for (const name of ["Peacock Finance", "Sextant", "Cocktail", "Buttcoin"]) {
+      expect(rejectReason({ ...base, name }, context)).toBeNull();
+    }
+  });
+
   test.each([
     ["quote", { quoteSymbol: "ANT" }],
     ["top100", { coinGeckoId: fixture.top100Ids[0] ?? "bitcoin" }],
@@ -58,6 +68,9 @@ describe("rejectReason", () => {
     ["flat", { change6hPct: 0.2, change24hPct: 0.4 }],
     ["age", { poolCreatedAt: new Date(now.getTime() - 30 * 60_000) }],
     ["name", { name: "Totally Nazi Coin" }],
+    ["name", { symbol: "BTC", name: "Big Titty Coin" }],
+    ["lookalike", { symbol: "btc", name: "Bitcoin On Solana" }],
+    ["lookalike", { symbol: "ETH", coinGeckoId: "some-other-coin" }],
   ] as const)("rejects for %s", (reason, overrides) => {
     expect(rejectReason({ ...base, ...overrides }, context)).toBe(reason);
   });

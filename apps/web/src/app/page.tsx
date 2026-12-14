@@ -1,5 +1,6 @@
-import MarketPage from "~/app/_components/Market/MarketPage";
+import { redirect } from "next/navigation";
 
+/** The game is the product: the home address opens the Runs page. */
 export default function Home() {
-	return <MarketPage />;
+	redirect("/runs");
 }

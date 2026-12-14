@@ -16,7 +16,7 @@ const PEGGED_ID = /wrapped|bridged|wormhole|staked|xstock|usd|stable/i;
  * terms are kept off the board, whatever the token's numbers look like.
  */
 const BLOCKED_NAME =
-  /nigg|fagg|kike|chink|tranny|retard|hitler|nazi|rape|rapist|pedo|porn|\bcum\b|cunt|\bkkk\b/i;
+  /nigg|fagg|kike|chink|tranny|retard|hitler|nazi|rape|rapist|pedo|porn|\bcum\b|cunt|\bkkk\b|titt|\btits\b|boob|\bdicks?\b|\bcocks?\b|pussy|fuck|shit|bitch|penis|vagina|testic|whore|slut|\bsexy?\b/i;
 
 const HOUR_MS = 3_600_000;
 
@@ -25,6 +25,11 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 export interface IBoardContext {
   /** CoinGecko ids of the top 100 coins by market cap; the long tail starts after them. */
   top100Ids: ReadonlySet<string>;
+  /**
+   * Ticker symbols of those top 100 coins, upper case. A long-tail token that
+   * borrows one (a "BTC" that is not Bitcoin) would mislead a newcomer.
+   */
+  majorSymbols?: ReadonlySet<string>;
   now: Date;
   /** Tokens must have at least this much pool history, e.g. for replaying a past hour. */
   minPoolAgeHours?: number;
@@ -44,7 +49,7 @@ const ageHours = (candidate: IPoolCandidate, now: Date) =>
 /** Why a pool cannot be on a board, or null when it can. */
 export const rejectReason = (
   candidate: IPoolCandidate,
-  { top100Ids, now, minPoolAgeHours, rules = {} }: IBoardContext,
+  { top100Ids, majorSymbols, now, minPoolAgeHours, rules = {} }: IBoardContext,
 ): string | null => {
   const R = { ...BOARD_RULES, ...rules };
 
@@ -55,6 +60,13 @@ export const rejectReason = (
   if (!(candidate.priceUsd > 0)) return "price";
 
   if (BLOCKED_NAME.test(`${candidate.symbol} ${candidate.name}`)) return "name";
+
+  // Checked before the top-100 rule, so the reason says what is wrong with it.
+  const borrowsMajorSymbol =
+    majorSymbols?.has(candidate.symbol.trim().toUpperCase()) &&
+    !(candidate.coinGeckoId && top100Ids.has(candidate.coinGeckoId));
+
+  if (borrowsMajorSymbol) return "lookalike";
 
   if (candidate.coinGeckoId) {
     if (top100Ids.has(candidate.coinGeckoId)) return "top100";

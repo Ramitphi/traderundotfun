@@ -85,7 +85,7 @@ const ConnectBtn = () => {
 				<div ref={modalRef}>
 					<button
 						aria-expanded={isModalOpen}
-						className="bg-accent text-page flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-bold tracking-wider uppercase transition sm:px-4"
+						className="desk-btn desk-btn-primary"
 						onClick={() => setIsModalOpen((prev) => !prev)}
 						type="button"
 					>
@@ -151,7 +151,7 @@ const ConnectBtn = () => {
 				</div>
 			) : (
 				<button
-					className="cursor-pointer rounded-lg bg-lime-400 px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-50"
+					className="desk-btn"
 					disabled={!ready}
 					onClick={connect}
 					type="button"
