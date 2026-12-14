@@ -13,10 +13,15 @@ import {
 	createKeyPairSignerFromBytes,
 	createSolanaRpc,
 } from "@solana/kit";
-import { decodeConfig, findConfigAddress, initializeInstruction } from "../src/onchain/program";
+import {
+	decodeConfig,
+	findConfigAddress,
+	initializeInstruction,
+} from "../src/onchain/program";
 import { sendInstructions } from "../src/onchain/send";
 
-const [rpcUrl, programId, deployerPath, house, treasury] = process.argv.slice(2);
+const [rpcUrl, programId, deployerPath, house, treasury] =
+	process.argv.slice(2);
 
 if (!rpcUrl || !programId || !deployerPath || !house || !treasury) {
 	console.error(
