@@ -8,8 +8,11 @@ import {
 } from "@coinclash/packages";
 import { useEffect, useMemo, useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
+import { sealErrorMessage, useSealSquad } from "~/app/_hooks/useSealSquad";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { solLabel } from "~/onchain/seal";
 import { api } from "~/trpc/react";
+import { DevnetWallet, SealStatus, StakeNotice } from "./OnchainPanels";
 import {
 	ageLabel,
 	clock,
@@ -100,6 +103,44 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 	const mutation = isPractice ? play : join;
 
+	const onchain = board.onchain;
+	const staked = onchain?.staked ?? false;
+	const sealSquad = useSealSquad();
+	const [sealing, setSealing] = useState(false);
+	const [sealError, setSealError] = useState<string | null>(null);
+
+	const unsaved =
+		!state.mySquad ||
+		state.mySquad.length !== picks.length ||
+		state.mySquad.some(
+			(pick, slot) =>
+				pick.runTokenId !== picks[slot]?.runTokenId ||
+				pick.role !== picks[slot]?.role,
+		);
+
+	/** Signs the seal (and pays the fee of a staked Run) in the wallet, then saves the squad. */
+	const sealAndLock = async () => {
+		if (!onchain || problem) return;
+
+		setSealing(true);
+		setSealError(null);
+
+		try {
+			const seal = await sealSquad({
+				programId: onchain.programId,
+				runId: board.id,
+				picks,
+				joined: state.myOnchain?.joined ?? false,
+			});
+
+			await join.mutateAsync({ runId: board.id, picks, seal });
+		} catch (error) {
+			setSealError(sealErrorMessage(error));
+		} finally {
+			setSealing(false);
+		}
+	};
+
 	const add = (runTokenId: string) => {
 		setSavedAt(null);
 		setPicks((current) =>
@@ -153,6 +194,8 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 		if (isPractice) {
 			play.mutate({ runId: board.id, picks });
+		} else if (isConnected && staked) {
+			void sealAndLock();
 		} else if (isConnected) {
 			join.mutate({ runId: board.id, picks });
 		} else {
@@ -439,26 +482,36 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						</div>
 					) : null}
 
+					{onchain ? <StakeNotice onchain={onchain} /> : null}
+
 					<button
 						className="desk-btn desk-btn-primary min-h-10 w-full text-xs"
-						disabled={problem !== null || mutation.isPending}
+						disabled={problem !== null || mutation.isPending || sealing}
 						onClick={submit}
 						type="button"
 					>
-						{mutation.isPending
-							? "Locking in…"
-							: problem
-								? problem
-								: isPractice
-									? "Start the Time Machine"
-									: !isConnected
-										? "Connect wallet to lock in"
-										: state.mySquad
-											? "Update squad"
-											: "Lock in squad"}
+						{sealing
+							? "Approve in your wallet…"
+							: mutation.isPending
+								? "Locking in…"
+								: problem
+									? problem
+									: isPractice
+										? "Start the Time Machine"
+										: !isConnected
+											? "Connect wallet to lock in"
+											: staked && !state.mySquad
+												? `Pay ${solLabel(onchain?.entryFeeLamports ?? 0)} devnet SOL & lock in`
+												: state.mySquad
+													? staked
+														? "Update squad (wallet approval)"
+														: "Update squad"
+													: "Lock in squad"}
 					</button>
 
-					{mutation.error ? (
+					{sealError ? (
+						<p className="text-down mt-2 text-center text-xs">{sealError}</p>
+					) : mutation.error ? (
 						<p className="text-down mt-2 text-center text-xs">
 							{mutation.error.message}
 						</p>
@@ -470,9 +523,26 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						<p className="text-mute mt-2 text-center text-[11px]">
 							{isPractice
 								? "You play against nine house squads. No wallet needed."
-								: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
+								: staked
+									? `${state.players} ${state.players === 1 ? "player" : "players"} in so far. No house bots in a staked Run.`
+									: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
 						</p>
 					)}
+
+					{onchain && isConnected ? (
+						<>
+							<SealStatus
+								canSeal={!unsaved && problem === null}
+								myOnchain={state.myOnchain}
+								onchain={onchain}
+								onSeal={() => void sealAndLock()}
+								sealing={sealing}
+							/>
+							<DevnetWallet
+								needLamports={staked ? BigInt(onchain.entryFeeLamports) : 0n}
+							/>
+						</>
+					) : null}
 
 					{board.format === "DUEL" ? (
 						<button

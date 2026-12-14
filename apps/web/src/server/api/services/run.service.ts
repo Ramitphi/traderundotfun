@@ -206,7 +206,28 @@ const createRun = async ({
 	return run;
 };
 
-const ANCHOR_TIMEOUT_MS = 25_000;
+/** A staked Run must reach Solana; a free one gives up quickly so a slow network never holds up the game. */
+const ANCHOR_TIMEOUT_MS = { staked: 25_000, free: 8_000 };
+const SYNC_TIMEOUT_MS = 15_000;
+
+const withTimeout = <T>(promise: Promise<T>, ms: number) =>
+	Promise.race([
+		promise,
+		new Promise<never>((_, reject) =>
+			setTimeout(() => reject(new Error("timed out")), ms),
+		),
+	]);
+
+/** Moves the Run forward on Solana, without ever failing or stalling the game. */
+const syncOnchain = async (runId: string) => {
+	try {
+		await withTimeout(syncRun(runId), SYNC_TIMEOUT_MS);
+	} catch (error) {
+		console.error(`[onchain] sync of run ${runId} is slow or failed`, {
+			message: error instanceof Error ? error.message : "unknown",
+		});
+	}
+};
 
 /**
  * Records the Run and its board hash on Solana. A free Run plays on if this
@@ -214,12 +235,10 @@ const ANCHOR_TIMEOUT_MS = 25_000;
  */
 const anchorOnchain = async (runId: string, staked: boolean) => {
 	try {
-		const anchored = await Promise.race([
+		const anchored = await withTimeout(
 			anchorRun(runId),
-			new Promise<never>((_, reject) =>
-				setTimeout(() => reject(new Error("timed out")), ANCHOR_TIMEOUT_MS),
-			),
-		]);
+			ANCHOR_TIMEOUT_MS[staked ? "staked" : "free"],
+		);
 
 		if (!anchored && staked) throw new Error("on-chain features are off");
 	} catch (error) {
@@ -700,7 +719,7 @@ export const getRunState = async (runId: string, viewer: IRunViewer) => {
 	}
 
 	if (needsOnchainSync(run, now)) {
-		await syncRun(run.id);
+		await syncOnchain(run.id);
 		run = await loadRun(runId);
 	}
 
@@ -729,7 +748,7 @@ export const getRunState = async (runId: string, viewer: IRunViewer) => {
 			settled = true;
 
 			if (run.onchainAddress) {
-				await syncRun(run.id);
+				await syncOnchain(run.id);
 				run = await loadRun(runId);
 			}
 		}

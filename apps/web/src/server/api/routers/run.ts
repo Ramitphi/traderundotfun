@@ -11,6 +11,12 @@ import {
 	publicProcedure,
 } from "~/server/api/trpc";
 import {
+	FaucetError,
+	latestBlockhash,
+	topUpDevnetSol,
+} from "~/server/onchain/faucet";
+import { getHouse } from "~/server/onchain/house";
+import {
 	createDuel,
 	createPractice,
 	getRunBoard,
@@ -130,6 +136,48 @@ export const runRouter = createTRPCRouter({
 	onchain: publicProcedure.query(async () => ({
 		available: await onchainAvailable(),
 	})),
+
+	/** A recent blockhash from the same network the program lives on. */
+	blockhash: protectedProcedure.query(() =>
+		guard(async () => {
+			try {
+				return await latestBlockhash();
+			} catch (error) {
+				if (error instanceof FaucetError) {
+					throw new RunError(error.message, "UNAVAILABLE");
+				}
+				throw error;
+			}
+		}),
+	),
+
+	/** The signed-in player's devnet SOL balance, in lamports. */
+	devnetBalance: protectedProcedure.query(async ({ ctx }) => {
+		const user = await requireUser(ctx.user.user_id);
+		const house = await getHouse();
+
+		if (!house) return null;
+
+		const { value } = await house.rpc
+			.getBalance(user.walletAddress as never, { commitment: "confirmed" })
+			.send();
+
+		return { lamports: value.toString() };
+	}),
+
+	/** Sends a little free devnet SOL from the house to a new player's wallet. */
+	topUp: protectedProcedure.mutation(async ({ ctx }) => {
+		const user = await requireUser(ctx.user.user_id);
+
+		try {
+			return await topUpDevnetSol(user.walletAddress);
+		} catch (error) {
+			if (error instanceof FaucetError) {
+				throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+			}
+			throw error;
+		}
+	}),
 
 	verify: publicProcedure
 		.input(runIdSchema)

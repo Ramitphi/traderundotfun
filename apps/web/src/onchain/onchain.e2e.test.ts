@@ -10,10 +10,20 @@ import {
 	createKeyPairSignerFromBytes,
 	createSolanaRpc,
 	generateKeyPairSigner,
+	getBase64EncodedWireTransaction,
+	getSignatureFromTransaction,
+	getTransactionDecoder,
 	lamports,
+	signTransaction,
 	type TransactionSigner,
 } from "@solana/kit";
-import { randomSalt, sha256, splitPrizes, squadCommitment } from "./hashes";
+import {
+	randomSalt,
+	sha256,
+	splitPrizes,
+	squadCommitment,
+	toHex,
+} from "./hashes";
 import {
 	cancelRunInstruction,
 	claimPrizeInstruction,
@@ -24,6 +34,7 @@ import {
 	settleRunInstruction,
 	updateSquadInstruction,
 } from "./program";
+import { buildSealTransaction } from "./seal";
 import {
 	confirmSignature,
 	fetchEntry,
@@ -234,6 +245,51 @@ describe.skipIf(!RPC_URL)("trade_run client against a local validator", () => {
 				await claimPrizeInstruction({ programId, runId, player: b.address }),
 			]),
 		).rejects.toThrow();
+	});
+
+	test("the browser's lock-in transaction, signed as a wallet would", async () => {
+		const runId = crypto.randomUUID();
+		await createRun(runId, FEE);
+		const player = await generateKeyPairSigner();
+		await fund(rpc, player.address);
+
+		for (const joined of [false, true]) {
+			const { value: blockhash } = await rpc.getLatestBlockhash().send();
+			const { salt, transaction } = await buildSealTransaction({
+				programId,
+				runId,
+				player: player.address,
+				picks: PICKS,
+				joined,
+				blockhash,
+			});
+
+			// What Privy does: sign the serialized bytes and send them.
+			const signed = await signTransaction(
+				[player.keyPair],
+				getTransactionDecoder().decode(transaction),
+			);
+			await rpc
+				.sendTransaction(getBase64EncodedWireTransaction(signed), {
+					encoding: "base64",
+				})
+				.send();
+			await confirmSignature(rpc, getSignatureFromTransaction(signed));
+
+			const entry = await fetchEntry(rpc, programId, runId, player.address);
+			expect(toHex(new Uint8Array(entry?.commitment ?? []))).toBe(
+				toHex(
+					await squadCommitment({
+						runId,
+						player: player.address,
+						picks: PICKS,
+						salt,
+					}),
+				),
+			);
+		}
+
+		expect((await fetchRun(rpc, programId, runId))?.pool).toBe(FEE);
 	});
 
 	test("cancel and refund", async () => {
