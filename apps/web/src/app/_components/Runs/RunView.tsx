@@ -1,11 +1,12 @@
 "use client";
 
-import { RUN_FORMAT_CONFIG } from "@coinclash/packages";
+import { RUN_FORMAT_CONFIG, RUN_THEME_CONFIG } from "@coinclash/packages";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api } from "~/trpc/react";
 import DraftView from "./DraftView";
 import LiveView from "./LiveView";
+import { THEME_STYLES, ThemeFacts, ThemeMark } from "./runThemes";
 import { SimulatedBanner } from "./runUi";
 
 const RunView = ({ runId }: { runId: string }) => {
@@ -74,6 +75,8 @@ const RunView = ({ runId }: { runId: string }) => {
 	}
 
 	const config = RUN_FORMAT_CONFIG[board.data.format];
+	const theme = RUN_THEME_CONFIG[board.data.theme];
+	const style = THEME_STYLES[board.data.theme];
 
 	const onPracticePlayed = async (played: string) => {
 		const params = new URLSearchParams(searchParams);
@@ -95,23 +98,40 @@ const RunView = ({ runId }: { runId: string }) => {
 					← All runs
 				</Link>
 
-				<div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-					<div>
-						<h1 className="text-2xl font-bold tracking-tight">
+				<div
+					className={`mt-3 flex flex-wrap items-center gap-5 rounded-xl border p-5 ${style.border} ${style.wash}`}
+				>
+					<ThemeMark size="lg" theme={board.data.theme} />
+
+					<div className="min-w-0 flex-1">
+						<p
+							className={`text-[11px] font-bold tracking-widest uppercase ${style.text}`}
+						>
+							{config.label} · {theme.label} board
+						</p>
+
+						<h1 className="mt-0.5 text-2xl font-bold tracking-tight">
 							{board.data.name}
 						</h1>
-						<p className="mt-1 text-sm text-zinc-400">{config.tagline}</p>
+
+						<p className="mt-1 text-sm text-zinc-300">
+							{board.data.format === "LOBBY" ? theme.tagline : config.tagline}
+						</p>
 					</div>
 
-					<p className="text-xs text-zinc-500">
-						{config.durationMinutes >= 60
-							? `${config.durationMinutes / 60} hour${config.durationMinutes > 60 ? "s" : ""}`
-							: `${config.durationMinutes} minutes`}{" "}
-						· scores every{" "}
-						{board.data.tickSeconds === 60
-							? "minute"
-							: `${board.data.tickSeconds / 60} minutes`}
-					</p>
+					<div className="flex flex-col items-start gap-2 sm:items-end">
+						<ThemeFacts theme={board.data.theme} />
+
+						<p className="text-xs text-zinc-400">
+							{config.durationMinutes >= 60
+								? `${config.durationMinutes / 60} hour${config.durationMinutes > 60 ? "s" : ""}`
+								: `${config.durationMinutes} minutes`}{" "}
+							· scores every{" "}
+							{board.data.tickSeconds === 60
+								? "minute"
+								: `${board.data.tickSeconds / 60} minutes`}
+						</p>
+					</div>
 				</div>
 			</header>
 

@@ -125,6 +125,19 @@ export const RunFormat: {
 export type RunFormat = (typeof RunFormat)[keyof typeof RunFormat]
 
 
+export const RunTheme: {
+  CLASSIC: 'CLASSIC',
+  MICRO_CAPS: 'MICRO_CAPS',
+  HOT_HANDS: 'HOT_HANDS',
+  PUMP_GRADS: 'PUMP_GRADS',
+  COMEBACK: 'COMEBACK',
+  SURVIVORS: 'SURVIVORS',
+  FRESH: 'FRESH'
+};
+
+export type RunTheme = (typeof RunTheme)[keyof typeof RunTheme]
+
+
 export const RunPickRole: {
   NONE: 'NONE',
   CAPTAIN: 'CAPTAIN',
@@ -171,6 +184,10 @@ export const TransactionStatus: typeof $Enums.TransactionStatus
 export type RunFormat = $Enums.RunFormat
 
 export const RunFormat: typeof $Enums.RunFormat
+
+export type RunTheme = $Enums.RunTheme
+
+export const RunTheme: typeof $Enums.RunTheme
 
 export type RunPickRole = $Enums.RunPickRole
 
@@ -10199,6 +10216,7 @@ export namespace Prisma {
   export type RunMinAggregateOutputType = {
     id: string | null
     format: $Enums.RunFormat | null
+    theme: $Enums.RunTheme | null
     name: string | null
     slotKey: string | null
     draftOpensAt: Date | null
@@ -10218,6 +10236,7 @@ export namespace Prisma {
   export type RunMaxAggregateOutputType = {
     id: string | null
     format: $Enums.RunFormat | null
+    theme: $Enums.RunTheme | null
     name: string | null
     slotKey: string | null
     draftOpensAt: Date | null
@@ -10237,6 +10256,7 @@ export namespace Prisma {
   export type RunCountAggregateOutputType = {
     id: number
     format: number
+    theme: number
     name: number
     slotKey: number
     draftOpensAt: number
@@ -10271,6 +10291,7 @@ export namespace Prisma {
   export type RunMinAggregateInputType = {
     id?: true
     format?: true
+    theme?: true
     name?: true
     slotKey?: true
     draftOpensAt?: true
@@ -10290,6 +10311,7 @@ export namespace Prisma {
   export type RunMaxAggregateInputType = {
     id?: true
     format?: true
+    theme?: true
     name?: true
     slotKey?: true
     draftOpensAt?: true
@@ -10309,6 +10331,7 @@ export namespace Prisma {
   export type RunCountAggregateInputType = {
     id?: true
     format?: true
+    theme?: true
     name?: true
     slotKey?: true
     draftOpensAt?: true
@@ -10416,6 +10439,7 @@ export namespace Prisma {
   export type RunGroupByOutputType = {
     id: string
     format: $Enums.RunFormat
+    theme: $Enums.RunTheme
     name: string
     slotKey: string | null
     draftOpensAt: Date
@@ -10455,6 +10479,7 @@ export namespace Prisma {
   export type RunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    theme?: boolean
     name?: boolean
     slotKey?: boolean
     draftOpensAt?: boolean
@@ -10479,6 +10504,7 @@ export namespace Prisma {
   export type RunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    theme?: boolean
     name?: boolean
     slotKey?: boolean
     draftOpensAt?: boolean
@@ -10500,6 +10526,7 @@ export namespace Prisma {
   export type RunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    theme?: boolean
     name?: boolean
     slotKey?: boolean
     draftOpensAt?: boolean
@@ -10521,6 +10548,7 @@ export namespace Prisma {
   export type RunSelectScalar = {
     id?: boolean
     format?: boolean
+    theme?: boolean
     name?: boolean
     slotKey?: boolean
     draftOpensAt?: boolean
@@ -10538,7 +10566,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
+  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "theme" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
   export type RunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
     tokens?: boolean | Run$tokensArgs<ExtArgs>
@@ -10562,6 +10590,10 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       format: $Enums.RunFormat
+      /**
+       * Which kind of board this Run has.
+       */
+      theme: $Enums.RunTheme
       name: string
       /**
        * Identifies a scheduled Run (e.g. "LOBBY:2026-12-13T21:30"), so a slot is only created once.
@@ -11017,6 +11049,7 @@ export namespace Prisma {
   interface RunFieldRefs {
     readonly id: FieldRef<"Run", 'String'>
     readonly format: FieldRef<"Run", 'RunFormat'>
+    readonly theme: FieldRef<"Run", 'RunTheme'>
     readonly name: FieldRef<"Run", 'String'>
     readonly slotKey: FieldRef<"Run", 'String'>
     readonly draftOpensAt: FieldRef<"Run", 'DateTime'>
@@ -15320,6 +15353,7 @@ export namespace Prisma {
   export const RunScalarFieldEnum: {
     id: 'id',
     format: 'format',
+    theme: 'theme',
     name: 'name',
     slotKey: 'slotKey',
     draftOpensAt: 'draftOpensAt',
@@ -15577,6 +15611,20 @@ export namespace Prisma {
    * Reference to a field of type 'RunFormat[]'
    */
   export type ListEnumRunFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RunFormat[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'RunTheme'
+   */
+  export type EnumRunThemeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RunTheme'>
+    
+
+
+  /**
+   * Reference to a field of type 'RunTheme[]'
+   */
+  export type ListEnumRunThemeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RunTheme[]'>
     
 
 
@@ -16190,6 +16238,7 @@ export namespace Prisma {
     NOT?: RunWhereInput | RunWhereInput[]
     id?: StringFilter<"Run"> | string
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     slotKey?: StringNullableFilter<"Run"> | string | null
     draftOpensAt?: DateTimeFilter<"Run"> | Date | string
@@ -16213,6 +16262,7 @@ export namespace Prisma {
   export type RunOrderByWithRelationInput = {
     id?: SortOrder
     format?: SortOrder
+    theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrderInput | SortOrder
     draftOpensAt?: SortOrder
@@ -16240,6 +16290,7 @@ export namespace Prisma {
     OR?: RunWhereInput[]
     NOT?: RunWhereInput | RunWhereInput[]
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     draftOpensAt?: DateTimeFilter<"Run"> | Date | string
     startsAt?: DateTimeFilter<"Run"> | Date | string
@@ -16262,6 +16313,7 @@ export namespace Prisma {
   export type RunOrderByWithAggregationInput = {
     id?: SortOrder
     format?: SortOrder
+    theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrderInput | SortOrder
     draftOpensAt?: SortOrder
@@ -16290,6 +16342,7 @@ export namespace Prisma {
     NOT?: RunScalarWhereWithAggregatesInput | RunScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Run"> | string
     format?: EnumRunFormatWithAggregatesFilter<"Run"> | $Enums.RunFormat
+    theme?: EnumRunThemeWithAggregatesFilter<"Run"> | $Enums.RunTheme
     name?: StringWithAggregatesFilter<"Run"> | string
     slotKey?: StringNullableWithAggregatesFilter<"Run"> | string | null
     draftOpensAt?: DateTimeWithAggregatesFilter<"Run"> | Date | string
@@ -17161,6 +17214,7 @@ export namespace Prisma {
   export type RunCreateInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -17183,6 +17237,7 @@ export namespace Prisma {
   export type RunUncheckedCreateInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -17205,6 +17260,7 @@ export namespace Prisma {
   export type RunUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17227,6 +17283,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17249,6 +17306,7 @@ export namespace Prisma {
   export type RunCreateManyInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -17269,6 +17327,7 @@ export namespace Prisma {
   export type RunUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17288,6 +17347,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18283,6 +18343,13 @@ export namespace Prisma {
     notIn?: $Enums.RunFormat[] | ListEnumRunFormatFieldRefInput<$PrismaModel>
     not?: NestedEnumRunFormatFilter<$PrismaModel> | $Enums.RunFormat
   }
+
+  export type EnumRunThemeFilter<$PrismaModel = never> = {
+    equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
+    in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    not?: NestedEnumRunThemeFilter<$PrismaModel> | $Enums.RunTheme
+  }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -18325,6 +18392,7 @@ export namespace Prisma {
   export type RunCountOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
     draftOpensAt?: SortOrder
@@ -18351,6 +18419,7 @@ export namespace Prisma {
   export type RunMaxOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
     draftOpensAt?: SortOrder
@@ -18370,6 +18439,7 @@ export namespace Prisma {
   export type RunMinOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
     draftOpensAt?: SortOrder
@@ -18400,6 +18470,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRunFormatFilter<$PrismaModel>
     _max?: NestedEnumRunFormatFilter<$PrismaModel>
+  }
+
+  export type EnumRunThemeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
+    in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    not?: NestedEnumRunThemeWithAggregatesFilter<$PrismaModel> | $Enums.RunTheme
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRunThemeFilter<$PrismaModel>
+    _max?: NestedEnumRunThemeFilter<$PrismaModel>
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -19356,6 +19436,10 @@ export namespace Prisma {
     set?: $Enums.RunFormat
   }
 
+  export type EnumRunThemeFieldUpdateOperationsInput = {
+    set?: $Enums.RunTheme
+  }
+
   export type UserUpdateOneWithoutCreatedRunsNestedInput = {
     create?: XOR<UserCreateWithoutCreatedRunsInput, UserUncheckedCreateWithoutCreatedRunsInput>
     connectOrCreate?: UserCreateOrConnectWithoutCreatedRunsInput
@@ -19908,6 +19992,13 @@ export namespace Prisma {
     not?: NestedEnumRunFormatFilter<$PrismaModel> | $Enums.RunFormat
   }
 
+  export type NestedEnumRunThemeFilter<$PrismaModel = never> = {
+    equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
+    in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    not?: NestedEnumRunThemeFilter<$PrismaModel> | $Enums.RunTheme
+  }
+
   export type NestedEnumRunFormatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.RunFormat | EnumRunFormatFieldRefInput<$PrismaModel>
     in?: $Enums.RunFormat[] | ListEnumRunFormatFieldRefInput<$PrismaModel>
@@ -19916,6 +20007,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRunFormatFilter<$PrismaModel>
     _max?: NestedEnumRunFormatFilter<$PrismaModel>
+  }
+
+  export type NestedEnumRunThemeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
+    in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
+    not?: NestedEnumRunThemeWithAggregatesFilter<$PrismaModel> | $Enums.RunTheme
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRunThemeFilter<$PrismaModel>
+    _max?: NestedEnumRunThemeFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -20167,6 +20268,7 @@ export namespace Prisma {
   export type RunCreateWithoutCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -20188,6 +20290,7 @@ export namespace Prisma {
   export type RunUncheckedCreateWithoutCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -20329,6 +20432,7 @@ export namespace Prisma {
     NOT?: RunScalarWhereInput | RunScalarWhereInput[]
     id?: StringFilter<"Run"> | string
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     slotKey?: StringNullableFilter<"Run"> | string | null
     draftOpensAt?: DateTimeFilter<"Run"> | Date | string
@@ -21329,6 +21433,7 @@ export namespace Prisma {
   export type RunCreateWithoutTokensInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -21350,6 +21455,7 @@ export namespace Prisma {
   export type RunUncheckedCreateWithoutTokensInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -21417,6 +21523,7 @@ export namespace Prisma {
   export type RunUpdateWithoutTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21438,6 +21545,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateWithoutTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21489,6 +21597,7 @@ export namespace Prisma {
   export type RunCreateWithoutEntriesInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -21510,6 +21619,7 @@ export namespace Prisma {
   export type RunUncheckedCreateWithoutEntriesInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -21610,6 +21720,7 @@ export namespace Prisma {
   export type RunUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21631,6 +21742,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21906,6 +22018,7 @@ export namespace Prisma {
   export type RunCreateManyCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
     draftOpensAt: Date | string
@@ -22026,6 +22139,7 @@ export namespace Prisma {
   export type RunUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -22047,6 +22161,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -22068,6 +22183,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateManyWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
     draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string

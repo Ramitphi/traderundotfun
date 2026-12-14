@@ -200,6 +200,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
 exports.Prisma.RunScalarFieldEnum = {
   id: 'id',
   format: 'format',
+  theme: 'theme',
   name: 'name',
   slotKey: 'slotKey',
   draftOpensAt: 'draftOpensAt',
@@ -321,6 +322,16 @@ exports.RunFormat = exports.$Enums.RunFormat = {
   DUEL: 'DUEL',
   DAILY: 'DAILY',
   PRACTICE: 'PRACTICE'
+};
+
+exports.RunTheme = exports.$Enums.RunTheme = {
+  CLASSIC: 'CLASSIC',
+  MICRO_CAPS: 'MICRO_CAPS',
+  HOT_HANDS: 'HOT_HANDS',
+  PUMP_GRADS: 'PUMP_GRADS',
+  COMEBACK: 'COMEBACK',
+  SURVIVORS: 'SURVIVORS',
+  FRESH: 'FRESH'
 };
 
 exports.RunTokenSource = exports.$Enums.RunTokenSource = {

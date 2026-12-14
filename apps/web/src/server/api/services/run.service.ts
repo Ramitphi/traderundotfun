@@ -5,14 +5,18 @@ import {
 	draftBotSquads,
 	type IMoveRecord,
 	type IRunTimeline,
+	LOBBY_SLOT_MS,
+	lobbyThemeAt,
 	RUN_FORMAT_CONFIG,
 	RUN_RULES,
+	RUN_THEME_CONFIG,
 	rankAt,
 	scoreRun,
 	type TRunEvent,
 	type TRunFormat,
 	type TRunPickInput,
 	type TRunStatus,
+	type TRunTheme,
 	validateSquad,
 } from "@coinclash/packages";
 import { db } from "~/server/db";
@@ -41,9 +45,6 @@ export class RunError extends Error {
 }
 
 const MINUTE_MS = 60_000;
-
-/** Lobbies ring their bell on every half hour. */
-const LOBBY_SLOT_MS = 30 * MINUTE_MS;
 
 /** The Daily bell: 14:30 UTC, which is 8pm in India. */
 const DAILY_BELL_UTC_MINUTES = 14 * 60 + 30;
@@ -89,6 +90,7 @@ const displayNameOf = (user: {
 /** Creates a Run with a freshly built board. */
 const createRun = async ({
 	format,
+	theme = "CLASSIC",
 	name,
 	startsAt,
 	slotKey,
@@ -96,7 +98,9 @@ const createRun = async ({
 	minPoolAgeHours,
 }: {
 	format: TRunFormat;
-	name: string;
+	theme?: TRunTheme;
+	/** A fixed name, or one built from the theme the Run ends up with. */
+	name: string | ((theme: TRunTheme) => string);
 	startsAt: Date;
 	slotKey?: string;
 	createdById?: string;
@@ -105,9 +109,32 @@ const createRun = async ({
 	const source = defaultMarketSource();
 	const now = new Date();
 
-	const { candidates, top100Ids } = await getBoardInputs(source);
+	const buildFor = async (boardTheme: TRunTheme) => {
+		const { candidates, top100Ids } = await getBoardInputs(source, boardTheme);
+		const { rules, accepts, mixSources, order } = RUN_THEME_CONFIG[boardTheme];
 
-	const board = buildBoard(candidates, { top100Ids, now, minPoolAgeHours });
+		return buildBoard(candidates, {
+			top100Ids,
+			now,
+			minPoolAgeHours,
+			rules,
+			accepts,
+			mixSources,
+			order,
+		});
+	};
+
+	let board = await buildFor(theme);
+
+	// Too few tokens match the theme right now: play this slot on a Classic board.
+	if (board.length < BOARD_RULES.minSize && theme !== "CLASSIC") {
+		console.warn(
+			`[runs] ${theme} board has ${board.length} tokens; using CLASSIC`,
+		);
+
+		theme = "CLASSIC";
+		board = await buildFor(theme);
+	}
 
 	if (board.length < BOARD_RULES.minSize) {
 		throw new RunError(
@@ -121,7 +148,8 @@ const createRun = async ({
 	return db.run.create({
 		data: {
 			format,
-			name,
+			theme,
+			name: typeof name === "function" ? name(theme) : name,
 			slotKey,
 			createdById,
 			draftOpensAt: now,
@@ -178,7 +206,8 @@ const scheduledSlots = (now: number) => {
 	return [
 		...lobbyBells.map((bell) => ({
 			format: "LOBBY" as const,
-			name: "Lobby",
+			theme: lobbyThemeAt(bell),
+			name: (theme: TRunTheme) => `${RUN_THEME_CONFIG[theme].label} Lobby`,
 			startsAt: new Date(bell),
 			slotKey: `LOBBY:${slotLabel(new Date(bell))}`,
 		})),
@@ -270,6 +299,7 @@ export const listRuns = async (viewerUserId: string | null) => {
 	return runs.map((run) => ({
 		id: run.id,
 		format: run.format,
+		theme: run.theme,
 		name: run.name,
 		startsAt: run.startsAt,
 		endsAt: run.endsAt,
@@ -311,6 +341,7 @@ export const getRunBoard = async (runId: string) => {
 	return {
 		id: run.id,
 		format: run.format,
+		theme: run.theme,
 		name: run.name,
 		// The hour a Time Machine run replays stays hidden until it has been played.
 		startsAt: isUnplayedPractice ? null : run.startsAt,

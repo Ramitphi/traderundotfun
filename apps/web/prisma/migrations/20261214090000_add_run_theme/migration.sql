@@ -1,0 +1,6 @@
+-- CreateEnum
+CREATE TYPE "RunTheme" AS ENUM ('CLASSIC', 'MICRO_CAPS', 'HOT_HANDS', 'PUMP_GRADS', 'COMEBACK', 'SURVIVORS', 'FRESH');
+
+-- AlterTable
+ALTER TABLE "Run" ADD COLUMN     "theme" "RunTheme" NOT NULL DEFAULT 'CLASSIC';
+

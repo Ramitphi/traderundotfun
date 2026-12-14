@@ -1,4 +1,4 @@
-import type { ICandle, IPoolCandidate } from "@coinclash/packages";
+import type { ICandle, IPoolCandidate, TRunTheme } from "@coinclash/packages";
 import { env } from "~/env";
 import {
 	fetchBoardCandidates,
@@ -59,9 +59,10 @@ const cached = <T>(
 
 const MINUTE = 60_000;
 
-/** Raw pools and the top-100 list a board is built from, refreshed every five minutes. */
+/** Raw pools for a theme and the top-100 list, refreshed every five minutes. */
 export const getBoardInputs = (
 	source: TMarketSource,
+	theme: TRunTheme,
 ): Promise<{ candidates: IPoolCandidate[]; top100Ids: Set<string> }> => {
 	if (source === "simulated") {
 		return Promise.resolve({
@@ -70,9 +71,9 @@ export const getBoardInputs = (
 		});
 	}
 
-	return cached("board-inputs", 5 * MINUTE, async () => {
+	return cached(`board-inputs:${theme}`, 5 * MINUTE, async () => {
 		const [candidates, top100Ids] = await Promise.all([
-			fetchBoardCandidates(),
+			fetchBoardCandidates(theme),
 			cached("top100", 60 * MINUTE, fetchTop100Ids),
 		]);
 

@@ -1,4 +1,5 @@
 import { BOARD_RULES } from "../constants/runs";
+import type { IBoardRuleOverrides } from "../constants/runThemes";
 import type {
   IBoardToken,
   IPoolCandidate,
@@ -27,6 +28,14 @@ export interface IBoardContext {
   now: Date;
   /** Tokens must have at least this much pool history, e.g. for replaying a past hour. */
   minPoolAgeHours?: number;
+  /** A theme's changes to the standard rules. */
+  rules?: IBoardRuleOverrides;
+  /** A theme's own rule for which tokens belong on its board. */
+  accepts?: (candidate: IPoolCandidate, now: Date) => boolean;
+  /** Mix trending, new and moving tokens (the default), or take the best matches in order. */
+  mixSources?: boolean;
+  /** A theme's own ranking of its matches, best first. Without it, matches keep the order they arrived in. */
+  order?: (a: IPoolCandidate, b: IPoolCandidate) => number;
 }
 
 const ageHours = (candidate: IPoolCandidate, now: Date) =>
@@ -35,9 +44,12 @@ const ageHours = (candidate: IPoolCandidate, now: Date) =>
 /** Why a pool cannot be on a board, or null when it can. */
 export const rejectReason = (
   candidate: IPoolCandidate,
-  { top100Ids, now, minPoolAgeHours = BOARD_RULES.minPoolAgeHours }: IBoardContext,
+  { top100Ids, now, minPoolAgeHours, rules = {} }: IBoardContext,
 ): string | null => {
-  const R = BOARD_RULES;
+  const R = { ...BOARD_RULES, ...rules };
+
+  // A replay needs more history than a theme asks for; the stricter one wins.
+  const minAgeHours = Math.max(R.minPoolAgeHours, minPoolAgeHours ?? 0);
 
   if (!QUOTE_SYMBOLS.has(candidate.quoteSymbol.toUpperCase())) return "quote";
   if (!(candidate.priceUsd > 0)) return "price";
@@ -68,7 +80,7 @@ export const rejectReason = (
   );
   if (move < R.minMovePct) return "flat";
 
-  if (ageHours(candidate, now) < minPoolAgeHours) return "age";
+  if (ageHours(candidate, now) < minAgeHours) return "age";
 
   return null;
 };
@@ -98,24 +110,35 @@ export const rawHeat = (candidate: IPoolCandidate, now: Date) => {
   return 0.55 * volatility + 0.25 * thinness + 0.2 * youth;
 };
 
-/** Spreads heat across the board from heatMin (calmest token) to heatMax (wildest). */
+/**
+ * Prices every token in heat by its risk rank on this board: the calmest costs
+ * heatMin, the wildest heatMax, the rest are spread evenly between. Ranking
+ * (instead of scaling by how extreme a token is) keeps the budget equally
+ * tight on every board, even one where a single token is an outlier.
+ */
 export const assignHeat = (
   candidates: readonly IPoolCandidate[],
   now: Date,
 ): IBoardToken[] => {
   const raws = candidates.map((candidate) => rawHeat(candidate, now));
-  const min = Math.min(...raws);
-  const span = Math.max(...raws) - min;
+  const sorted = [...raws].sort((a, b) => a - b);
   const { heatMin, heatMax } = BOARD_RULES;
+
+  /** Position from 0 (calmest) to 1 (wildest); equal tokens share a position. */
+  const position = (raw: number) => {
+    if (sorted.length < 2) return 0.5;
+
+    const first = sorted.indexOf(raw);
+    const last = sorted.lastIndexOf(raw);
+
+    return (first + last) / 2 / (sorted.length - 1);
+  };
 
   return candidates.map((candidate, index) => ({
     ...candidate,
-    heat:
-      span === 0
-        ? Math.round((heatMin + heatMax) / 2)
-        : Math.round(
-            heatMin + ((heatMax - heatMin) * ((raws[index] ?? min) - min)) / span,
-          ),
+    heat: Math.round(
+      heatMin + (heatMax - heatMin) * position(raws[index] ?? 0),
+    ),
   }));
 };
 
@@ -160,6 +183,7 @@ export const buildBoard = (
   for (const candidate of candidates) {
     if (isImpersonated(candidate)) continue;
     if (rejectReason(candidate, context) !== null) continue;
+    if (context.accepts && !context.accepts(candidate, context.now)) continue;
 
     const kept = byToken.get(candidate.tokenAddress);
 
@@ -171,16 +195,8 @@ export const buildBoard = (
     }
   }
 
-  const unique = [...byToken.values()];
-
   // A token under 72 hours old is "new" wherever it was found.
-  const pools: Record<TRunTokenSource, IPoolCandidate[]> = {
-    TRENDING: [],
-    NEW: [],
-    MOVER: [],
-  };
-
-  for (const candidate of unique) {
+  const unique = [...byToken.values()].map((candidate): IPoolCandidate => {
     const source: TRunTokenSource =
       ageHours(candidate, context.now) <= BOARD_RULES.newTokenMaxAgeHours
         ? "NEW"
@@ -188,19 +204,34 @@ export const buildBoard = (
           ? "TRENDING"
           : candidate.source;
 
-    pools[source].push({ ...candidate, source });
-  }
+    return { ...candidate, source };
+  });
+
+  const pools: Record<TRunTokenSource, IPoolCandidate[]> = {
+    TRENDING: [],
+    NEW: [],
+    MOVER: [],
+  };
+
+  for (const candidate of unique) pools[candidate.source].push(candidate);
 
   const board: IPoolCandidate[] = [];
-  const leftovers: IPoolCandidate[] = [];
 
-  for (const source of ["TRENDING", "NEW", "MOVER"] as const) {
-    board.push(...pools[source].slice(0, BOARD_RULES.mix[source]));
-    leftovers.push(...pools[source].slice(BOARD_RULES.mix[source]));
+  if (context.mixSources === false) {
+    // A themed board takes its best matches.
+    const ranked = context.order ? [...unique].sort(context.order) : unique;
+    board.push(...ranked.slice(0, BOARD_RULES.size));
+  } else {
+    const leftovers: IPoolCandidate[] = [];
+
+    for (const source of ["TRENDING", "NEW", "MOVER"] as const) {
+      board.push(...pools[source].slice(0, BOARD_RULES.mix[source]));
+      leftovers.push(...pools[source].slice(BOARD_RULES.mix[source]));
+    }
+
+    leftovers.sort((a, b) => b.volume24hUsd - a.volume24hUsd);
+    board.push(...leftovers.slice(0, BOARD_RULES.size - board.length));
   }
-
-  leftovers.sort((a, b) => b.volume24hUsd - a.volume24hUsd);
-  board.push(...leftovers.slice(0, BOARD_RULES.size - board.length));
 
   return assignHeat(board, context.now);
 };

@@ -2,6 +2,8 @@ import {
 	BOARD_RULES,
 	type ICandle,
 	type IPoolCandidate,
+	THEME_LIMITS,
+	type TRunTheme,
 	type TRunTokenSource,
 } from "@coinclash/packages";
 import z from "zod";
@@ -204,43 +206,125 @@ const filterPools = (
 			return [] as IPoolCandidate[];
 		});
 
+interface IThemeQuery {
+	source: TRunTokenSource;
+	params: Record<string, string | number>;
+	pages: number;
+}
+
+const established = { pool_created_hour_min: BOARD_RULES.newTokenMaxAgeHours };
+
+/** Thinner pools are allowed on the boards whose tokens are small by nature. */
+const smallTokenFloors = {
+	reserve_in_usd_min: 25_000,
+	h24_volume_usd_min: 50_000,
+};
+
 /**
- * Raw pools for a board, in ranked order within each source: what is trending,
- * what launched in the last three days, and what moved most in six hours.
+ * What to ask CoinGecko for each theme. The filter runs on their side, so a
+ * themed board starts from pools that already match it, in ranked order.
  */
-export const fetchBoardCandidates = async (): Promise<IPoolCandidate[]> => {
-	const established = {
-		pool_created_hour_min: BOARD_RULES.newTokenMaxAgeHours,
-	};
+const THEME_QUERIES: Record<TRunTheme, IThemeQuery[]> = {
+	CLASSIC: [
+		{
+			source: "TRENDING",
+			params: { ...established, sort: "h6_trending" },
+			pages: 5,
+		},
+		{
+			source: "NEW",
+			params: {
+				pool_created_hour_min: BOARD_RULES.minPoolAgeHours,
+				pool_created_hour_max: BOARD_RULES.newTokenMaxAgeHours,
+				sort: "h24_volume_usd_desc",
+			},
+			pages: 3,
+		},
+		{
+			source: "MOVER",
+			params: { ...established, sort: "h6_price_change_percentage_desc" },
+			pages: 2,
+		},
+		{
+			source: "MOVER",
+			params: { ...established, sort: "h24_tx_count_desc" },
+			pages: 2,
+		},
+	],
+	MICRO_CAPS: [
+		{
+			source: "TRENDING",
+			params: {
+				...smallTokenFloors,
+				fdv_usd_max: THEME_LIMITS.microCapMaxFdvUsd,
+				sort: "h6_trending",
+			},
+			pages: 5,
+		},
+	],
+	HOT_HANDS: [
+		{
+			source: "MOVER",
+			params: { sort: "h24_price_change_percentage_desc" },
+			pages: 5,
+		},
+		{ source: "TRENDING", params: { sort: "h6_trending" }, pages: 5 },
+	],
+	PUMP_GRADS: [
+		{
+			source: "TRENDING",
+			params: { dexes: THEME_LIMITS.pumpDex, sort: "h6_trending" },
+			pages: 4,
+		},
+		{
+			source: "MOVER",
+			params: { dexes: THEME_LIMITS.pumpDex, sort: "h24_volume_usd_desc" },
+			pages: 2,
+		},
+	],
+	COMEBACK: [
+		{
+			source: "MOVER",
+			params: { sort: "h24_price_change_percentage_asc" },
+			pages: 5,
+		},
+		{ source: "TRENDING", params: { sort: "h6_trending" }, pages: 5 },
+	],
+	SURVIVORS: [
+		{
+			source: "TRENDING",
+			params: {
+				pool_created_hour_min: THEME_LIMITS.survivorMinAgeDays * 24,
+				sort: "h6_trending",
+			},
+			pages: 5,
+		},
+	],
+	FRESH: [
+		{
+			source: "NEW",
+			params: {
+				...smallTokenFloors,
+				pool_created_hour_min: BOARD_RULES.minPoolAgeHours,
+				pool_created_hour_max: THEME_LIMITS.freshMaxAgeHours,
+				sort: "h24_volume_usd_desc",
+			},
+			pages: 4,
+		},
+	],
+};
 
-	const groups = await Promise.all([
-		...[1, 2, 3, 4, 5].map((page) =>
-			filterPools("TRENDING", { ...established, sort: "h6_trending" }, page),
+/** Raw pools for a theme's board, in ranked order within each source. */
+export const fetchBoardCandidates = async (
+	theme: TRunTheme,
+): Promise<IPoolCandidate[]> => {
+	const requests = THEME_QUERIES[theme].flatMap(({ source, params, pages }) =>
+		Array.from({ length: pages }, (_, index) =>
+			filterPools(source, params, index + 1),
 		),
-		...[1, 2, 3].map((page) =>
-			filterPools(
-				"NEW",
-				{
-					pool_created_hour_min: BOARD_RULES.minPoolAgeHours,
-					pool_created_hour_max: BOARD_RULES.newTokenMaxAgeHours,
-					sort: "h24_volume_usd_desc",
-				},
-				page,
-			),
-		),
-		...[1, 2].map((page) =>
-			filterPools(
-				"MOVER",
-				{ ...established, sort: "h6_price_change_percentage_desc" },
-				page,
-			),
-		),
-		...[1, 2].map((page) =>
-			filterPools("MOVER", { ...established, sort: "h24_tx_count_desc" }, page),
-		),
-	]);
+	);
 
-	return groups.flat();
+	return (await Promise.all(requests)).flat();
 };
 
 /** CoinGecko ids of the 100 largest coins: the board starts after these. */

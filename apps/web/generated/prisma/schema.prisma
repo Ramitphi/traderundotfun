@@ -154,6 +154,16 @@ enum RunFormat {
   PRACTICE
 }
 
+enum RunTheme {
+  CLASSIC
+  MICRO_CAPS
+  HOT_HANDS
+  PUMP_GRADS
+  COMEBACK
+  SURVIVORS
+  FRESH
+}
+
 enum RunPickRole {
   NONE
   CAPTAIN
@@ -176,6 +186,8 @@ enum RunTokenSource {
 model Run {
   id           String     @id @default(uuid())
   format       RunFormat
+  /// Which kind of board this Run has.
+  theme        RunTheme   @default(CLASSIC)
   name         String
   /// Identifies a scheduled Run (e.g. "LOBBY:2026-12-13T21:30"), so a slot is only created once.
   slotKey      String?    @unique

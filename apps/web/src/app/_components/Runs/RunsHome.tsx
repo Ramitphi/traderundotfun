@@ -1,11 +1,18 @@
 "use client";
 
-import { RUN_FORMAT_CONFIG, RUN_RULES } from "@coinclash/packages";
+import {
+	RUN_FORMAT_CONFIG,
+	RUN_RULES,
+	RUN_THEME_CONFIG,
+	upcomingLobbies,
+} from "@coinclash/packages";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { api, type RouterOutputs } from "~/trpc/react";
+import { THEME_STYLES, ThemeFacts, ThemeMark } from "./runThemes";
 
 type TRunSummary = RouterOutputs["run"]["list"][number];
 
@@ -15,34 +22,62 @@ const STATUS_STYLES = {
 	ENDED: { label: "Final", className: "bg-zinc-800 text-zinc-400" },
 } as const;
 
+const clockTime = (date: Date) =>
+	date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 const RunCard = ({ run }: { run: TRunSummary }) => {
-	const config = RUN_FORMAT_CONFIG[run.format];
+	const format = RUN_FORMAT_CONFIG[run.format];
+	const theme = RUN_THEME_CONFIG[run.theme];
+	const style = THEME_STYLES[run.theme];
 	const status = STATUS_STYLES[run.status];
 
 	const bell = useCountdown(run.startsAt);
 	const end = useCountdown(run.endsAt);
 
+	// A Lobby is known by its board theme; other formats by what they are.
+	const isLobby = run.format === "LOBBY";
+
 	return (
 		<Link
-			className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/30 p-5 transition-colors hover:border-lime-400/50"
+			className={`group flex flex-col overflow-hidden rounded-xl border bg-zinc-900/30 transition-colors ${style.border} ${style.hoverBorder}`}
 			href={`/runs/${run.id}`}
 		>
-			<div className="flex items-center justify-between gap-3">
-				<h3 className="truncate font-semibold text-zinc-100">{run.name}</h3>
+			<div className={`flex items-start gap-4 p-5 ${style.wash}`}>
+				<ThemeMark size="lg" theme={run.theme} />
 
-				<span
-					className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${status.className}`}
-				>
-					{run.status === "LIVE" ? (
-						<span className="size-1.5 animate-pulse rounded-full bg-lime-400" />
-					) : null}
-					{status.label}
-				</span>
+				<div className="min-w-0 flex-1">
+					<div className="flex items-center justify-between gap-2">
+						<p
+							className={`text-[11px] font-bold tracking-widest uppercase ${style.text}`}
+						>
+							{isLobby ? "Lobby" : format.label}
+						</p>
+
+						<span
+							className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${status.className}`}
+						>
+							{run.status === "LIVE" ? (
+								<span className="size-1.5 animate-pulse rounded-full bg-lime-400" />
+							) : null}
+							{status.label}
+						</span>
+					</div>
+
+					<h3 className="mt-0.5 truncate text-xl font-bold text-zinc-50">
+						{isLobby ? theme.label : run.name}
+					</h3>
+
+					<p className="mt-1 text-xs leading-relaxed text-zinc-400">
+						{isLobby ? theme.tagline : format.tagline}
+					</p>
+
+					<div className="mt-3">
+						<ThemeFacts theme={run.theme} />
+					</div>
+				</div>
 			</div>
 
-			<p className="mt-1 text-xs text-zinc-500">{config.tagline}</p>
-
-			<div className="mt-5 grid grid-cols-3 gap-3 text-sm">
+			<div className="grid grid-cols-3 gap-3 border-t border-zinc-800/70 px-5 py-4 text-sm">
 				<div>
 					<p className="text-xs text-zinc-500">
 						{run.status === "DRAFTING"
@@ -56,10 +91,7 @@ const RunCard = ({ run }: { run: TRunSummary }) => {
 							? bell.formattedTime
 							: run.status === "LIVE"
 								? end.formattedTime
-								: run.endsAt.toLocaleTimeString([], {
-										hour: "2-digit",
-										minute: "2-digit",
-									})}
+								: clockTime(run.endsAt)}
 					</p>
 				</div>
 
@@ -79,7 +111,9 @@ const RunCard = ({ run }: { run: TRunSummary }) => {
 				</div>
 			</div>
 
-			<span className="mt-5 rounded-lg bg-lime-400 px-4 py-2.5 text-center text-sm font-semibold text-black">
+			<span
+				className={`mx-5 mb-5 rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${style.button}`}
+			>
 				{run.status === "DRAFTING"
 					? run.joined
 						? "Edit your squad"
@@ -89,6 +123,87 @@ const RunCard = ({ run }: { run: TRunSummary }) => {
 						: "See the result"}
 			</span>
 		</Link>
+	);
+};
+
+/** Every board theme, with the time of its next Lobby. */
+const ThemeSchedule = ({ runs }: { runs: TRunSummary[] }) => {
+	// Bell times depend on the visitor's clock, so they are filled in after the page loads.
+	const [now, setNow] = useState<number | null>(null);
+
+	useEffect(() => {
+		setNow(Date.now());
+
+		const timer = setInterval(() => setNow(Date.now()), 60_000);
+
+		return () => clearInterval(timer);
+	}, []);
+
+	if (now === null) return null;
+
+	// One full rotation: each theme appears once.
+	const upcoming = upcomingLobbies(now, Object.keys(RUN_THEME_CONFIG).length);
+
+	return (
+		<section className="mt-10">
+			<h2 className="text-sm font-medium text-zinc-300">Board themes</h2>
+			<p className="mt-1 mb-4 text-xs text-zinc-500">
+				Every Lobby plays on a different kind of board. The themes take turns,
+				one every 30 minutes.
+			</p>
+
+			<ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				{upcoming.map(({ bellMs, theme }) => {
+					const config = RUN_THEME_CONFIG[theme];
+					const style = THEME_STYLES[theme];
+
+					const open = runs.find(
+						(run) =>
+							run.format === "LOBBY" && run.startsAt.getTime() === bellMs,
+					);
+
+					const body = (
+						<>
+							<ThemeMark theme={theme} />
+
+							<div className="min-w-0 flex-1">
+								<p className="flex items-baseline justify-between gap-2">
+									<span className={`truncate text-sm font-bold ${style.text}`}>
+										{config.label}
+									</span>
+									<span className="shrink-0 text-xs font-semibold text-zinc-300 tabular-nums">
+										{clockTime(new Date(bellMs))}
+									</span>
+								</p>
+
+								<p className="mt-1 text-xs leading-relaxed text-zinc-500">
+									{open && open.theme !== theme
+										? "Too few tokens match right now, so this Lobby plays on a Classic board."
+										: config.tagline}
+								</p>
+							</div>
+						</>
+					);
+
+					const className = `flex h-full items-start gap-3 rounded-xl border bg-zinc-900/30 p-4 ${style.border}`;
+
+					return (
+						<li key={bellMs}>
+							{open ? (
+								<Link
+									className={`${className} transition-colors ${style.hoverBorder}`}
+									href={`/runs/${open.id}`}
+								>
+									{body}
+								</Link>
+							) : (
+								<div className={`${className} opacity-70`}>{body}</div>
+							)}
+						</li>
+					);
+				})}
+			</ol>
+		</section>
 	);
 };
 
@@ -192,6 +307,8 @@ const RunsHome = () => {
 					))}
 				</div>
 			)}
+
+			<ThemeSchedule runs={runs ?? []} />
 
 			{finished.length > 0 ? (
 				<>
