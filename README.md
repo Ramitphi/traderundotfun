@@ -126,6 +126,10 @@ All of them live in `apps/web/.env` and are checked at startup by [`apps/web/src
 
 **No CoinGecko key?** Set `MARKET_DATA_SOURCE=simulated`, keep the URL above in `COINGECKO_API_URL` and put any text in `COINGECKO_API_KEY`. Prices are then made up and every Run says so.
 
+### Deploying to Vercel
+
+Import the repository in Vercel with the root directory set to `apps/web`, attach a Postgres database (for example Neon from Vercel's Storage tab), and enter the environment variables from the table above in the project settings, with `MARKET_DATA_SOURCE=coingecko`. [`apps/web/vercel.json`](apps/web/vercel.json) runs the database migrations before each build, so a new database gets its tables on the first deploy. Add the deployed domain to the allowed origins of your Privy app, or wallet login will not work there.
+
 ### Tests and checks
 
 ```bash
