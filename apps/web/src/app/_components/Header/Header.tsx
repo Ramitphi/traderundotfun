@@ -1,62 +1,180 @@
+"use client";
+
+import { RUN_THEME_CONFIG } from "@coinclash/packages";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useCountdown } from "~/app/_hooks/useCountdown";
+import { api } from "~/trpc/react";
+import { THEME_STYLES } from "../Runs/runThemes";
+import { clock, signed } from "../Runs/runUi";
 import ConnectBtn from "./ConnectBtn";
 
-export const Navbar = () => {
+const TAB =
+	"flex h-full cursor-pointer items-center border-b-2 px-3.5 font-mono text-xs font-medium tracking-wider whitespace-nowrap uppercase transition-colors";
+
+const BellIn = ({ startsAt }: { startsAt: Date }) => (
+	<b className="text-ink font-semibold tabular-nums">
+		{clock(useCountdown(startsAt))}
+	</b>
+);
+
+/** The strip of live facts in the top bar: what is playing now and what is next. */
+const Ticker = () => {
+	const { data: runs } = api.run.list.useQuery(undefined, {
+		refetchInterval: 30_000,
+	});
+
+	const lobbies = runs?.filter(({ format }) => format === "LOBBY") ?? [];
+	const liveLobby = lobbies.find(({ status }) => status === "LIVE");
+	const nextLobby = lobbies
+		.filter(({ status }) => status === "DRAFTING")
+		.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0];
+
+	const { data: state } = api.run.state.useQuery(
+		{ runId: liveLobby?.id ?? "" },
+		{ enabled: liveLobby !== undefined, refetchInterval: 30_000 },
+	);
+
+	const { data: board } = api.run.board.useQuery(
+		{ runId: liveLobby?.id ?? "" },
+		{ enabled: liveLobby !== undefined, staleTime: 60_000 },
+	);
+
+	const live = liveLobby ? state?.live : undefined;
+
+	const leader = live?.entries.reduce<(typeof live.entries)[number] | null>(
+		(best, entry) => (best === null || entry.total > best.total ? entry : best),
+		null,
+	);
+
+	const boardAvg = live?.boardAvg[live.tick] ?? 0;
+
+	// The feed is newest first.
+	const pump = live?.events.find((event) => event.type === "PUMP");
+	const pumpSymbol =
+		pump?.type === "PUMP"
+			? board?.tokens.find(({ id }) => id === pump.tokenId)?.symbol
+			: undefined;
+
+	if (!liveLobby && !nextLobby) return null;
+
 	return (
-		<header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950">
-			<nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-6">
+		<div className="border-line text-dim hidden min-w-0 flex-1 items-center gap-5 overflow-hidden border-l pl-5 font-mono text-[11px] font-medium whitespace-nowrap xl:flex">
+			{liveLobby ? (
+				<Link className="hover:text-ink" href={`/runs/${liveLobby.id}`}>
+					LIVE{" "}
+					<b
+						className="font-semibold uppercase"
+						style={{ color: THEME_STYLES[liveLobby.theme].color }}
+					>
+						{RUN_THEME_CONFIG[liveLobby.theme].label}
+					</b>
+					{live ? (
+						<>
+							{" "}
+							MIN {Math.round((live.tick * live.tickSeconds) / 60)}/
+							{Math.round((live.totalTicks * live.tickSeconds) / 60)}
+						</>
+					) : null}
+				</Link>
+			) : null}
+
+			{live ? (
+				<span>
+					BOARD AVG{" "}
+					<b
+						className={`font-semibold tabular-nums ${boardAvg < 0 ? "text-down" : "text-up"}`}
+					>
+						{signed(boardAvg)}%
+					</b>
+				</span>
+			) : null}
+
+			{leader ? (
+				<span>
+					LEADER{" "}
+					<b className="text-ink font-semibold tabular-nums">
+						{leader.name} {signed(leader.total)}
+					</b>
+				</span>
+			) : null}
+
+			{nextLobby ? (
+				<Link className="hover:text-ink" href={`/runs/${nextLobby.id}`}>
+					NEXT BELL{" "}
+					<b
+						className="font-semibold uppercase"
+						style={{ color: THEME_STYLES[nextLobby.theme].color }}
+					>
+						{RUN_THEME_CONFIG[nextLobby.theme].label}
+					</b>{" "}
+					<BellIn startsAt={nextLobby.startsAt} />
+				</Link>
+			) : null}
+
+			{pump?.type === "PUMP" && pumpSymbol ? (
+				<span>
+					PUMP <b className="text-ink font-semibold">{pumpSymbol}</b>{" "}
+					<b className="text-up font-semibold tabular-nums">
+						{signed(pump.movePct)}%
+					</b>
+				</span>
+			) : null}
+		</div>
+	);
+};
+
+export const Navbar = () => {
+	const router = useRouter();
+	const pathname = usePathname();
+
+	// The Time Machine needs no wallet: one click builds a board and opens it.
+	const practice = api.run.createPractice.useMutation({
+		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
+	});
+
+	const onRuns = pathname.startsWith("/runs");
+
+	return (
+		<header className="border-line bg-panel sticky top-0 z-50 border-b">
+			<nav className="flex h-11 items-center gap-4 px-4">
 				<Link
-					className="text-2xl font-bold tracking-tighter text-white"
-					href="/"
+					className="text-ink font-mono text-base font-bold tracking-tight"
+					href="/runs"
 				>
-					trade<span className="text-lime-400">.run</span>
+					trade<span className="text-accent">.run</span>
 				</Link>
 
-				<div className="hidden items-center gap-8 md:flex">
-					{/* <Link
-						className="text-sm font-medium text-white hover:text-lime-400"
-						href="/"
-					>
-						Markets
-					</Link> */}
-
+				<div className="flex h-full">
 					<Link
-						className="text-sm font-semibold text-lime-400 hover:text-lime-300"
+						className={`${TAB} ${onRuns ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"}`}
 						href="/runs"
 					>
 						Runs
 					</Link>
 
-					<Link
-						className="text-sm font-medium text-zinc-400 hover:text-white"
-						href="/contests"
+					<button
+						className={`${TAB} text-dim hover:text-ink border-transparent disabled:cursor-wait`}
+						disabled={practice.isPending}
+						onClick={() => practice.mutate()}
+						type="button"
 					>
-						Contests
-					</Link>
+						{practice.isPending ? "Starting…" : "Time Machine"}
+					</button>
 
 					<Link
-						className="text-sm font-medium text-zinc-400 hover:text-white"
-						href="/teams"
+						className={`${TAB} text-dim hover:text-ink hidden border-transparent sm:flex`}
+						href="/runs#how-it-works"
 					>
-						My Teams
+						How it works
 					</Link>
-
-					<Link
-						className="text-sm font-medium text-zinc-400 hover:text-white"
-						href="/create-team"
-					>
-						Create Teams
-					</Link>
-
-					{/* <Link
-						className="text-sm font-medium text-zinc-400 hover:text-white"
-						href="/leaderboard"
-					>
-						Leaderboard
-					</Link> */}
 				</div>
 
-				<ConnectBtn />
+				<Ticker />
+
+				<div className="ml-auto shrink-0">
+					<ConnectBtn />
+				</div>
 			</nav>
 		</header>
 	);
