@@ -1,0 +1,28 @@
+[package]
+name = "trade_run"
+version = "0.1.0"
+description = "trade.run: Runs, sealed squads, entry fees and payouts"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "trade_run"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.32.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }
+
+[dev-dependencies]
+litesvm = "0.7"
+solana-sdk = "2.3"
+bincode = "1.3"
