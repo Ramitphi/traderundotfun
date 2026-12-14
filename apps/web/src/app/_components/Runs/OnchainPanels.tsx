@@ -27,7 +27,7 @@ const TxLink = ({ signature, label }: { signature: string; label?: string }) =>
 
 /** Devnet SOL balance and a one-click top-up from the house. */
 export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
-	const { isConnected } = useTradeWallet();
+	const { isConnected, address } = useTradeWallet();
 	const utils = api.useUtils();
 
 	const balance = api.run.devnetBalance.useQuery(undefined, {
@@ -68,7 +68,20 @@ export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
 			) : null}
 
 			{topUp.error ? (
-				<p className="text-down mt-1.5">{topUp.error.message}</p>
+				<p className="text-down mt-1.5">
+					{topUp.error.message}{" "}
+					{address ? (
+						<a
+							className="text-accent underline underline-offset-2"
+							href="https://faucet.solana.com"
+							onClick={() => void navigator.clipboard?.writeText(address)}
+							rel="noreferrer"
+							target="_blank"
+						>
+							Open faucet.solana.com (your address is copied) ↗
+						</a>
+					) : null}
+				</p>
 			) : topUp.data ? (
 				<p className="text-accent mt-1.5">
 					Sent {solLabel(topUp.data.lamports)} devnet SOL.{" "}

@@ -15,6 +15,9 @@ const HOUSE_RESERVE = 2n * SOL;
 const COOLDOWN_MS = 10 * 60_000;
 
 const recent = new Map<string, number>();
+/** Top-ups per server instance per hour, so a flood of new accounts cannot drain the house. */
+const MAX_PER_HOUR = 40;
+let hourly: number[] = [];
 
 export class FaucetError extends Error {}
 
@@ -53,6 +56,13 @@ export const topUpDevnetSol = async (wallet: string) => {
 		);
 	}
 
+	hourly = hourly.filter((at) => at > Date.now() - 60 * 60_000);
+	if (hourly.length >= MAX_PER_HOUR) {
+		throw new FaucetError(
+			"Too many top-ups this hour. Use faucet.solana.com, then try again.",
+		);
+	}
+	hourly.push(Date.now());
 	recent.set(wallet, Date.now());
 
 	const signature = await sendInstructions(house.rpc, house.signer, [
