@@ -8,9 +8,9 @@ import { HydrateClient } from "../trpc/server";
 import ProviderWrapper from "./_providers/ProviderWrapper";
 
 export const metadata: Metadata = {
-	title: "Traderun",
+	title: "trade.run: fantasy league for small Solana tokens",
 	description:
-		"Trade-Run is a fantasy crypto gaming platform built on Solana, powered by CoinGecko market data. Build virtual token portfolios, compete in time-based contests, and climb the leaderboard without risking real money.",
+		"Draft five small Solana tokens under a heat budget, name a Captain and a Short, and outscore the room in a 30-minute live Run. Points only, no real money at stake. Data by CoinGecko API.",
 	icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
