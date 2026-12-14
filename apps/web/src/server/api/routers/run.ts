@@ -1,4 +1,5 @@
 import {
+	createDuelInputSchema,
 	joinRunInputSchema,
 	runMoveInputSchema,
 	runSwapInputSchema,
@@ -14,8 +15,10 @@ import {
 	createPractice,
 	getRunBoard,
 	getRunState,
+	getRunVerify,
 	joinRun,
 	listRuns,
+	onchainAvailable,
 	playPractice,
 	RunError,
 	swapPick,
@@ -90,7 +93,7 @@ export const runRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const user = await requireUser(ctx.user.user_id);
 
-			return guard(() => joinRun(user, input.runId, input.picks));
+			return guard(() => joinRun(user, input.runId, input.picks, input.seal));
 		}),
 
 	takeProfit: protectedProcedure
@@ -111,11 +114,30 @@ export const runRouter = createTRPCRouter({
 			);
 		}),
 
-	createDuel: protectedProcedure.mutation(async ({ ctx }) => {
-		const user = await requireUser(ctx.user.user_id);
+	createDuel: protectedProcedure
+		.input(createDuelInputSchema)
+		.mutation(async ({ ctx, input }) => {
+			const user = await requireUser(ctx.user.user_id);
 
-		return guard(() => createDuel(user));
-	}),
+			const stakeLamports = BigInt(
+				Math.round(Number(input?.stakeSol ?? "0") * 1_000_000_000),
+			);
+
+			return guard(() => createDuel(user, stakeLamports));
+		}),
+
+	/** Whether Solana features (sealing, staked Duels) are switched on. */
+	onchain: publicProcedure.query(async () => ({
+		available: await onchainAvailable(),
+	})),
+
+	verify: publicProcedure
+		.input(runIdSchema)
+		.query(({ ctx, input }) =>
+			guard(async () =>
+				getRunVerify(input.runId, await viewerId(ctx.user?.user_id)),
+			),
+		),
 
 	createPractice: publicProcedure.mutation(() => guard(() => createPractice())),
 

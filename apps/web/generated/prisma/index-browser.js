@@ -214,6 +214,14 @@ exports.Prisma.RunScalarFieldEnum = {
   botsFilledAt: 'botsFilledAt',
   settledAt: 'settledAt',
   finalState: 'finalState',
+  entryFeeLamports: 'entryFeeLamports',
+  onchainAddress: 'onchainAddress',
+  onchainStatus: 'onchainStatus',
+  boardHash: 'boardHash',
+  onchainCreateSig: 'onchainCreateSig',
+  resultHash: 'resultHash',
+  onchainSettleSig: 'onchainSettleSig',
+  onchainSyncAt: 'onchainSyncAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -248,6 +256,12 @@ exports.Prisma.RunEntryScalarFieldEnum = {
   displayName: 'displayName',
   finalScore: 'finalScore',
   finalRank: 'finalRank',
+  commitment: 'commitment',
+  salt: 'salt',
+  sealSig: 'sealSig',
+  onchainEntry: 'onchainEntry',
+  prizeLamports: 'prizeLamports',
+  payoutSig: 'payoutSig',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

@@ -1,0 +1,370 @@
+import "server-only";
+
+import { type Address, address } from "@solana/kit";
+import {
+	boardPreimage,
+	resultPreimage,
+	sha256,
+	splitPrizes,
+	squadCommitment,
+	toHex,
+} from "~/onchain/hashes";
+import {
+	cancelRunInstruction,
+	claimPrizeInstruction,
+	createRunInstruction,
+	findRunAddress,
+	refundInstruction,
+	settleRunInstruction,
+} from "~/onchain/program";
+import {
+	confirmSignature,
+	fetchEntry,
+	fetchRun,
+	sendInstructions,
+} from "~/onchain/send";
+import { db } from "~/server/db";
+import { getHouse, readConfig } from "./house";
+
+/** A friendly problem with a seal, shown to the player. */
+export class SealError extends Error {}
+
+const MINUTE_MS = 60_000;
+
+const loadForBoard = (runId: string) =>
+	db.run.findUniqueOrThrow({
+		where: { id: runId },
+		include: { tokens: true },
+	});
+
+export const boardPreimageOf = (
+	run: Awaited<ReturnType<typeof loadForBoard>>,
+) =>
+	boardPreimage({
+		runId: run.id,
+		format: run.format,
+		startsAt: run.startsAt,
+		endsAt: run.endsAt,
+		heatBudget: run.heatBudget,
+		tokens: run.tokens,
+	});
+
+/**
+ * Creates the Run's account on Solana and records its board hash. Throws on
+ * failure; callers decide whether that matters (it does for a staked Run).
+ * Returns false when on-chain features are off.
+ */
+export const anchorRun = async (runId: string) => {
+	const house = await getHouse();
+	if (!house) return false;
+
+	const run = await loadForBoard(runId);
+	if (run.onchainAddress) return true;
+
+	const boardHash = await sha256(boardPreimageOf(run));
+
+	const signature = await sendInstructions(house.rpc, house.signer, [
+		await createRunInstruction({
+			programId: house.programId,
+			admin: house.signer.address,
+			runId: run.id,
+			boardHash,
+			startsAt: run.startsAt,
+			endsAt: run.endsAt,
+			entryFeeLamports: run.entryFeeLamports,
+			maxPlayers: run.maxPlayers,
+		}),
+	]);
+
+	await db.run.update({
+		where: { id: run.id },
+		data: {
+			onchainAddress: await findRunAddress(house.programId, run.id),
+			onchainStatus: "OPEN",
+			boardHash: toHex(boardHash),
+			onchainCreateSig: signature,
+		},
+	});
+
+	return true;
+};
+
+/**
+ * Checks a player's join or update transaction: it landed, and the wallet's
+ * Entry account on chain now holds the commitment to exactly these picks.
+ * Returns the commitment (hex).
+ */
+export const verifySeal = async (args: {
+	runId: string;
+	wallet: string;
+	picks: { runTokenId: string; role: string }[];
+	salt: string;
+	signature: string;
+}) => {
+	const house = await getHouse();
+	if (!house) throw new SealError("Solana features are switched off");
+
+	if (!/^[0-9a-f]{64}$/.test(args.salt)) throw new SealError("Bad seal");
+
+	try {
+		await confirmSignature(
+			house.rpc,
+			args.signature as Parameters<typeof confirmSignature>[1],
+			30_000,
+		);
+	} catch {
+		throw new SealError(
+			"Your Solana transaction did not go through. Nothing was charged; try again.",
+		);
+	}
+
+	const commitment = await squadCommitment({
+		runId: args.runId,
+		player: args.wallet,
+		picks: args.picks,
+		salt: args.salt,
+	});
+
+	const entry = await fetchEntry(
+		house.rpc,
+		house.programId,
+		args.runId,
+		address(args.wallet),
+	);
+
+	if (!entry || toHex(new Uint8Array(entry.commitment)) !== toHex(commitment)) {
+		throw new SealError(
+			"The squad sealed on Solana does not match this squad. Lock it in again.",
+		);
+	}
+
+	return toHex(commitment);
+};
+
+const loadForSync = (runId: string) =>
+	db.run.findUniqueOrThrow({
+		where: { id: runId },
+		include: {
+			entries: {
+				include: { user: { select: { walletAddress: true } } },
+				orderBy: { createdAt: "asc" },
+			},
+		},
+	});
+
+type TSyncRun = Awaited<ReturnType<typeof loadForSync>>;
+
+const walletOf = (entry: TSyncRun["entries"][number]) =>
+	entry.isBot ? "bot" : (entry.user?.walletAddress ?? "anonymous");
+
+/** Players who joined on chain, in finishing order. */
+const rankedOnchainPlayers = (run: TSyncRun) =>
+	run.entries
+		.filter((entry) => !entry.isBot && entry.onchainEntry && entry.user)
+		.sort(
+			(a, b) =>
+				(a.finalRank ?? Number.MAX_SAFE_INTEGER) -
+					(b.finalRank ?? Number.MAX_SAFE_INTEGER) ||
+				a.createdAt.getTime() - b.createdAt.getTime(),
+		);
+
+/**
+ * Moves a Run's on-chain state forward to match the game: cancels a staked Run
+ * that nobody else joined, settles a finished Run, and delivers prizes or
+ * refunds. Safe to call often; does nothing when there is nothing to do or
+ * another request is already on it.
+ */
+export const syncRun = async (runId: string) => {
+	const house = await getHouse();
+	if (!house) return;
+
+	const now = new Date();
+
+	const claimed = await db.run.updateMany({
+		where: {
+			id: runId,
+			onchainAddress: { not: null },
+			OR: [
+				{ onchainSyncAt: null },
+				{ onchainSyncAt: { lt: new Date(now.getTime() - 2 * MINUTE_MS) } },
+			],
+		},
+		data: { onchainSyncAt: now },
+	});
+
+	if (claimed.count === 0) return;
+
+	try {
+		let run = await loadForSync(runId);
+		const staked = run.entryFeeLamports > 0n;
+
+		const chain = await fetchRun(house.rpc, house.programId, run.id);
+		if (!chain) return;
+
+		if (chain.status !== run.onchainStatus) {
+			await db.run.update({
+				where: { id: run.id },
+				data: { onchainStatus: chain.status },
+			});
+		}
+
+		if (chain.status === "OPEN") {
+			const bellRang = now >= run.startsAt;
+
+			if (staked && bellRang && chain.playerCount < 2) {
+				await sendInstructions(house.rpc, house.signer, [
+					await cancelRunInstruction({
+						programId: house.programId,
+						runId: run.id,
+						authority: house.signer.address,
+					}),
+				]);
+				await db.run.update({
+					where: { id: run.id },
+					data: { onchainStatus: "CANCELLED" },
+				});
+			} else if (run.settledAt && now >= run.endsAt) {
+				await settle(run, chain.pool, chain.feeBps);
+			}
+
+			run = await loadForSync(runId);
+		}
+
+		await deliverPayouts(run);
+	} catch (error) {
+		console.error(`[onchain] could not sync run ${runId}`, {
+			message: error instanceof Error ? error.message : "unknown",
+		});
+	} finally {
+		await db.run.update({
+			where: { id: runId },
+			data: { onchainSyncAt: null },
+		});
+	}
+};
+
+const settle = async (run: TSyncRun, pool: bigint, feeBps: number) => {
+	const house = await getHouse();
+	if (!house) return;
+
+	const config = await readConfig(house);
+
+	const prizes =
+		run.entryFeeLamports > 0n
+			? splitPrizes(pool, feeBps, rankedOnchainPlayers(run))
+			: [];
+
+	const prizeOf = new Map(
+		prizes.map(({ player, lamports }) => [player.id, lamports]),
+	);
+
+	const preimage = resultPreimage({
+		runId: run.id,
+		entries: run.entries.map((entry) => ({
+			entryId: entry.id,
+			wallet: walletOf(entry),
+			rank: entry.finalRank ?? 0,
+			score: entry.finalScore ?? 0,
+			prize: prizeOf.get(entry.id) ?? 0n,
+		})),
+	});
+
+	const resultHash = await sha256(preimage);
+
+	const signature = await sendInstructions(house.rpc, house.signer, [
+		await settleRunInstruction({
+			programId: house.programId,
+			admin: house.signer.address,
+			treasury: config.treasury,
+			runId: run.id,
+			resultHash,
+			prizes: prizes.map(({ player, lamports }) => ({
+				player: address(player.user?.walletAddress ?? ""),
+				lamports,
+			})),
+		}),
+	]);
+
+	await db.$transaction([
+		db.run.update({
+			where: { id: run.id },
+			data: {
+				onchainStatus: "SETTLED",
+				resultHash: toHex(resultHash),
+				onchainSettleSig: signature,
+			},
+		}),
+		...prizes.map(({ player, lamports }) =>
+			db.runEntry.update({
+				where: { id: player.id },
+				data: { prizeLamports: lamports },
+			}),
+		),
+	]);
+};
+
+/**
+ * The house sends each prize and refund itself, so a player new to crypto gets
+ * paid without signing anything. The program only lets these lamports go to
+ * the wallet that joined.
+ */
+const deliverPayouts = async (run: TSyncRun) => {
+	const house = await getHouse();
+	if (!house) return;
+
+	const due =
+		run.onchainStatus === "SETTLED"
+			? run.entries.filter(
+					(entry) =>
+						(entry.prizeLamports ?? 0n) > 0n && !entry.payoutSig && entry.user,
+				)
+			: run.onchainStatus === "CANCELLED"
+				? run.entries.filter(
+						(entry) => entry.onchainEntry && !entry.payoutSig && entry.user,
+					)
+				: [];
+
+	for (const entry of due) {
+		const player = address(entry.user?.walletAddress ?? "") as Address;
+
+		const onchain = await fetchEntry(
+			house.rpc,
+			house.programId,
+			run.id,
+			player,
+		);
+
+		// Already claimed or refunded by the player themself.
+		const done =
+			run.onchainStatus === "SETTLED" ? (onchain?.claimed ?? true) : !onchain;
+
+		const signature = done
+			? "claimed-by-player"
+			: await sendInstructions(house.rpc, house.signer, [
+					run.onchainStatus === "SETTLED"
+						? await claimPrizeInstruction({
+								programId: house.programId,
+								runId: run.id,
+								player,
+							})
+						: await refundInstruction({
+								programId: house.programId,
+								runId: run.id,
+								player,
+							}),
+				]);
+
+		await db.runEntry.update({
+			where: { id: entry.id },
+			data: { payoutSig: signature },
+		});
+	}
+};
+
+/** The house wallet's address and the program, for display. Null when off. */
+export const onchainInfo = async () => {
+	const house = await getHouse();
+	return house
+		? { programId: house.programId, house: house.signer.address }
+		: null;
+};

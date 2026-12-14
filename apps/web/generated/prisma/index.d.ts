@@ -10205,12 +10205,14 @@ export namespace Prisma {
     tickSeconds: number | null
     maxPlayers: number | null
     heatBudget: number | null
+    entryFeeLamports: number | null
   }
 
   export type RunSumAggregateOutputType = {
     tickSeconds: number | null
     maxPlayers: number | null
     heatBudget: number | null
+    entryFeeLamports: bigint | null
   }
 
   export type RunMinAggregateOutputType = {
@@ -10229,6 +10231,14 @@ export namespace Prisma {
     createdById: string | null
     botsFilledAt: Date | null
     settledAt: Date | null
+    entryFeeLamports: bigint | null
+    onchainAddress: string | null
+    onchainStatus: string | null
+    boardHash: string | null
+    onchainCreateSig: string | null
+    resultHash: string | null
+    onchainSettleSig: string | null
+    onchainSyncAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10249,6 +10259,14 @@ export namespace Prisma {
     createdById: string | null
     botsFilledAt: Date | null
     settledAt: Date | null
+    entryFeeLamports: bigint | null
+    onchainAddress: string | null
+    onchainStatus: string | null
+    boardHash: string | null
+    onchainCreateSig: string | null
+    resultHash: string | null
+    onchainSettleSig: string | null
+    onchainSyncAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10270,6 +10288,14 @@ export namespace Prisma {
     botsFilledAt: number
     settledAt: number
     finalState: number
+    entryFeeLamports: number
+    onchainAddress: number
+    onchainStatus: number
+    boardHash: number
+    onchainCreateSig: number
+    resultHash: number
+    onchainSettleSig: number
+    onchainSyncAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -10280,12 +10306,14 @@ export namespace Prisma {
     tickSeconds?: true
     maxPlayers?: true
     heatBudget?: true
+    entryFeeLamports?: true
   }
 
   export type RunSumAggregateInputType = {
     tickSeconds?: true
     maxPlayers?: true
     heatBudget?: true
+    entryFeeLamports?: true
   }
 
   export type RunMinAggregateInputType = {
@@ -10304,6 +10332,14 @@ export namespace Prisma {
     createdById?: true
     botsFilledAt?: true
     settledAt?: true
+    entryFeeLamports?: true
+    onchainAddress?: true
+    onchainStatus?: true
+    boardHash?: true
+    onchainCreateSig?: true
+    resultHash?: true
+    onchainSettleSig?: true
+    onchainSyncAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10324,6 +10360,14 @@ export namespace Prisma {
     createdById?: true
     botsFilledAt?: true
     settledAt?: true
+    entryFeeLamports?: true
+    onchainAddress?: true
+    onchainStatus?: true
+    boardHash?: true
+    onchainCreateSig?: true
+    resultHash?: true
+    onchainSettleSig?: true
+    onchainSyncAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10345,6 +10389,14 @@ export namespace Prisma {
     botsFilledAt?: true
     settledAt?: true
     finalState?: true
+    entryFeeLamports?: true
+    onchainAddress?: true
+    onchainStatus?: true
+    boardHash?: true
+    onchainCreateSig?: true
+    resultHash?: true
+    onchainSettleSig?: true
+    onchainSyncAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -10453,6 +10505,14 @@ export namespace Prisma {
     botsFilledAt: Date | null
     settledAt: Date | null
     finalState: JsonValue | null
+    entryFeeLamports: bigint
+    onchainAddress: string | null
+    onchainStatus: string | null
+    boardHash: string | null
+    onchainCreateSig: string | null
+    resultHash: string | null
+    onchainSettleSig: string | null
+    onchainSyncAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: RunCountAggregateOutputType | null
@@ -10493,6 +10553,14 @@ export namespace Prisma {
     botsFilledAt?: boolean
     settledAt?: boolean
     finalState?: boolean
+    entryFeeLamports?: boolean
+    onchainAddress?: boolean
+    onchainStatus?: boolean
+    boardHash?: boolean
+    onchainCreateSig?: boolean
+    resultHash?: boolean
+    onchainSettleSig?: boolean
+    onchainSyncAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
@@ -10518,6 +10586,14 @@ export namespace Prisma {
     botsFilledAt?: boolean
     settledAt?: boolean
     finalState?: boolean
+    entryFeeLamports?: boolean
+    onchainAddress?: boolean
+    onchainStatus?: boolean
+    boardHash?: boolean
+    onchainCreateSig?: boolean
+    resultHash?: boolean
+    onchainSettleSig?: boolean
+    onchainSyncAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
@@ -10540,6 +10616,14 @@ export namespace Prisma {
     botsFilledAt?: boolean
     settledAt?: boolean
     finalState?: boolean
+    entryFeeLamports?: boolean
+    onchainAddress?: boolean
+    onchainStatus?: boolean
+    boardHash?: boolean
+    onchainCreateSig?: boolean
+    resultHash?: boolean
+    onchainSettleSig?: boolean
+    onchainSyncAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
@@ -10562,11 +10646,19 @@ export namespace Prisma {
     botsFilledAt?: boolean
     settledAt?: boolean
     finalState?: boolean
+    entryFeeLamports?: boolean
+    onchainAddress?: boolean
+    onchainStatus?: boolean
+    boardHash?: boolean
+    onchainCreateSig?: boolean
+    resultHash?: boolean
+    onchainSettleSig?: boolean
+    onchainSyncAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "theme" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
+  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "theme" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "entryFeeLamports" | "onchainAddress" | "onchainStatus" | "boardHash" | "onchainCreateSig" | "resultHash" | "onchainSettleSig" | "onchainSyncAt" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
   export type RunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
     tokens?: boolean | Run$tokensArgs<ExtArgs>
@@ -10619,6 +10711,32 @@ export namespace Prisma {
        * The full scored timeline, saved at settlement so an ended Run needs no market data.
        */
       finalState: Prisma.JsonValue | null
+      /**
+       * Entry fee in lamports (devnet SOL). 0 is a free Run. Only Runs on Solana can be staked.
+       */
+      entryFeeLamports: bigint
+      /**
+       * The Run's account on Solana, when on-chain features are configured.
+       */
+      onchainAddress: string | null
+      /**
+       * "OPEN", "SETTLED" or "CANCELLED" on chain.
+       */
+      onchainStatus: string | null
+      /**
+       * sha256 of the board preimage (hex), recorded on chain when the Run is created.
+       */
+      boardHash: string | null
+      onchainCreateSig: string | null
+      /**
+       * sha256 of the result preimage (hex), recorded on chain at settlement.
+       */
+      resultHash: string | null
+      onchainSettleSig: string | null
+      /**
+       * Guards against two servers settling or cancelling the same Run at once.
+       */
+      onchainSyncAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["run"]>
@@ -11063,6 +11181,14 @@ export namespace Prisma {
     readonly botsFilledAt: FieldRef<"Run", 'DateTime'>
     readonly settledAt: FieldRef<"Run", 'DateTime'>
     readonly finalState: FieldRef<"Run", 'Json'>
+    readonly entryFeeLamports: FieldRef<"Run", 'BigInt'>
+    readonly onchainAddress: FieldRef<"Run", 'String'>
+    readonly onchainStatus: FieldRef<"Run", 'String'>
+    readonly boardHash: FieldRef<"Run", 'String'>
+    readonly onchainCreateSig: FieldRef<"Run", 'String'>
+    readonly resultHash: FieldRef<"Run", 'String'>
+    readonly onchainSettleSig: FieldRef<"Run", 'String'>
+    readonly onchainSyncAt: FieldRef<"Run", 'DateTime'>
     readonly createdAt: FieldRef<"Run", 'DateTime'>
     readonly updatedAt: FieldRef<"Run", 'DateTime'>
   }
@@ -12896,11 +13022,13 @@ export namespace Prisma {
   export type RunEntryAvgAggregateOutputType = {
     finalScore: number | null
     finalRank: number | null
+    prizeLamports: number | null
   }
 
   export type RunEntrySumAggregateOutputType = {
     finalScore: number | null
     finalRank: number | null
+    prizeLamports: bigint | null
   }
 
   export type RunEntryMinAggregateOutputType = {
@@ -12911,6 +13039,12 @@ export namespace Prisma {
     displayName: string | null
     finalScore: number | null
     finalRank: number | null
+    commitment: string | null
+    salt: string | null
+    sealSig: string | null
+    onchainEntry: boolean | null
+    prizeLamports: bigint | null
+    payoutSig: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12923,6 +13057,12 @@ export namespace Prisma {
     displayName: string | null
     finalScore: number | null
     finalRank: number | null
+    commitment: string | null
+    salt: string | null
+    sealSig: string | null
+    onchainEntry: boolean | null
+    prizeLamports: bigint | null
+    payoutSig: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12935,6 +13075,12 @@ export namespace Prisma {
     displayName: number
     finalScore: number
     finalRank: number
+    commitment: number
+    salt: number
+    sealSig: number
+    onchainEntry: number
+    prizeLamports: number
+    payoutSig: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -12944,11 +13090,13 @@ export namespace Prisma {
   export type RunEntryAvgAggregateInputType = {
     finalScore?: true
     finalRank?: true
+    prizeLamports?: true
   }
 
   export type RunEntrySumAggregateInputType = {
     finalScore?: true
     finalRank?: true
+    prizeLamports?: true
   }
 
   export type RunEntryMinAggregateInputType = {
@@ -12959,6 +13107,12 @@ export namespace Prisma {
     displayName?: true
     finalScore?: true
     finalRank?: true
+    commitment?: true
+    salt?: true
+    sealSig?: true
+    onchainEntry?: true
+    prizeLamports?: true
+    payoutSig?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12971,6 +13125,12 @@ export namespace Prisma {
     displayName?: true
     finalScore?: true
     finalRank?: true
+    commitment?: true
+    salt?: true
+    sealSig?: true
+    onchainEntry?: true
+    prizeLamports?: true
+    payoutSig?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12983,6 +13143,12 @@ export namespace Prisma {
     displayName?: true
     finalScore?: true
     finalRank?: true
+    commitment?: true
+    salt?: true
+    sealSig?: true
+    onchainEntry?: true
+    prizeLamports?: true
+    payoutSig?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -13082,6 +13248,12 @@ export namespace Prisma {
     displayName: string
     finalScore: number | null
     finalRank: number | null
+    commitment: string | null
+    salt: string | null
+    sealSig: string | null
+    onchainEntry: boolean
+    prizeLamports: bigint | null
+    payoutSig: string | null
     createdAt: Date
     updatedAt: Date
     _count: RunEntryCountAggregateOutputType | null
@@ -13113,6 +13285,12 @@ export namespace Prisma {
     displayName?: boolean
     finalScore?: boolean
     finalRank?: boolean
+    commitment?: boolean
+    salt?: boolean
+    sealSig?: boolean
+    onchainEntry?: boolean
+    prizeLamports?: boolean
+    payoutSig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     run?: boolean | RunDefaultArgs<ExtArgs>
@@ -13129,6 +13307,12 @@ export namespace Prisma {
     displayName?: boolean
     finalScore?: boolean
     finalRank?: boolean
+    commitment?: boolean
+    salt?: boolean
+    sealSig?: boolean
+    onchainEntry?: boolean
+    prizeLamports?: boolean
+    payoutSig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     run?: boolean | RunDefaultArgs<ExtArgs>
@@ -13143,6 +13327,12 @@ export namespace Prisma {
     displayName?: boolean
     finalScore?: boolean
     finalRank?: boolean
+    commitment?: boolean
+    salt?: boolean
+    sealSig?: boolean
+    onchainEntry?: boolean
+    prizeLamports?: boolean
+    payoutSig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     run?: boolean | RunDefaultArgs<ExtArgs>
@@ -13157,11 +13347,17 @@ export namespace Prisma {
     displayName?: boolean
     finalScore?: boolean
     finalRank?: boolean
+    commitment?: boolean
+    salt?: boolean
+    sealSig?: boolean
+    onchainEntry?: boolean
+    prizeLamports?: boolean
+    payoutSig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type RunEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "runId" | "userId" | "isBot" | "displayName" | "finalScore" | "finalRank" | "createdAt" | "updatedAt", ExtArgs["result"]["runEntry"]>
+  export type RunEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "runId" | "userId" | "isBot" | "displayName" | "finalScore" | "finalRank" | "commitment" | "salt" | "sealSig" | "onchainEntry" | "prizeLamports" | "payoutSig" | "createdAt" | "updatedAt", ExtArgs["result"]["runEntry"]>
   export type RunEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     run?: boolean | RunDefaultArgs<ExtArgs>
     user?: boolean | RunEntry$userArgs<ExtArgs>
@@ -13192,6 +13388,27 @@ export namespace Prisma {
       displayName: string
       finalScore: number | null
       finalRank: number | null
+      /**
+       * The wallet's sealed squad on chain: sha256 of the squad preimage (hex). Null when not sealed or out of date.
+       */
+      commitment: string | null
+      /**
+       * The secret mixed into the commitment. Shown to others only after the bell.
+       */
+      salt: string | null
+      /**
+       * The last join or update transaction on chain.
+       */
+      sealSig: string | null
+      /**
+       * True once this wallet has an Entry account in the Run on chain.
+       */
+      onchainEntry: boolean
+      prizeLamports: bigint | null
+      /**
+       * The prize or refund transaction sent by the house.
+       */
+      payoutSig: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["runEntry"]>
@@ -13627,6 +13844,12 @@ export namespace Prisma {
     readonly displayName: FieldRef<"RunEntry", 'String'>
     readonly finalScore: FieldRef<"RunEntry", 'Float'>
     readonly finalRank: FieldRef<"RunEntry", 'Int'>
+    readonly commitment: FieldRef<"RunEntry", 'String'>
+    readonly salt: FieldRef<"RunEntry", 'String'>
+    readonly sealSig: FieldRef<"RunEntry", 'String'>
+    readonly onchainEntry: FieldRef<"RunEntry", 'Boolean'>
+    readonly prizeLamports: FieldRef<"RunEntry", 'BigInt'>
+    readonly payoutSig: FieldRef<"RunEntry", 'String'>
     readonly createdAt: FieldRef<"RunEntry", 'DateTime'>
     readonly updatedAt: FieldRef<"RunEntry", 'DateTime'>
   }
@@ -15367,6 +15590,14 @@ export namespace Prisma {
     botsFilledAt: 'botsFilledAt',
     settledAt: 'settledAt',
     finalState: 'finalState',
+    entryFeeLamports: 'entryFeeLamports',
+    onchainAddress: 'onchainAddress',
+    onchainStatus: 'onchainStatus',
+    boardHash: 'boardHash',
+    onchainCreateSig: 'onchainCreateSig',
+    resultHash: 'resultHash',
+    onchainSettleSig: 'onchainSettleSig',
+    onchainSyncAt: 'onchainSyncAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -15407,6 +15638,12 @@ export namespace Prisma {
     displayName: 'displayName',
     finalScore: 'finalScore',
     finalRank: 'finalRank',
+    commitment: 'commitment',
+    salt: 'salt',
+    sealSig: 'sealSig',
+    onchainEntry: 'onchainEntry',
+    prizeLamports: 'prizeLamports',
+    payoutSig: 'payoutSig',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -16252,6 +16489,14 @@ export namespace Prisma {
     botsFilledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     settledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     finalState?: JsonNullableFilter<"Run">
+    entryFeeLamports?: BigIntFilter<"Run"> | bigint | number
+    onchainAddress?: StringNullableFilter<"Run"> | string | null
+    onchainStatus?: StringNullableFilter<"Run"> | string | null
+    boardHash?: StringNullableFilter<"Run"> | string | null
+    onchainCreateSig?: StringNullableFilter<"Run"> | string | null
+    resultHash?: StringNullableFilter<"Run"> | string | null
+    onchainSettleSig?: StringNullableFilter<"Run"> | string | null
+    onchainSyncAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     createdAt?: DateTimeFilter<"Run"> | Date | string
     updatedAt?: DateTimeFilter<"Run"> | Date | string
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -16276,6 +16521,14 @@ export namespace Prisma {
     botsFilledAt?: SortOrderInput | SortOrder
     settledAt?: SortOrderInput | SortOrder
     finalState?: SortOrderInput | SortOrder
+    entryFeeLamports?: SortOrder
+    onchainAddress?: SortOrderInput | SortOrder
+    onchainStatus?: SortOrderInput | SortOrder
+    boardHash?: SortOrderInput | SortOrder
+    onchainCreateSig?: SortOrderInput | SortOrder
+    resultHash?: SortOrderInput | SortOrder
+    onchainSettleSig?: SortOrderInput | SortOrder
+    onchainSyncAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     createdBy?: UserOrderByWithRelationInput
@@ -16303,6 +16556,14 @@ export namespace Prisma {
     botsFilledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     settledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     finalState?: JsonNullableFilter<"Run">
+    entryFeeLamports?: BigIntFilter<"Run"> | bigint | number
+    onchainAddress?: StringNullableFilter<"Run"> | string | null
+    onchainStatus?: StringNullableFilter<"Run"> | string | null
+    boardHash?: StringNullableFilter<"Run"> | string | null
+    onchainCreateSig?: StringNullableFilter<"Run"> | string | null
+    resultHash?: StringNullableFilter<"Run"> | string | null
+    onchainSettleSig?: StringNullableFilter<"Run"> | string | null
+    onchainSyncAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     createdAt?: DateTimeFilter<"Run"> | Date | string
     updatedAt?: DateTimeFilter<"Run"> | Date | string
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -16327,6 +16588,14 @@ export namespace Prisma {
     botsFilledAt?: SortOrderInput | SortOrder
     settledAt?: SortOrderInput | SortOrder
     finalState?: SortOrderInput | SortOrder
+    entryFeeLamports?: SortOrder
+    onchainAddress?: SortOrderInput | SortOrder
+    onchainStatus?: SortOrderInput | SortOrder
+    boardHash?: SortOrderInput | SortOrder
+    onchainCreateSig?: SortOrderInput | SortOrder
+    resultHash?: SortOrderInput | SortOrder
+    onchainSettleSig?: SortOrderInput | SortOrder
+    onchainSyncAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: RunCountOrderByAggregateInput
@@ -16356,6 +16625,14 @@ export namespace Prisma {
     botsFilledAt?: DateTimeNullableWithAggregatesFilter<"Run"> | Date | string | null
     settledAt?: DateTimeNullableWithAggregatesFilter<"Run"> | Date | string | null
     finalState?: JsonNullableWithAggregatesFilter<"Run">
+    entryFeeLamports?: BigIntWithAggregatesFilter<"Run"> | bigint | number
+    onchainAddress?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    onchainStatus?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    boardHash?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    onchainCreateSig?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    resultHash?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    onchainSettleSig?: StringNullableWithAggregatesFilter<"Run"> | string | null
+    onchainSyncAt?: DateTimeNullableWithAggregatesFilter<"Run"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Run"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Run"> | Date | string
   }
@@ -16502,6 +16779,12 @@ export namespace Prisma {
     displayName?: StringFilter<"RunEntry"> | string
     finalScore?: FloatNullableFilter<"RunEntry"> | number | null
     finalRank?: IntNullableFilter<"RunEntry"> | number | null
+    commitment?: StringNullableFilter<"RunEntry"> | string | null
+    salt?: StringNullableFilter<"RunEntry"> | string | null
+    sealSig?: StringNullableFilter<"RunEntry"> | string | null
+    onchainEntry?: BoolFilter<"RunEntry"> | boolean
+    prizeLamports?: BigIntNullableFilter<"RunEntry"> | bigint | number | null
+    payoutSig?: StringNullableFilter<"RunEntry"> | string | null
     createdAt?: DateTimeFilter<"RunEntry"> | Date | string
     updatedAt?: DateTimeFilter<"RunEntry"> | Date | string
     run?: XOR<RunScalarRelationFilter, RunWhereInput>
@@ -16517,6 +16800,12 @@ export namespace Prisma {
     displayName?: SortOrder
     finalScore?: SortOrderInput | SortOrder
     finalRank?: SortOrderInput | SortOrder
+    commitment?: SortOrderInput | SortOrder
+    salt?: SortOrderInput | SortOrder
+    sealSig?: SortOrderInput | SortOrder
+    onchainEntry?: SortOrder
+    prizeLamports?: SortOrderInput | SortOrder
+    payoutSig?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     run?: RunOrderByWithRelationInput
@@ -16536,6 +16825,12 @@ export namespace Prisma {
     displayName?: StringFilter<"RunEntry"> | string
     finalScore?: FloatNullableFilter<"RunEntry"> | number | null
     finalRank?: IntNullableFilter<"RunEntry"> | number | null
+    commitment?: StringNullableFilter<"RunEntry"> | string | null
+    salt?: StringNullableFilter<"RunEntry"> | string | null
+    sealSig?: StringNullableFilter<"RunEntry"> | string | null
+    onchainEntry?: BoolFilter<"RunEntry"> | boolean
+    prizeLamports?: BigIntNullableFilter<"RunEntry"> | bigint | number | null
+    payoutSig?: StringNullableFilter<"RunEntry"> | string | null
     createdAt?: DateTimeFilter<"RunEntry"> | Date | string
     updatedAt?: DateTimeFilter<"RunEntry"> | Date | string
     run?: XOR<RunScalarRelationFilter, RunWhereInput>
@@ -16551,6 +16846,12 @@ export namespace Prisma {
     displayName?: SortOrder
     finalScore?: SortOrderInput | SortOrder
     finalRank?: SortOrderInput | SortOrder
+    commitment?: SortOrderInput | SortOrder
+    salt?: SortOrderInput | SortOrder
+    sealSig?: SortOrderInput | SortOrder
+    onchainEntry?: SortOrder
+    prizeLamports?: SortOrderInput | SortOrder
+    payoutSig?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: RunEntryCountOrderByAggregateInput
@@ -16571,6 +16872,12 @@ export namespace Prisma {
     displayName?: StringWithAggregatesFilter<"RunEntry"> | string
     finalScore?: FloatNullableWithAggregatesFilter<"RunEntry"> | number | null
     finalRank?: IntNullableWithAggregatesFilter<"RunEntry"> | number | null
+    commitment?: StringNullableWithAggregatesFilter<"RunEntry"> | string | null
+    salt?: StringNullableWithAggregatesFilter<"RunEntry"> | string | null
+    sealSig?: StringNullableWithAggregatesFilter<"RunEntry"> | string | null
+    onchainEntry?: BoolWithAggregatesFilter<"RunEntry"> | boolean
+    prizeLamports?: BigIntNullableWithAggregatesFilter<"RunEntry"> | bigint | number | null
+    payoutSig?: StringNullableWithAggregatesFilter<"RunEntry"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"RunEntry"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"RunEntry"> | Date | string
   }
@@ -17227,6 +17534,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
@@ -17251,6 +17566,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
@@ -17273,6 +17596,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
@@ -17297,6 +17628,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
@@ -17320,6 +17659,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17340,6 +17687,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17361,6 +17716,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17528,6 +17891,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     run: RunCreateNestedOneWithoutEntriesInput
@@ -17543,6 +17912,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
@@ -17554,6 +17929,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
@@ -17569,6 +17950,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
@@ -17582,6 +17969,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17592,6 +17985,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17604,6 +18003,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -18406,6 +18811,14 @@ export namespace Prisma {
     botsFilledAt?: SortOrder
     settledAt?: SortOrder
     finalState?: SortOrder
+    entryFeeLamports?: SortOrder
+    onchainAddress?: SortOrder
+    onchainStatus?: SortOrder
+    boardHash?: SortOrder
+    onchainCreateSig?: SortOrder
+    resultHash?: SortOrder
+    onchainSettleSig?: SortOrder
+    onchainSyncAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18414,6 +18827,7 @@ export namespace Prisma {
     tickSeconds?: SortOrder
     maxPlayers?: SortOrder
     heatBudget?: SortOrder
+    entryFeeLamports?: SortOrder
   }
 
   export type RunMaxOrderByAggregateInput = {
@@ -18432,6 +18846,14 @@ export namespace Prisma {
     createdById?: SortOrder
     botsFilledAt?: SortOrder
     settledAt?: SortOrder
+    entryFeeLamports?: SortOrder
+    onchainAddress?: SortOrder
+    onchainStatus?: SortOrder
+    boardHash?: SortOrder
+    onchainCreateSig?: SortOrder
+    resultHash?: SortOrder
+    onchainSettleSig?: SortOrder
+    onchainSyncAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18452,6 +18874,14 @@ export namespace Prisma {
     createdById?: SortOrder
     botsFilledAt?: SortOrder
     settledAt?: SortOrder
+    entryFeeLamports?: SortOrder
+    onchainAddress?: SortOrder
+    onchainStatus?: SortOrder
+    boardHash?: SortOrder
+    onchainCreateSig?: SortOrder
+    resultHash?: SortOrder
+    onchainSettleSig?: SortOrder
+    onchainSyncAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18460,6 +18890,7 @@ export namespace Prisma {
     tickSeconds?: SortOrder
     maxPlayers?: SortOrder
     heatBudget?: SortOrder
+    entryFeeLamports?: SortOrder
   }
 
   export type EnumRunFormatWithAggregatesFilter<$PrismaModel = never> = {
@@ -18703,6 +19134,17 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type BigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+  }
+
   export type RunEntryRunIdUserIdCompoundUniqueInput = {
     runId: string
     userId: string
@@ -18716,6 +19158,12 @@ export namespace Prisma {
     displayName?: SortOrder
     finalScore?: SortOrder
     finalRank?: SortOrder
+    commitment?: SortOrder
+    salt?: SortOrder
+    sealSig?: SortOrder
+    onchainEntry?: SortOrder
+    prizeLamports?: SortOrder
+    payoutSig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18723,6 +19171,7 @@ export namespace Prisma {
   export type RunEntryAvgOrderByAggregateInput = {
     finalScore?: SortOrder
     finalRank?: SortOrder
+    prizeLamports?: SortOrder
   }
 
   export type RunEntryMaxOrderByAggregateInput = {
@@ -18733,6 +19182,12 @@ export namespace Prisma {
     displayName?: SortOrder
     finalScore?: SortOrder
     finalRank?: SortOrder
+    commitment?: SortOrder
+    salt?: SortOrder
+    sealSig?: SortOrder
+    onchainEntry?: SortOrder
+    prizeLamports?: SortOrder
+    payoutSig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18745,6 +19200,12 @@ export namespace Prisma {
     displayName?: SortOrder
     finalScore?: SortOrder
     finalRank?: SortOrder
+    commitment?: SortOrder
+    salt?: SortOrder
+    sealSig?: SortOrder
+    onchainEntry?: SortOrder
+    prizeLamports?: SortOrder
+    payoutSig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18752,6 +19213,7 @@ export namespace Prisma {
   export type RunEntrySumOrderByAggregateInput = {
     finalScore?: SortOrder
     finalRank?: SortOrder
+    prizeLamports?: SortOrder
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -18776,6 +19238,22 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
   }
 
   export type EnumRunPickRoleFilter<$PrismaModel = never> = {
@@ -19620,6 +20098,14 @@ export namespace Prisma {
     divide?: number
   }
 
+  export type NullableBigIntFieldUpdateOperationsInput = {
+    set?: bigint | number | null
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
   export type RunUpdateOneRequiredWithoutEntriesNestedInput = {
     create?: XOR<RunCreateWithoutEntriesInput, RunUncheckedCreateWithoutEntriesInput>
     connectOrCreate?: RunCreateOrConnectWithoutEntriesInput
@@ -20107,6 +20593,17 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type NestedBigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+  }
+
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
@@ -20129,6 +20626,22 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedBigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumRunPickRoleFilter<$PrismaModel = never> = {
@@ -20237,6 +20750,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     run: RunCreateNestedOneWithoutEntriesInput
@@ -20250,6 +20769,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
@@ -20281,6 +20806,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     tokens?: RunTokenCreateNestedManyWithoutRunInput
@@ -20303,6 +20836,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
@@ -20406,6 +20947,12 @@ export namespace Prisma {
     displayName?: StringFilter<"RunEntry"> | string
     finalScore?: FloatNullableFilter<"RunEntry"> | number | null
     finalRank?: IntNullableFilter<"RunEntry"> | number | null
+    commitment?: StringNullableFilter<"RunEntry"> | string | null
+    salt?: StringNullableFilter<"RunEntry"> | string | null
+    sealSig?: StringNullableFilter<"RunEntry"> | string | null
+    onchainEntry?: BoolFilter<"RunEntry"> | boolean
+    prizeLamports?: BigIntNullableFilter<"RunEntry"> | bigint | number | null
+    payoutSig?: StringNullableFilter<"RunEntry"> | string | null
     createdAt?: DateTimeFilter<"RunEntry"> | Date | string
     updatedAt?: DateTimeFilter<"RunEntry"> | Date | string
   }
@@ -20446,6 +20993,14 @@ export namespace Prisma {
     botsFilledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     settledAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     finalState?: JsonNullableFilter<"Run">
+    entryFeeLamports?: BigIntFilter<"Run"> | bigint | number
+    onchainAddress?: StringNullableFilter<"Run"> | string | null
+    onchainStatus?: StringNullableFilter<"Run"> | string | null
+    boardHash?: StringNullableFilter<"Run"> | string | null
+    onchainCreateSig?: StringNullableFilter<"Run"> | string | null
+    resultHash?: StringNullableFilter<"Run"> | string | null
+    onchainSettleSig?: StringNullableFilter<"Run"> | string | null
+    onchainSyncAt?: DateTimeNullableFilter<"Run"> | Date | string | null
     createdAt?: DateTimeFilter<"Run"> | Date | string
     updatedAt?: DateTimeFilter<"Run"> | Date | string
   }
@@ -21306,6 +21861,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user?: UserCreateNestedOneWithoutRunEntriesInput
@@ -21319,6 +21880,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
@@ -21446,6 +22013,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
@@ -21469,6 +22044,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     entries?: RunEntryUncheckedCreateNestedManyWithoutRunInput
@@ -21536,6 +22119,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
@@ -21559,6 +22150,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     entries?: RunEntryUncheckedUpdateManyWithoutRunNestedInput
@@ -21610,6 +22209,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
@@ -21633,6 +22240,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
@@ -21733,6 +22348,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
@@ -21756,6 +22379,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
@@ -21822,6 +22453,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     run: RunCreateNestedOneWithoutEntriesInput
@@ -21836,6 +22473,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -21911,6 +22554,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
@@ -21925,6 +22574,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -22011,6 +22666,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -22031,6 +22692,14 @@ export namespace Prisma {
     botsFilledAt?: Date | string | null
     settledAt?: Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: bigint | number
+    onchainAddress?: string | null
+    onchainStatus?: string | null
+    boardHash?: string | null
+    onchainCreateSig?: string | null
+    resultHash?: string | null
+    onchainSettleSig?: string | null
+    onchainSyncAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -22107,6 +22776,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
@@ -22120,6 +22795,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
@@ -22132,6 +22813,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -22152,6 +22839,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tokens?: RunTokenUpdateManyWithoutRunNestedInput
@@ -22174,6 +22869,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
@@ -22196,6 +22899,14 @@ export namespace Prisma {
     botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finalState?: NullableJsonNullValueInput | InputJsonValue
+    entryFeeLamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    onchainAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    boardHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainCreateSig?: NullableStringFieldUpdateOperationsInput | string | null
+    resultHash?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSettleSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -22360,6 +23071,12 @@ export namespace Prisma {
     displayName: string
     finalScore?: number | null
     finalRank?: number | null
+    commitment?: string | null
+    salt?: string | null
+    sealSig?: string | null
+    onchainEntry?: boolean
+    prizeLamports?: bigint | number | null
+    payoutSig?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -22435,6 +23152,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutRunEntriesNestedInput
@@ -22448,6 +23171,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
@@ -22460,6 +23189,12 @@ export namespace Prisma {
     displayName?: StringFieldUpdateOperationsInput | string
     finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    commitment?: NullableStringFieldUpdateOperationsInput | string | null
+    salt?: NullableStringFieldUpdateOperationsInput | string | null
+    sealSig?: NullableStringFieldUpdateOperationsInput | string | null
+    onchainEntry?: BoolFieldUpdateOperationsInput | boolean
+    prizeLamports?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    payoutSig?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

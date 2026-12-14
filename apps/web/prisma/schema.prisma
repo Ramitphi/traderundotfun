@@ -206,6 +206,20 @@ model Run {
   settledAt    DateTime?
   /// The full scored timeline, saved at settlement so an ended Run needs no market data.
   finalState   Json?
+  /// Entry fee in lamports (devnet SOL). 0 is a free Run. Only Runs on Solana can be staked.
+  entryFeeLamports BigInt  @default(0)
+  /// The Run's account on Solana, when on-chain features are configured.
+  onchainAddress   String?
+  /// "OPEN", "SETTLED" or "CANCELLED" on chain.
+  onchainStatus    String?
+  /// sha256 of the board preimage (hex), recorded on chain when the Run is created.
+  boardHash        String?
+  onchainCreateSig String?
+  /// sha256 of the result preimage (hex), recorded on chain at settlement.
+  resultHash       String?
+  onchainSettleSig String?
+  /// Guards against two servers settling or cancelling the same Run at once.
+  onchainSyncAt    DateTime?
   tokens       RunToken[]
   entries      RunEntry[]
   createdAt    DateTime   @default(now())
@@ -255,6 +269,17 @@ model RunEntry {
   picks       RunPick[]
   finalScore  Float?
   finalRank   Int?
+  /// The wallet's sealed squad on chain: sha256 of the squad preimage (hex). Null when not sealed or out of date.
+  commitment  String?
+  /// The secret mixed into the commitment. Shown to others only after the bell.
+  salt        String?
+  /// The last join or update transaction on chain.
+  sealSig     String?
+  /// True once this wallet has an Entry account in the Run on chain.
+  onchainEntry Boolean  @default(false)
+  prizeLamports BigInt?
+  /// The prize or refund transaction sent by the house.
+  payoutSig   String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
