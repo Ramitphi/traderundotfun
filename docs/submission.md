@@ -161,7 +161,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 
 - [ ] `main` contains the finished UI and this README (owner approves the merges: UI branch first, then `claude/submission`).
 - [ ] The repo is public and opens in a private window.
-- [ ] README has the live link, the video link and 2 to 4 screenshots, and no line containing `TODO`.
+- [ ] README has the live link and the video link, and no line containing `TODO`. (Four screenshots are in; retake them from the live site if token logos and the wallet button look better there.)
 - [ ] `apps/web/.env.example` has empty values only.
 - [ ] Secrets scan of the full history of `main` is clean (re-run after the last merge).
 - [ ] `cd packages && bun test` passes; `apps/web` type check and lint pass.

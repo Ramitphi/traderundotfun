@@ -6,9 +6,17 @@ Pick five small Solana tokens, name a Captain and a Short, and try to outscore t
 
 Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the CoinGecko API x Superteam hackathon (Consumer Apps track).
 
-<!-- TODO(submission): live link and screenshots are added once the app is deployed -->
+<!-- TODO(submission): live link and video link are added once the app is deployed -->
 - **Live app:** TODO
 - **Demo video:** TODO
+
+| Runs home: Lobbies on rotating board themes | Draft: 5 tokens under a 100-heat budget |
+|---|---|
+| ![Runs home page with open Lobbies and the theme rotation](docs/screenshots/home.png) | ![Draft screen with the board, heat costs and a full squad](docs/screenshots/draft.png) |
+| **Live: leaderboard, squad and match centre** | **Result: the replayed hour is revealed** |
+| ![Live Run with leaderboard, squad scores and match-centre feed](docs/screenshots/live.png) | ![Final result of a Time Machine replay](docs/screenshots/result.png) |
+
+Screenshots are of the real app on live CoinGecko data (a Time Machine game against house bots).
 
 ## How to play
 
@@ -40,12 +48,12 @@ CoinGecko data is the game. Without it there is no board and no score. All calls
 | Endpoint | What it does in the product |
 |---|---|
 | `GET /onchain/pools/megafilter` (network `solana`) | **Builds every board.** Each theme is its own filter query, run on CoinGecko's side: liquidity, 24h volume and FDV limits, pool age, DEX (`pumpswap` for Pump Grads), and sort order (`h6_trending`, 24h price change up or down, 24h volume, transaction count). The response also supplies each token's price, FDV, liquidity, 1h/6h/24h change, 1h transactions and unique traders, which the board builder uses for its safety checks and for the heat price. |
-| `GET /coins/markets` | **Keeps the board long-tail.** The top 100 coins by market cap are fetched once an hour and excluded from every board. |
+| `GET /coins/markets` | **Keeps the board long-tail.** The top 100 coins by market cap are fetched once an hour. They are excluded from every board, and so is any token that copies one of their ticker symbols. |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` | **The only input to scoring.** 1-minute candles (5-minute for the Daily) for each token's deepest pool drive the live leaderboard, the match-centre feed (pumps, dumps, lead changes, rugs), final results, and the Time Machine, which replays a real past hour from the same candles. |
 
 How the data is used after it arrives, in [`packages/runs/board.ts`](packages/runs/board.ts):
 
-- **Safety checks.** A pool is dropped if it is not quoted in SOL, USDC or USDT, has too little liquidity or volume, is valued at more than 60 times its liquidity, has fewer than 40 unique traders in the last hour, or shows more than 10 transactions per trader (a sign of bots trading back and forth). Wrapped, staked and stable assets are dropped because they do not move. Tokens that share a symbol with another token are treated as impersonation, and offensive names are blocked.
+- **Safety checks.** A pool is dropped if it is not quoted in SOL, USDC or USDT, has too little liquidity or volume, is valued at more than 60 times its liquidity, has fewer than 40 unique traders in the last hour, or shows more than 10 transactions per trader (a sign of bots trading back and forth). Wrapped, staked and stable assets are dropped because they do not move. Tokens that share a symbol with another token on the board, or that borrow the ticker of a top-100 coin without being that coin (a "BTC" that is not Bitcoin), are treated as impersonation, and offensive names are blocked.
 - **One pool per token**: the deepest one, where the price is hardest to move.
 - **Heat.** Volatility, thin liquidity and pool age are combined into a risk rank, which becomes the token's draft price.
 
@@ -65,7 +73,7 @@ What Solana is **not** used for: Runs are points-only. There are no entry fees, 
 - **House bots.** Empty seats are filled with house squads so a Run always has opponents (a Lobby is topped up to 6 squads, a Time Machine replay has 9). They pick five random tokens that fit the budget, with a random Captain and Short, and are labelled **BOT** on the leaderboard. They are not real players.
 - **Simulated mode.** Setting `MARKET_DATA_SOURCE=simulated` plays Runs on made-up prices so the app can be developed without an API key. Those Runs show a "Simulated prices" banner. The deployed app and the demo video use `MARKET_DATA_SOURCE=coingecko`, which is also the default.
 - **Not built:** prizes or payouts of any kind, an on-chain program, a mobile app, and a season-long leaderboard.
-- **Older pages.** The repository still contains pages from an earlier version of the product (`/`, `/contests`, `/teams`, `/create-team`), including a devnet-only SOL fee for creating a team. They are not part of this entry. The `SOLANA_*`, `TREASURY_WALLET_ADDRESS` and `PAYMENT_QUOTE_SECRET` settings exist only for them.
+- **Older pages.** The repository still contains pages from an earlier version of the product (`/markets`, `/contests`, `/teams`, `/create-team`), which are no longer linked from the navigation, including a devnet-only SOL fee for creating a team. They are not part of this entry. The `SOLANA_*`, `TREASURY_WALLET_ADDRESS` and `PAYMENT_QUOTE_SECRET` settings exist only for them.
 - **Timeline.** The first commit in this repository is dated 10 December 2026; everything was built during the hackathon.
 
 ## Run it locally
@@ -93,7 +101,7 @@ bun run db:migrate
 bun run dev
 ```
 
-Open <http://localhost:3000/runs>. The first load takes a few seconds while the boards are built. Click **Time Machine** to play a full game in 60 seconds without a wallet.
+Open <http://localhost:3000> (it redirects to `/runs`). The first load takes a few seconds while the boards are built. Click **Time Machine** to play a full game in 60 seconds without a wallet.
 
 Scheduled Runs (Lobbies and the Daily) are created when someone opens the Runs page, so there is no background job to set up.
 
