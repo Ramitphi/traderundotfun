@@ -78,3 +78,20 @@ solana program set-upgrade-authority <program-id> --new-upgrade-authority <owner
 ```
 
 The program id is fixed in `declare_id!` in `lib.rs`; a new program keypair means updating it and rebuilding.
+
+## Click-by-click test (wallet flows, on your Mac)
+
+Do this after the program is on devnet and the three Vercel settings are in (or locally with the same settings in `.env`). Use two browsers, or one normal and one private window, each logged in with a different account.
+
+1. **Runs page.** Under "Also open" → Duel, a **Stake** row shows *Free / 0.05 devnet SOL / 0.1 devnet SOL*. If it is missing, the settings are not picked up.
+2. **Free Lobby, optional seal.** Open a Lobby, Quick pick, **Lock in squad**. No wallet popup should appear. Then:
+   - Below the button, **Your wallet** shows your devnet SOL. If it is low, click **Get free devnet SOL**. It should say "Sent 0.25 devnet SOL", with a View link to the explorer.
+   - Click **Seal my squad on Solana (optional)** and approve in the Privy popup. Expect "✓ Sealed on Solana", with a Proof link that opens the explorer on devnet.
+   - Scroll to **Verify on Solana**. Board hash and "Your sealed squad" both show **✓ matches**.
+   - Change one pick and click **Update squad**. The sealed line disappears and the seal button comes back.
+3. **Staked Duel, player A.** On the Runs page, pick **0.1 devnet SOL**, click **Challenge a friend to a Duel**. On the Duel page, a yellow "Staked · devnet SOL" box explains the fee. Quick pick, click **Pay 0.1 devnet SOL & lock in**, and approve. Expect "✓ Sealed on Solana". Copy the invite link.
+4. **Player B** opens the link, gets free devnet SOL if needed, and pays to lock in the same way.
+5. **Wait for the bell (5 minutes) and the end (15 minutes, plus about a minute).** On the ended Duel the winner sees a green "You won 0.16 devnet SOL… Payout" banner without clicking anything. **Verify on Solana** shows the result hash with **✓ matches**, plus both squads revealed under "Everyone's sealed squads".
+6. **Cancelled Duel.** Create another staked Duel, lock in as A only, and wait for the bell. Expect "Nobody else joined… your entry fee was returned", with a Refund link.
+7. **Cancel in the wallet.** Start a staked lock-in and reject it in the popup. Expect "You cancelled in your wallet. Nothing was charged."
+8. **Time Machine** still starts with no wallet and no popups.
