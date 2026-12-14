@@ -327,8 +327,14 @@ export const fetchBoardCandidates = async (
 	return (await Promise.all(requests)).flat();
 };
 
-/** CoinGecko ids of the 100 largest coins: the board starts after these. */
-export const fetchTop100Ids = async (): Promise<Set<string>> => {
+/**
+ * The 100 largest coins. The board starts after these: their ids are excluded,
+ * and so is any other token that borrows one of their ticker symbols.
+ */
+export const fetchTop100 = async (): Promise<{
+	ids: Set<string>;
+	symbols: Set<string>;
+}> => {
 	const json = await cgGet("/coins/markets", {
 		vs_currency: "usd",
 		order: "market_cap_desc",
@@ -336,9 +342,14 @@ export const fetchTop100Ids = async (): Promise<Set<string>> => {
 		page: 1,
 	});
 
-	const coins = z.array(z.object({ id: z.string() }).passthrough()).parse(json);
+	const coins = z
+		.array(z.object({ id: z.string(), symbol: z.string() }).passthrough())
+		.parse(json);
 
-	return new Set(coins.map(({ id }) => id));
+	return {
+		ids: new Set(coins.map(({ id }) => id)),
+		symbols: new Set(coins.map(({ symbol }) => symbol.toUpperCase())),
+	};
 };
 
 /** Closing prices for one pool between two moments, oldest first. */

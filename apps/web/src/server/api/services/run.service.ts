@@ -110,11 +110,15 @@ const createRun = async ({
 	const now = new Date();
 
 	const buildFor = async (boardTheme: TRunTheme) => {
-		const { candidates, top100Ids } = await getBoardInputs(source, boardTheme);
+		const { candidates, top100Ids, majorSymbols } = await getBoardInputs(
+			source,
+			boardTheme,
+		);
 		const { rules, accepts, mixSources, order } = RUN_THEME_CONFIG[boardTheme];
 
 		return buildBoard(candidates, {
 			top100Ids,
+			majorSymbols,
 			now,
 			minPoolAgeHours,
 			rules,

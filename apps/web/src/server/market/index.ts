@@ -3,7 +3,7 @@ import { env } from "~/env";
 import {
 	fetchBoardCandidates,
 	fetchPoolCandles,
-	fetchTop100Ids,
+	fetchTop100,
 } from "./coingecko";
 import { simulatedCandidates, simulatedCandles } from "./simulated";
 
@@ -63,21 +63,30 @@ const MINUTE = 60_000;
 export const getBoardInputs = (
 	source: TMarketSource,
 	theme: TRunTheme,
-): Promise<{ candidates: IPoolCandidate[]; top100Ids: Set<string> }> => {
+): Promise<{
+	candidates: IPoolCandidate[];
+	top100Ids: Set<string>;
+	majorSymbols: Set<string>;
+}> => {
 	if (source === "simulated") {
 		return Promise.resolve({
 			candidates: simulatedCandidates(new Date()),
 			top100Ids: new Set<string>(),
+			majorSymbols: new Set<string>(),
 		});
 	}
 
 	return cached(`board-inputs:${theme}`, 5 * MINUTE, async () => {
-		const [candidates, top100Ids] = await Promise.all([
+		const [candidates, top100] = await Promise.all([
 			fetchBoardCandidates(theme),
-			cached("top100", 60 * MINUTE, fetchTop100Ids),
+			cached("top100", 60 * MINUTE, fetchTop100),
 		]);
 
-		return { candidates, top100Ids };
+		return {
+			candidates,
+			top100Ids: top100.ids,
+			majorSymbols: top100.symbols,
+		};
 	});
 };
 
