@@ -12,8 +12,10 @@ import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { api } from "~/trpc/react";
 import {
 	ageLabel,
+	clock,
 	compactUsd,
 	HeatChip,
+	pointsColor,
 	signed,
 	TokenAvatar,
 	type TRunBoard,
@@ -26,6 +28,9 @@ const SOURCE_LABELS = {
 	MOVER: "Mover",
 } as const;
 
+/** One colour per squad slot, shared by the heat bar and the squad list. */
+const SLOT_COLORS = ["#b6f23c", "#8fd0ff", "#ffd43b", "#c5b8ff", "#f8a5f9"];
+
 interface Props {
 	board: TRunBoard;
 	state: TRunState;
@@ -33,11 +38,11 @@ interface Props {
 }
 
 const BellCountdown = ({ startsAt }: { startsAt: Date }) => {
-	const { formattedTime, isExpired } = useCountdown(startsAt);
+	const bell = useCountdown(startsAt);
 
 	return (
-		<span className="font-semibold text-amber-300 tabular-nums">
-			{isExpired ? "Bell ringing…" : formattedTime}
+		<span className="text-warn font-mono font-semibold tabular-nums">
+			{bell.isExpired ? "Bell ringing…" : clock(bell)}
 		</span>
 	);
 };
@@ -162,49 +167,51 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 	};
 
 	return (
-		<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-			<section className="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
-				<div className="border-b border-zinc-800 p-5">
-					<h2 className="text-lg font-semibold">The board</h2>
-					<p className="mt-1 text-sm text-zinc-500">
-						{board.tokens.length} long-tail Solana tokens that passed the safety
-						checks. Hotter tokens move more and cost more of your budget.
-						{isPractice
-							? " These are today's numbers; the hour you will replay is a mystery hour from the last two days."
-							: ""}
-					</p>
-				</div>
+		<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
+			<section className="desk-panel min-w-0">
+				<h2 className="desk-head">
+					<span>The board</span>
+					<span>Hotter tokens move more and cost more of your budget</span>
+				</h2>
+
+				<p className="border-line text-dim border-b px-3 py-2 text-xs">
+					{board.tokens.length} long-tail Solana tokens that passed the safety
+					checks.
+					{isPractice
+						? " These are today's numbers; the hour you will replay is a mystery hour from the last two days."
+						: ""}
+				</p>
 
 				<div className="overflow-x-auto">
-					<table className="w-full min-w-[640px] text-left text-sm">
-						<thead className="border-b border-zinc-800 text-xs text-zinc-500">
-							<tr>
-								<th className="px-5 py-3 font-medium" scope="col">
-									Token
-								</th>
-								<th className="px-3 py-3 font-medium" scope="col">
-									Heat
-								</th>
-								<th className="px-3 py-3 text-right font-medium" scope="col">
-									1h
-								</th>
-								<th className="px-3 py-3 text-right font-medium" scope="col">
-									24h
-								</th>
-								<th className="px-3 py-3 text-right font-medium" scope="col">
-									Liquidity
-								</th>
-								<th className="px-3 py-3 text-right font-medium" scope="col">
-									Age
-								</th>
-								<th className="px-5 py-3 text-right font-medium" scope="col">
-									Squad
-								</th>
+					<table className="w-full min-w-[760px] text-left">
+						<thead>
+							<tr className="border-line border-b">
+								{(
+									[
+										["#", ""],
+										["Token", ""],
+										["Heat cost", ""],
+										["1h", "text-right"],
+										["24h", "text-right"],
+										["Liquidity", "text-right"],
+										["Age", "text-right"],
+										["From", ""],
+										["Squad", "text-right"],
+									] as const
+								).map(([heading, align]) => (
+									<th
+										className={`desk-label px-3 py-2 ${align}`}
+										key={heading}
+										scope="col"
+									>
+										{heading}
+									</th>
+								))}
 							</tr>
 						</thead>
 
-						<tbody className="divide-y divide-zinc-800/70">
-							{board.tokens.map((token) => {
+						<tbody>
+							{board.tokens.map((token, index) => {
 								const selected = picks.some(
 									(pick) => pick.runTokenId === token.id,
 								);
@@ -214,62 +221,59 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 								return (
 									<tr
-										className={selected ? "bg-lime-400/5" : undefined}
+										className={`border-line border-b last:border-b-0 ${selected ? "bg-accent/5 shadow-[inset_3px_0_var(--color-accent)]" : ""}`}
 										key={token.id}
 									>
-										<td className="px-5 py-3">
-											<div className="flex items-center gap-3">
+										<td className="text-mute px-3 py-1.5 font-mono tabular-nums">
+											{String(index + 1).padStart(2, "0")}
+										</td>
+
+										<td className="px-3 py-1.5">
+											<div className="flex items-center gap-2.5">
 												<TokenAvatar token={token} />
 
-												<div className="max-w-40 min-w-0">
-													<p className="truncate font-medium text-zinc-100">
-														{token.symbol}
-													</p>
-													<p className="truncate text-xs text-zinc-500">
-														{SOURCE_LABELS[token.source]} · {token.name}
-													</p>
-												</div>
+												<span className="text-ink font-mono font-semibold">
+													{token.symbol}
+												</span>
+
+												<span className="text-mute max-w-36 truncate text-xs">
+													{token.name}
+												</span>
 											</div>
 										</td>
 
-										<td className="px-3 py-3">
+										<td className="px-3 py-1.5">
 											<HeatChip heat={token.heat} />
 										</td>
 
 										{[token.change1hPct, token.change24hPct].map(
-											(change, index) => (
+											(change, column) => (
 												<td
-													className={`px-3 py-3 text-right tabular-nums ${
-														change > 0
-															? "text-emerald-400"
-															: change < 0
-																? "text-red-400"
-																: "text-zinc-400"
-													}`}
+													className={`px-3 py-1.5 text-right font-mono tabular-nums ${pointsColor(change)}`}
 													// biome-ignore lint/suspicious/noArrayIndexKey: two fixed columns
-													key={index}
+													key={column}
 												>
 													{signed(change)}%
 												</td>
 											),
 										)}
 
-										<td className="px-3 py-3 text-right text-zinc-300 tabular-nums">
+										<td className="text-ink px-3 py-1.5 text-right font-mono tabular-nums">
 											{compactUsd(token.liquidityUsd)}
 										</td>
 
-										<td className="px-3 py-3 text-right text-zinc-400 tabular-nums">
+										<td className="text-dim px-3 py-1.5 text-right font-mono tabular-nums">
 											{ageLabel(token.poolCreatedAt)}
 										</td>
 
-										<td className="px-5 py-3 text-right">
+										<td className="text-mute px-3 py-1.5 text-xs">
+											{SOURCE_LABELS[token.source]}
+										</td>
+
+										<td className="px-3 py-1.5 text-right">
 											<button
 												aria-label={`${selected ? "Remove" : "Add"} ${token.symbol}`}
-												className={`w-[5.5rem] cursor-pointer rounded-md border px-2 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-													selected
-														? "border-lime-400/40 bg-lime-400/10 text-lime-400"
-														: "border-zinc-700 text-zinc-300 hover:border-lime-400 hover:text-lime-400"
-												}`}
+												className={`desk-btn min-h-7 w-24 px-0 ${selected ? "border-accent text-accent" : ""}`}
 												disabled={!selected && (full || tooHot)}
 												onClick={() =>
 													selected ? remove(token.id) : add(token.id)
@@ -277,12 +281,12 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 												type="button"
 											>
 												{selected
-													? "Remove"
+													? "✓ In squad"
 													: full
 														? "Squad full"
 														: tooHot
 															? "Too hot"
-															: "Add"}
+															: "+ Add"}
 											</button>
 										</td>
 									</tr>
@@ -293,26 +297,27 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 				</div>
 			</section>
 
-			<aside className="h-fit rounded-xl border border-zinc-800 bg-zinc-900/30 lg:sticky lg:top-20">
-				<div className="border-b border-zinc-800 p-5">
-					<div className="flex items-center justify-between">
-						<h2 className="text-lg font-semibold">Your squad</h2>
+			<aside className="desk-panel h-fit lg:sticky lg:top-14">
+				<div className="desk-head">
+					<h2>Your squad</h2>
 
-						<button
-							className="cursor-pointer text-xs font-medium text-zinc-400 underline-offset-2 hover:text-lime-400 hover:underline"
-							onClick={quickPick}
-							type="button"
-						>
-							Quick pick
-						</button>
-					</div>
+					<button
+						className="text-ink hover:text-accent cursor-pointer font-mono text-[11px] font-semibold tracking-wider uppercase underline underline-offset-2"
+						onClick={quickPick}
+						type="button"
+					>
+						Quick pick
+					</button>
+				</div>
 
-					<div className="mt-4 flex items-center justify-between text-xs">
-						<span className="text-zinc-500">Heat used</span>
+				<div className="border-line border-b px-3 py-3.5">
+					<div className="flex items-baseline justify-between">
+						<span className="desk-label">Heat budget</span>
 						<span
-							className={`font-semibold tabular-nums ${heatLeft < 0 ? "text-red-400" : "text-zinc-100"}`}
+							className={`font-mono text-[22px] font-semibold tabular-nums ${heatLeft < 0 ? "text-down" : "text-ink"}`}
 						>
-							{usedHeat} / {board.heatBudget}
+							{usedHeat}
+							<span className="text-mute text-sm"> / {board.heatBudget}</span>
 						</span>
 					</div>
 
@@ -321,111 +326,121 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						aria-valuemax={board.heatBudget}
 						aria-valuemin={0}
 						aria-valuenow={usedHeat}
-						className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-800"
+						className="bg-line mt-2 flex h-3.5 gap-px overflow-hidden"
 						role="progressbar"
 					>
-						<div
-							className={`h-full rounded-full transition-[width] duration-300 ${
-								usedHeat > board.heatBudget * 0.85
-									? "bg-amber-400"
-									: "bg-lime-400"
-							}`}
-							style={{
-								width: `${Math.min(100, (usedHeat / board.heatBudget) * 100)}%`,
-							}}
-						/>
+						{picks.map((pick, slot) => (
+							<span
+								className="transition-[width] duration-300"
+								key={pick.runTokenId}
+								style={{
+									backgroundColor: SLOT_COLORS[slot],
+									width: `${((heatByToken.get(pick.runTokenId) ?? 0) / board.heatBudget) * 100}%`,
+								}}
+							/>
+						))}
 					</div>
+
+					<p className="text-mute mt-1.5 text-right font-mono text-[10px]">
+						{heatLeft >= 0 ? `${heatLeft} heat left` : `${-heatLeft} heat over`}
+					</p>
 				</div>
 
-				<div className="space-y-2 p-5">
+				<ol>
 					{Array.from({ length: RUN_RULES.squadSize }, (_, slot) => {
 						const pick = picks[slot];
 						const token = pick ? tokenById.get(pick.runTokenId) : undefined;
 
 						if (!pick || !token) {
 							return (
-								<div
-									className="flex h-14 items-center gap-3 rounded-lg border border-dashed border-zinc-700 px-3 text-xs text-zinc-500"
+								<li
+									className="border-line text-mute flex h-11 items-center gap-2.5 border-b px-3 text-xs"
 									// biome-ignore lint/suspicious/noArrayIndexKey: fixed empty slots
 									key={`empty-${slot}`}
 								>
-									<span className="flex size-8 items-center justify-center rounded-full border border-dashed border-zinc-700">
+									<span className="border-edge flex size-6 items-center justify-center rounded-full border border-dashed">
 										+
 									</span>
 									Add a token from the board
-								</div>
+								</li>
 							);
 						}
 
 						return (
-							<div
-								className="flex h-14 items-center gap-3 rounded-lg border border-lime-400/20 bg-lime-400/5 px-3"
+							<li
+								className="border-line flex h-11 items-center gap-2.5 border-b pr-2"
 								key={token.id}
 							>
+								<span
+									aria-hidden="true"
+									className="w-1.5 self-stretch"
+									style={{ backgroundColor: SLOT_COLORS[slot] }}
+								/>
+
 								<TokenAvatar token={token} />
 
-								<div className="min-w-0 flex-1">
-									<p className="truncate text-sm font-medium text-zinc-100">
-										{token.symbol}
-									</p>
-									<p className="text-[11px] text-zinc-500">{token.heat} heat</p>
-								</div>
+								<span className="text-ink min-w-0 flex-1 truncate font-mono font-semibold">
+									{token.symbol}
+								</span>
+
+								<span className="text-dim font-mono text-xs tabular-nums">
+									{token.heat} heat
+								</span>
 
 								{(
 									[
-										["CAPTAIN", "C", "Captain: scores double"],
-										["SHORT", "S", "Short: scores in reverse"],
+										["CAPTAIN", "Captain ×2", "Captain: scores double"],
+										["SHORT", "Short", "Short: scores in reverse"],
 									] as const
-								).map(([role, letter, title]) => (
+								).map(([role, label, title]) => (
 									<button
 										aria-label={`Make ${token.symbol} your ${role === "CAPTAIN" ? "Captain" : "Short"}`}
 										aria-pressed={pick.role === role}
-										className={`size-8 cursor-pointer rounded-md border text-xs font-bold transition-colors ${
+										className={`desk-btn min-h-7 px-2 ${
 											pick.role === role
 												? role === "CAPTAIN"
-													? "border-lime-400 bg-lime-400 text-zinc-950"
-													: "border-fuchsia-400 bg-fuchsia-500/30 text-fuchsia-200"
-												: "border-zinc-700 text-zinc-400 hover:border-zinc-500"
+													? "desk-btn-primary"
+													: "border-short bg-short hover:border-short text-[#1a071a] hover:text-[#1a071a]"
+												: "text-dim"
 										}`}
 										key={role}
 										onClick={() => setRole(token.id, role)}
 										title={title}
 										type="button"
 									>
-										{letter}
+										{label}
 									</button>
 								))}
 
 								<button
 									aria-label={`Remove ${token.symbol}`}
-									className="cursor-pointer px-1 text-lg text-zinc-500 hover:text-red-400"
+									className="text-dim hover:text-down cursor-pointer px-1 text-lg"
 									onClick={() => remove(token.id)}
 									type="button"
 								>
 									×
 								</button>
-							</div>
+							</li>
 						);
 					})}
+				</ol>
 
-					<p className="pt-2 text-xs text-zinc-500">
-						<span className="font-semibold text-lime-400">C</span> Captain
-						scores double.{" "}
-						<span className="font-semibold text-fuchsia-300">S</span> Short
-						scores in reverse: you gain when it falls behind the board.
-					</p>
-				</div>
+				<p className="text-dim border-line border-b px-3 py-2.5 text-xs">
+					<span className="text-accent font-semibold">Captain</span> scores
+					double. <span className="text-short font-semibold">Short</span> scores
+					in reverse: you gain when it falls behind the board.
+				</p>
 
-				<div className="border-t border-zinc-800 p-5">
+				<div className="p-3">
 					{!isPractice && board.startsAt ? (
-						<div className="mb-4 flex items-center justify-between text-sm">
-							<span className="text-zinc-400">Squads lock in</span>
+						<div className="mb-2.5 flex items-center justify-between">
+							<span className="text-dim">Squads lock in</span>
 							<BellCountdown startsAt={board.startsAt} />
 						</div>
 					) : null}
 
 					<button
-						className="h-11 w-full cursor-pointer rounded-lg bg-lime-400 text-sm font-bold text-zinc-950 transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+						className="desk-btn desk-btn-primary min-h-10 w-full text-xs"
 						disabled={problem !== null || mutation.isPending}
 						onClick={submit}
 						type="button"
@@ -444,15 +459,15 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 					</button>
 
 					{mutation.error ? (
-						<p className="mt-3 text-center text-xs text-red-400">
+						<p className="text-down mt-2 text-center text-xs">
 							{mutation.error.message}
 						</p>
 					) : savedAt ? (
-						<p className="mt-3 text-center text-xs text-lime-400">
+						<p className="text-accent mt-2 text-center text-xs">
 							Squad locked in. You can change it until the bell.
 						</p>
 					) : (
-						<p className="mt-3 text-center text-xs text-zinc-500">
+						<p className="text-mute mt-2 text-center text-[11px]">
 							{isPractice
 								? "You play against nine house squads. No wallet needed."
 								: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
@@ -461,7 +476,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 					{board.format === "DUEL" ? (
 						<button
-							className="mt-3 h-10 w-full cursor-pointer rounded-lg border border-zinc-700 text-sm font-semibold text-zinc-200 hover:border-lime-400 hover:text-lime-400"
+							className="desk-btn mt-2.5 min-h-9 w-full"
 							onClick={copyLink}
 							type="button"
 						>

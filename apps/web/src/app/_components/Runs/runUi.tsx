@@ -5,7 +5,7 @@ import {
 	RUN_FORMAT_CONFIG,
 	type TRunFormat,
 } from "@coinclash/packages";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { RouterOutputs } from "~/trpc/react";
 
 export type TRunBoard = RouterOutputs["run"]["board"];
@@ -18,7 +18,21 @@ export const signed = (value: number, digits = 1) =>
 	`${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
 
 export const pointsColor = (value: number) =>
-	value > 0 ? "text-lime-400" : value < 0 ? "text-red-400" : "text-zinc-400";
+	value > 0 ? "text-up" : value < 0 ? "text-down" : "text-dim";
+
+/** "15:48" or "09:45:12" from the parts of a countdown. */
+export const clock = ({
+	hours,
+	minutes,
+	seconds,
+}: {
+	hours: number;
+	minutes: number;
+	seconds: number;
+}) =>
+	[...(hours > 0 ? [hours] : []), minutes, seconds]
+		.map((part) => String(part).padStart(2, "0"))
+		.join(":");
 
 export const compactUsd = (value: number | null) =>
 	value === null
@@ -44,28 +58,45 @@ export const formatLabel = (format: TRunFormat) =>
 	RUN_FORMAT_CONFIG[format].label;
 
 const HEAT_STYLES = {
-	CALM: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
-	HOT: "border-amber-400/30 bg-amber-400/10 text-amber-300",
-	WILD: "border-red-400/30 bg-red-400/10 text-red-300",
+	CALM: { text: "text-up", bar: "bg-up" },
+	HOT: { text: "text-warn", bar: "bg-warn" },
+	WILD: { text: "text-down", bar: "bg-down" },
 } as const;
 
+/** The bar fills one segment for every five heat. */
+const HEAT_SEGMENTS = 8;
+
+/** A token's heat cost: the number, a small bar and the band's name. */
 export const HeatChip = ({ heat }: { heat: number }) => {
 	const band = heatBand(heat);
+	const style = HEAT_STYLES[band.value];
+	const filled = Math.min(HEAT_SEGMENTS, Math.round(heat / 5));
 
 	return (
 		<span
-			className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${HEAT_STYLES[band.value]}`}
+			className={`inline-flex items-center gap-2 font-mono tabular-nums ${style.text}`}
 			title={`${band.label}: costs ${heat} of your heat budget`}
 		>
-			{heat}
-			<span className="text-[10px] font-medium opacity-80">{band.label}</span>
+			<span className="w-5 text-right font-semibold">{heat}</span>
+
+			<span aria-hidden="true" className="flex gap-px">
+				{Array.from({ length: HEAT_SEGMENTS }, (_, index) => (
+					<span
+						className={`h-3 w-1 ${index < filled ? style.bar : "bg-edge"}`}
+						// biome-ignore lint/suspicious/noArrayIndexKey: fixed bar segments
+						key={index}
+					/>
+				))}
+			</span>
+
+			<span className="text-[10px] tracking-wider uppercase">{band.label}</span>
 		</span>
 	);
 };
 
 export const TokenAvatar = ({
 	token,
-	size = 32,
+	size = 24,
 }: {
 	token: Pick<TBoardToken, "symbol" | "imageUrl">;
 	size?: number;
@@ -78,7 +109,7 @@ export const TokenAvatar = ({
 		// biome-ignore lint/performance/noImgElement: arbitrary remote hosts
 		<img
 			alt=""
-			className="shrink-0 rounded-full bg-zinc-800 object-cover"
+			className="bg-raised shrink-0 rounded-full object-cover"
 			height={size}
 			loading="lazy"
 			onError={() => setFailed(true)}
@@ -88,7 +119,8 @@ export const TokenAvatar = ({
 		/>
 	) : (
 		<span
-			className="flex shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-bold text-lime-400"
+			aria-hidden="true"
+			className="border-edge bg-raised text-dim flex shrink-0 items-center justify-center rounded-full border font-mono text-[8px] font-bold"
 			style={{ width: size, height: size }}
 		>
 			{token.symbol.slice(0, 3).toUpperCase()}
@@ -99,10 +131,10 @@ export const TokenAvatar = ({
 export const RoleTag = ({ role }: { role: "NONE" | "CAPTAIN" | "SHORT" }) =>
 	role === "NONE" ? null : (
 		<span
-			className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+			className={`desk-tag ${
 				role === "CAPTAIN"
-					? "bg-lime-400 text-zinc-950"
-					: "bg-fuchsia-500/20 text-fuchsia-300"
+					? "border-accent bg-accent text-[#0a0d05]"
+					: "text-short"
 			}`}
 			title={
 				role === "CAPTAIN"
@@ -114,9 +146,25 @@ export const RoleTag = ({ role }: { role: "NONE" | "CAPTAIN" | "SHORT" }) =>
 		</span>
 	);
 
+/** One labelled number in a run's header strip. */
+export const Stat = ({
+	label,
+	children,
+}: {
+	label: string;
+	children: ReactNode;
+}) => (
+	<div className="border-line flex min-w-28 flex-col justify-center border-l px-4 py-2.5">
+		<span className="desk-label">{label}</span>
+		<span className="font-mono text-lg font-semibold tabular-nums">
+			{children}
+		</span>
+	</div>
+);
+
 export const SimulatedBanner = ({ dataSource }: { dataSource: string }) =>
 	dataSource === "simulated" ? (
-		<p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs text-amber-200">
+		<p className="border-warn/40 bg-warn/10 text-warn mb-3 border px-3 py-2 text-xs">
 			Simulated prices. This run uses made-up market data for local development,
 			not CoinGecko.
 		</p>

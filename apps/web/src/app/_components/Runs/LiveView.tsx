@@ -7,9 +7,9 @@ import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import {
 	formatLabel,
-	HeatChip,
 	pointsColor,
 	RoleTag,
+	Stat,
 	signed,
 	type TBoardToken,
 	type TLiveEntry,
@@ -28,16 +28,13 @@ const EVENT_STYLES: Record<
 	TRunEvent["type"],
 	{ label: string; className: string }
 > = {
-	PUMP: { label: "Pump", className: "bg-emerald-400/15 text-emerald-300" },
-	DUMP: { label: "Dump", className: "bg-red-400/15 text-red-300" },
-	RUGGED: { label: "Rugged", className: "bg-red-500 text-white" },
-	LEAD: { label: "New leader", className: "bg-lime-400 text-zinc-950" },
-	CLIMB: { label: "Climb", className: "bg-sky-400/15 text-sky-300" },
-	TAKE_PROFIT: {
-		label: "Take profit",
-		className: "bg-amber-400/15 text-amber-300",
-	},
-	SWAP: { label: "Swap", className: "bg-fuchsia-400/15 text-fuchsia-300" },
+	PUMP: { label: "Pump", className: "text-up" },
+	DUMP: { label: "Dump", className: "text-down" },
+	RUGGED: { label: "Rugged", className: "text-[#ff3b3b]" },
+	LEAD: { label: "New leader", className: "text-accent" },
+	CLIMB: { label: "Climb", className: "text-[#4cc3ff]" },
+	TAKE_PROFIT: { label: "Take profit", className: "text-warn" },
+	SWAP: { label: "Swap", className: "text-short" },
 };
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
@@ -204,18 +201,25 @@ const LiveView = ({ board, live, status }: Props) => {
 		? `I finished #${me.rank} of ${standings.length} in a trade.run ${formatLabel(board.format)} on ${signed(me.total)} points. Fantasy league for long-tail Solana tokens, data by @coingecko. @superteam`
 		: "";
 
+	const minuteNow = Math.round(tick * minutesPerTick);
+	const boardAvgNow = live.boardAvg[tick] ?? 0;
+	const biggestTotal = Math.max(
+		1,
+		...standings.map(({ total }) => Math.abs(total)),
+	);
+
 	return (
-		<div className="space-y-6">
-			<section className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-5">
-				<div className="flex flex-wrap items-center justify-between gap-4">
-					<div className="flex items-center gap-3">
+		<div className="space-y-3">
+			<section className="desk-panel">
+				<div className="flex flex-wrap items-stretch [&>div:first-child]:border-l-0">
+					<Stat label="Status">
 						<span
-							className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold uppercase ${
+							className={`flex items-center gap-1.5 ${
 								replaying
-									? "bg-sky-400/15 text-sky-300"
+									? "text-[#4cc3ff]"
 									: status === "LIVE"
-										? "bg-lime-400/10 text-lime-400"
-										: "bg-zinc-800 text-zinc-300"
+										? "text-accent"
+										: "text-dim"
 							}`}
 						>
 							{status === "LIVE" || replaying ? (
@@ -223,45 +227,46 @@ const LiveView = ({ board, live, status }: Props) => {
 							) : null}
 							{replaying ? "Replaying" : status === "LIVE" ? "Live" : "Final"}
 						</span>
+					</Stat>
 
-						<span className="text-sm text-zinc-400">
-							Minute{" "}
-							<span className="font-semibold text-zinc-100 tabular-nums">
-								{Math.round(tick * minutesPerTick)}
-							</span>{" "}
-							of {Math.round(live.totalTicks * minutesPerTick)}
+					<Stat label="Minute">
+						{minuteNow}
+						<span className="text-mute">
+							{" "}
+							/ {Math.round(live.totalTicks * minutesPerTick)}
 						</span>
-					</div>
+					</Stat>
 
-					<div className="flex items-center gap-6 text-sm">
-						<span className="text-zinc-400">
-							Board average{" "}
-							<span
-								className={`font-semibold tabular-nums ${pointsColor(live.boardAvg[tick] ?? 0)}`}
-							>
-								{signed(live.boardAvg[tick] ?? 0)}%
-							</span>
+					<Stat label="Board average">
+						<span className={pointsColor(boardAvgNow)}>
+							{signed(boardAvgNow)}%
 						</span>
+					</Stat>
 
-						{status === "LIVE" ? (
-							<span className="text-zinc-400">
-								Ends in{" "}
-								<span className="font-semibold text-zinc-100">
-									<EndCountdown endsAt={live.endsAt} />
-								</span>
-							</span>
-						) : null}
+					{status === "LIVE" ? (
+						<Stat label="Ends in">
+							<EndCountdown endsAt={live.endsAt} />
+						</Stat>
+					) : null}
 
-						{isPractice ? (
+					{me ? (
+						<Stat label="You">
+							#{me.rank}{" "}
+							<span className={pointsColor(me.total)}>{signed(me.total)}</span>
+						</Stat>
+					) : null}
+
+					{isPractice ? (
+						<div className="border-line ml-auto flex items-center border-l px-3">
 							<button
-								className="cursor-pointer rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-lime-400 hover:text-lime-400"
+								className="desk-btn"
 								onClick={() => setReplayTick(replaying ? live.totalTicks : 0)}
 								type="button"
 							>
 								{replaying ? "Skip to the end" : "Replay"}
 							</button>
-						) : null}
-					</div>
+						</div>
+					) : null}
 				</div>
 
 				<div
@@ -269,17 +274,17 @@ const LiveView = ({ board, live, status }: Props) => {
 					aria-valuemax={live.totalTicks}
 					aria-valuemin={0}
 					aria-valuenow={tick}
-					className="mt-4 h-1.5 overflow-hidden rounded-full bg-zinc-800"
+					className="bg-line h-1"
 					role="progressbar"
 				>
 					<div
-						className="h-full rounded-full bg-lime-400 transition-[width] duration-700"
+						className="bg-accent h-full transition-[width] duration-700"
 						style={{ width: `${(tick / Math.max(1, live.totalTicks)) * 100}%` }}
 					/>
 				</div>
 
 				{isPractice && !replaying ? (
-					<p className="mt-3 text-xs text-zinc-500">
+					<p className="text-dim border-line border-t px-3 py-2 text-xs">
 						You replayed{" "}
 						{live.startsAt.toLocaleString([], {
 							dateStyle: "medium",
@@ -290,24 +295,24 @@ const LiveView = ({ board, live, status }: Props) => {
 				) : null}
 
 				{status === "ENDED" && !replaying && me ? (
-					<div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-lime-400/30 bg-lime-400/5 p-4">
-						<p className="text-sm text-zinc-200">
+					<div className="border-accent bg-accent/5 flex flex-wrap items-center justify-between gap-3 border-t px-3 py-3">
+						<p className="text-ink text-sm">
 							You finished{" "}
-							<span className="text-lg font-bold text-lime-400">
+							<span className="text-accent font-mono text-lg font-bold">
 								#{me.rank}
 							</span>{" "}
 							of {standings.length} on{" "}
 							<span
-								className={`font-bold tabular-nums ${pointsColor(me.total)}`}
+								className={`font-mono font-bold tabular-nums ${pointsColor(me.total)}`}
 							>
 								{signed(me.total)}
 							</span>{" "}
 							points.
 						</p>
 
-						<div className="flex gap-3">
+						<div className="flex gap-2">
 							<a
-								className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 hover:border-lime-400 hover:text-lime-400"
+								className="desk-btn"
 								href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}`}
 								rel="noreferrer"
 								target="_blank"
@@ -315,10 +320,7 @@ const LiveView = ({ board, live, status }: Props) => {
 								Share on X
 							</a>
 
-							<Link
-								className="rounded-lg bg-lime-400 px-4 py-2 text-sm font-semibold text-black hover:bg-lime-300"
-								href="/runs"
-							>
+							<Link className="desk-btn desk-btn-primary" href="/runs">
 								Play another
 							</Link>
 						</div>
@@ -326,78 +328,105 @@ const LiveView = ({ board, live, status }: Props) => {
 				) : null}
 			</section>
 
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-				<section className="rounded-xl border border-zinc-800 bg-zinc-900/30">
-					<h2 className="border-b border-zinc-800 px-5 py-4 text-sm font-semibold">
-						Leaderboard
+			<div className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-[400px_minmax(0,1fr)_360px]">
+				<section className="desk-panel">
+					<h2 className="desk-head">
+						<span>Leaderboard</span>
+						<span>{standings.length} squads</span>
 					</h2>
 
 					<ol>
 						{standings.map(({ entry, total, rank, moved }) => (
 							<li
-								className={`border-b border-zinc-800/60 last:border-b-0 ${entry.isMe ? "bg-lime-400/5" : ""}`}
+								className={`border-line border-b last:border-b-0 ${entry.isMe ? "bg-accent/5 shadow-[inset_3px_0_var(--color-accent)]" : ""}`}
 								key={entry.id}
 							>
 								<button
 									aria-expanded={openEntry === entry.id}
-									className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left"
+									className="hover:bg-raised flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left"
 									onClick={() =>
 										setOpenEntry(openEntry === entry.id ? null : entry.id)
 									}
 									type="button"
 								>
-									<span className="w-7 text-sm font-bold text-zinc-400 tabular-nums">
-										{rank}
+									<span className="text-dim w-6 font-mono font-semibold tabular-nums">
+										{String(rank).padStart(2, "0")}
 									</span>
 
 									<span
-										className={`w-8 text-xs tabular-nums ${
+										className={`w-7 font-mono text-[11px] tabular-nums ${
 											moved > 0
-												? "text-lime-400"
+												? "text-up"
 												: moved < 0
-													? "text-red-400"
-													: "text-zinc-600"
+													? "text-down"
+													: "text-mute"
 										}`}
 									>
 										{moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : "–"}
 									</span>
 
-									<span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-100">
+									<span
+										className={`text-ink min-w-0 flex-1 truncate ${entry.isMe ? "font-bold" : "font-medium"}`}
+									>
 										{entry.name}
 										{entry.isMe ? (
-											<span className="ml-2 rounded bg-lime-400 px-1.5 py-0.5 text-[10px] font-bold text-zinc-950">
-												YOU
+											<span className="desk-tag border-accent bg-accent ml-2 text-[#0a0d05]">
+												You
 											</span>
 										) : entry.isBot ? (
-											<span className="ml-2 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
-												BOT
-											</span>
+											<span className="desk-tag text-mute ml-2">Bot</span>
 										) : null}
 									</span>
 
 									<span
-										className={`text-sm font-semibold tabular-nums ${pointsColor(total)}`}
+										aria-hidden="true"
+										className="hidden h-2 w-20 shrink-0 sm:flex"
+									>
+										<span className="flex w-1/2 justify-end">
+											{total < 0 ? (
+												<span
+													className="bg-down/70"
+													style={{
+														width: `${(Math.abs(total) / biggestTotal) * 100}%`,
+													}}
+												/>
+											) : null}
+										</span>
+										<span className="flex w-1/2">
+											{total > 0 ? (
+												<span
+													className="bg-up/70"
+													style={{
+														width: `${(total / biggestTotal) * 100}%`,
+													}}
+												/>
+											) : null}
+										</span>
+									</span>
+
+									<span
+										className={`w-14 text-right font-mono font-semibold tabular-nums ${pointsColor(total)}`}
 									>
 										{signed(total)}
 									</span>
 								</button>
 
 								{openEntry === entry.id ? (
-									<ul className="flex flex-wrap gap-2 px-5 pb-4">
+									<ul className="flex flex-wrap gap-1.5 px-3 pb-3">
 										{entry.picks.map((pick) => {
 											const token = tokenById.get(pick.runTokenId);
 
 											return token ? (
 												<li
-													className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950/50 px-2 py-1 text-xs"
+													className="border-line bg-page flex items-center gap-2 border px-2 py-1 text-xs"
 													key={pick.id}
 												>
-													<span className="font-medium text-zinc-200">
+													<span className="text-ink font-mono font-semibold">
 														{token.symbol}
 													</span>
 													<RoleTag role={pick.role} />
 													<span
-														className={`tabular-nums ${pointsColor(pointsOf(pick))}`}
+														className={`font-mono tabular-nums ${pointsColor(pointsOf(pick))}`}
 													>
 														{signed(pointsOf(pick))}
 													</span>
@@ -411,20 +440,15 @@ const LiveView = ({ board, live, status }: Props) => {
 					</ol>
 				</section>
 
-				<div className="space-y-6">
+				<div className="space-y-3">
 					{me ? (
-						<section className="rounded-xl border border-zinc-800 bg-zinc-900/30">
-							<div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-								<h2 className="text-sm font-semibold">Your squad</h2>
+						<section className="desk-panel">
+							<h2 className="desk-head">
+								<span>Your squad</span>
+								<span>One Take Profit and one Swap per run</span>
+							</h2>
 
-								<span
-									className={`text-lg font-bold tabular-nums ${pointsColor(me.total)}`}
-								>
-									{signed(me.total)}
-								</span>
-							</div>
-
-							<ul className="divide-y divide-zinc-800/60">
+							<ul>
 								{myPicks.map((pick) => {
 									const token = tokenById.get(pick.runTokenId);
 
@@ -463,30 +487,36 @@ const LiveView = ({ board, live, status }: Props) => {
 									);
 
 									return (
-										<li className="px-5 py-3" key={pick.id}>
-											<div className="flex items-center gap-3">
-												<TokenAvatar token={token} />
+										<li
+											className="border-line flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-2"
+											key={pick.id}
+										>
+											<TokenAvatar token={token} />
 
-												<div className="min-w-0 flex-1">
-													<p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
-														<span className="truncate">{token.symbol}</span>
-														<RoleTag role={pick.role} />
-													</p>
-													<p className="text-xs text-zinc-500">{note}</p>
-												</div>
-
-												<span
-													className={`text-sm font-semibold tabular-nums ${pointsColor(pointsOf(pick))}`}
-												>
-													{signed(pointsOf(pick))}
-												</span>
+											<div className="min-w-0 flex-1">
+												<p className="flex flex-wrap items-center gap-2">
+													<span className="text-ink font-mono font-semibold">
+														{token.symbol}
+													</span>
+													<span className="text-mute font-mono text-[11px]">
+														{token.heat} heat
+													</span>
+													<RoleTag role={pick.role} />
+												</p>
+												<p className="text-dim text-xs">{note}</p>
 											</div>
 
+											<span
+												className={`w-16 text-right font-mono text-base font-semibold tabular-nums ${pointsColor(pointsOf(pick))}`}
+											>
+												{signed(pointsOf(pick))}
+											</span>
+
 											{canMove && active ? (
-												<div className="mt-2 flex flex-wrap items-center gap-2 pl-11">
+												<div className="flex flex-wrap items-center justify-end gap-1.5 sm:w-52">
 													{usedTakeProfit ? null : (
 														<button
-															className="cursor-pointer rounded-md border border-amber-400/40 px-2.5 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-400/10 disabled:opacity-50"
+															className="desk-btn border-warn/50 text-warn hover:border-warn hover:text-warn min-h-7 px-2"
 															disabled={takeProfit.isPending}
 															onClick={() =>
 																takeProfit.mutate({
@@ -504,7 +534,7 @@ const LiveView = ({ board, live, status }: Props) => {
 														<>
 															<select
 																aria-label={`Swap ${token.symbol} for`}
-																className="h-7 max-w-44 cursor-pointer rounded-md border border-zinc-700 bg-zinc-950 px-2 text-xs text-zinc-200"
+																className="border-edge bg-page text-ink h-7 max-w-36 cursor-pointer border px-2 font-mono text-xs"
 																defaultValue=""
 																disabled={swap.isPending}
 																onChange={(event) =>
@@ -530,7 +560,7 @@ const LiveView = ({ board, live, status }: Props) => {
 															</select>
 
 															<button
-																className="cursor-pointer text-xs text-zinc-500 hover:text-zinc-300"
+																className="text-dim hover:text-ink cursor-pointer text-xs"
 																onClick={() => setSwapping(null)}
 																type="button"
 															>
@@ -539,7 +569,7 @@ const LiveView = ({ board, live, status }: Props) => {
 														</>
 													) : (
 														<button
-															className="cursor-pointer rounded-md border border-fuchsia-400/40 px-2.5 py-1 text-xs font-semibold text-fuchsia-300 hover:bg-fuchsia-400/10"
+															className="desk-btn border-short/50 text-short hover:border-short hover:text-short min-h-7 px-2"
 															onClick={() => setSwapping(pick.id)}
 															type="button"
 														>
@@ -553,99 +583,136 @@ const LiveView = ({ board, live, status }: Props) => {
 								})}
 							</ul>
 
-							{canMove ? (
-								<p className="border-t border-zinc-800 px-5 py-3 text-xs text-zinc-500">
+							<div className="flex items-center justify-between gap-3 px-3 py-2">
+								<p className="text-dim text-xs">
 									{(takeProfit.error?.message ?? swap.error?.message) ? (
-										<span className="text-red-400">
+										<span className="text-down">
 											{takeProfit.error?.message ?? swap.error?.message}
 										</span>
+									) : canMove ? (
+										usedTakeProfit && usedSwap ? (
+											"Both moves used."
+										) : (
+											"Take profit freezes a token's points. A move lands at the end of the current minute."
+										)
 									) : (
-										<>
-											One Take Profit and one Swap per run
-											{usedTakeProfit && usedSwap
-												? ": both used."
-												: ". A move lands at the end of the current minute."}
-										</>
+										"Squad total"
 									)}
 								</p>
-							) : null}
+
+								<span
+									className={`font-mono text-lg font-bold tabular-nums ${pointsColor(me.total)}`}
+								>
+									{signed(me.total)}
+								</span>
+							</div>
 						</section>
 					) : null}
 
-					<section className="rounded-xl border border-zinc-800 bg-zinc-900/30">
-						<h2 className="border-b border-zinc-800 px-5 py-4 text-sm font-semibold">
-							Match centre
+					<section className="desk-panel">
+						<h2 className="desk-head">
+							<span>Board performance</span>
+							<span>
+								Move since the bell · the white line is the board average
+							</span>
 						</h2>
 
-						{events.length === 0 ? (
-							<p className="px-5 py-8 text-center text-sm text-zinc-500">
-								Quiet so far. Pumps, dumps, rugs and lead changes show up here.
-							</p>
-						) : (
-							<ol className="max-h-80 divide-y divide-zinc-800/60 overflow-y-auto">
-								{events.map((event, index) => {
-									const style = EVENT_STYLES[event.type];
+						<ul className="grid gap-x-6 px-3 py-2.5 md:grid-cols-2">
+							{boardNow.map(({ token, pct, rugged }) => {
+								const mine = myPicks.some(
+									(pick) =>
+										pick.runTokenId === token.id &&
+										pick.endReason !== "SWAPPED_OUT",
+								);
 
-									return (
-										<li
-											className="flex items-center gap-3 px-5 py-2.5 text-sm"
-											// biome-ignore lint/suspicious/noArrayIndexKey: events have no id and the list only grows
-											key={`${event.tick}-${event.type}-${index}`}
+								return (
+									<li className="flex h-6 items-center gap-2" key={token.id}>
+										<span
+											className={`w-16 truncate font-mono font-semibold ${mine ? "text-accent" : "text-ink"}`}
+											title={mine ? "In your squad" : undefined}
 										>
-											<span className="w-9 shrink-0 text-xs text-zinc-500 tabular-nums">
-												{Math.round(event.tick * minutesPerTick)}′
-											</span>
+											{token.symbol}
+										</span>
 
+										<span
+											aria-hidden="true"
+											className="bg-raised relative h-2.5 flex-1"
+										>
 											<span
-												className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${style.className}`}
+												className={`absolute inset-y-0 ${pct < 0 ? "bg-down/75 right-1/2" : "bg-up/75 left-1/2"}`}
+												style={{
+													width: `${(Math.abs(pct) / biggestMove) * 50}%`,
+												}}
+											/>
+											<span
+												className="absolute -inset-y-0.5 w-px bg-white"
+												style={{
+													left: `${50 + (Math.max(-biggestMove, Math.min(biggestMove, boardAvgNow)) / biggestMove) * 50}%`,
+												}}
+											/>
+										</span>
+
+										<span
+											className={`w-16 text-right font-mono tabular-nums ${rugged ? "text-down font-bold" : pointsColor(pct)}`}
+										>
+											{rugged ? "RUGGED" : `${signed(pct)}%`}
+										</span>
+									</li>
+								);
+							})}
+						</ul>
+					</section>
+				</div>
+
+				<section className="desk-panel lg:col-span-2 xl:col-span-1">
+					<h2 className="desk-head">
+						<span>Match centre</span>
+						{status === "LIVE" || replaying ? (
+							<span className="text-accent flex items-center gap-1.5">
+								<span className="size-1.5 rounded-full bg-current" />
+								{replaying ? "Replaying" : "Live"}
+							</span>
+						) : null}
+					</h2>
+
+					{events.length === 0 ? (
+						<p className="text-dim px-3 py-8 text-center">
+							Quiet so far. Pumps, dumps, rugs and lead changes show up here.
+						</p>
+					) : (
+						<ol className="max-h-[34rem] overflow-y-auto">
+							{events.map((event, index) => {
+								const style = EVENT_STYLES[event.type];
+
+								return (
+									<li
+										className="border-line flex gap-2.5 border-b px-3 py-2 last:border-b-0"
+										// biome-ignore lint/suspicious/noArrayIndexKey: events have no id and the list only grows
+										key={`${event.tick}-${event.type}-${index}`}
+									>
+										<span className="text-mute w-9 shrink-0 font-mono tabular-nums">
+											{String(Math.round(event.tick * minutesPerTick)).padStart(
+												2,
+												"0",
+											)}
+											′
+										</span>
+
+										<span className="min-w-0">
+											<span
+												className={`block font-mono text-[10px] font-bold tracking-widest uppercase ${style.className}`}
 											>
 												{style.label}
 											</span>
-
-											<span className="min-w-0 truncate text-zinc-200">
-												{describe(event)}
-											</span>
-										</li>
-									);
-								})}
-							</ol>
-						)}
-					</section>
-				</div>
+											<span className="text-ink">{describe(event)}</span>
+										</span>
+									</li>
+								);
+							})}
+						</ol>
+					)}
+				</section>
 			</div>
-
-			<section className="rounded-xl border border-zinc-800 bg-zinc-900/30">
-				<h2 className="border-b border-zinc-800 px-5 py-4 text-sm font-semibold">
-					The board since the bell
-				</h2>
-
-				<ul className="grid gap-x-8 gap-y-1 p-5 md:grid-cols-2">
-					{boardNow.map(({ token, pct, rugged }) => (
-						<li className="flex items-center gap-3 py-1.5" key={token.id}>
-							<TokenAvatar size={24} token={token} />
-
-							<span className="w-24 truncate text-sm font-medium text-zinc-200">
-								{token.symbol}
-							</span>
-
-							<HeatChip heat={token.heat} />
-
-							<span className="relative h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
-								<span
-									className={`absolute inset-y-0 left-0 rounded-full ${pct >= 0 ? "bg-emerald-400" : "bg-red-400"}`}
-									style={{ width: `${(Math.abs(pct) / biggestMove) * 100}%` }}
-								/>
-							</span>
-
-							<span
-								className={`w-20 text-right text-sm tabular-nums ${rugged ? "font-bold text-red-400" : pointsColor(pct)}`}
-							>
-								{rugged ? "RUGGED" : `${signed(pct)}%`}
-							</span>
-						</li>
-					))}
-				</ul>
-			</section>
 		</div>
 	);
 };
