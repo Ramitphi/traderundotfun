@@ -5,7 +5,10 @@ import {
 	protectedProcedure,
 	publicProcedure,
 } from "~/server/api/trpc";
-import { getLatestBlockhash } from "../../solana/transaction";
+import {
+	getLatestBlockhash,
+	getSignatureStatus,
+} from "../../solana/transaction";
 import { getWalletBalance } from "../../solana/wallet";
 
 export const walletRouter = createTRPCRouter({
@@ -25,4 +28,10 @@ export const walletRouter = createTRPCRouter({
 	getLatestBlockhash: protectedProcedure.query(async () => {
 		return await getLatestBlockhash();
 	}),
+
+	getSignatureStatus: protectedProcedure
+		.input(z.object({ signature: z.string().min(64).max(128) }))
+		.query(async ({ input }) => {
+			return await getSignatureStatus(input.signature);
+		}),
 });

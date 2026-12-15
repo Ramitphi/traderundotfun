@@ -168,6 +168,13 @@ export const Navbar = () => {
 					>
 						How it works
 					</Link>
+
+					<Link
+						className={`${TAB} ${pathname === "/transfer" ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"}`}
+						href="/transfer"
+					>
+						Transfer
+					</Link>
 				</div>
 
 				<Ticker />

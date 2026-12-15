@@ -33,7 +33,7 @@ const USER_REJECTED_MESSAGE =
 	/user rejected|rejected the request|user denied|user cancel/i;
 
 /** Wallets wrap rejections differently, so check the error and its causes. */
-const isUserRejection = (error: unknown): boolean => {
+export const isUserRejection = (error: unknown): boolean => {
 	let current: unknown = error;
 
 	for (let depth = 0; depth < 5 && current; depth++) {
