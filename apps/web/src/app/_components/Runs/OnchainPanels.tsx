@@ -541,15 +541,17 @@ export const PayoutBanner = ({
 
 	if (myOnchain.status === "SETTLED" && myOnchain.prizeLamports) {
 		return (
-			<p className="desk-panel border-accent text-accent mb-3 px-3 py-2 text-xs">
-				You won {solLabel(myOnchain.prizeLamports)} devnet SOL.{" "}
+			<p className="desk-panel border-accent bg-accent/10 text-accent mb-3 px-4 py-3 text-sm">
+				<span className="text-base font-bold">
+					🏆 You won {solLabel(myOnchain.prizeLamports)} devnet SOL.
+				</span>{" "}
 				{myOnchain.payoutSig ? (
 					<>
 						It was sent to your wallet by the traderun.fun program.{" "}
 						<TxLink label="Payout" signature={myOnchain.payoutSig} />
 					</>
 				) : (
-					"Claim it below."
+					"Claim it with the button below the scores."
 				)}
 			</p>
 		);
