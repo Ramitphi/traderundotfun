@@ -559,6 +559,8 @@ type TJourneyStage = {
 	/** What to do now, or what is happening, in one line. */
 	now: string;
 	done: boolean;
+	/** Passed without taking part (a spectator after the bell). */
+	skipped?: boolean;
 	/** The matching on-chain step, when this stage has one. */
 	chain?: { text: string; label: string; signature: string | null | undefined };
 };
@@ -607,10 +609,14 @@ export const SprintJourney = ({
 		},
 		{
 			label: paid ? "Lock in & pay" : "Lock in",
-			now: paid
-				? `Click Pay ${fee} devnet SOL & lock in, then approve in your wallet. Test money, no real value.`
-				: "Click Lock in squad. You can change it until the bell.",
-			done: lockedIn || (!drafting && !paid),
+			now:
+				!drafting && !lockedIn
+					? "You did not join this Sprint. Watch it here, or start a new one from the Runs page."
+					: paid
+						? `Click Pay ${fee} devnet SOL & lock in, then approve in your wallet. Test money, no real value.`
+						: "Click Lock in squad. You can change it until the bell.",
+			done: lockedIn || !drafting,
+			skipped: !drafting && !lockedIn,
 			chain: onchain
 				? {
 						text: paid
@@ -708,19 +714,21 @@ export const SprintJourney = ({
 						<li
 							aria-current={isCurrent ? "step" : undefined}
 							className={`border-line border-b px-3 py-2.5 sm:border-r ${
-								stage.done
-									? "bg-accent/5"
-									: isCurrent
-										? "bg-warn/10 shadow-[inset_0_3px_var(--color-warn)]"
-										: "opacity-60"
+								stage.skipped
+									? "opacity-60"
+									: stage.done
+										? "bg-accent/5"
+										: isCurrent
+											? "bg-warn/10 shadow-[inset_0_3px_var(--color-warn)]"
+											: "opacity-60"
 							}`}
 							key={stage.label}
 						>
 							<p
 								className={`font-mono text-[10px] font-semibold tracking-widest uppercase ${tone}`}
 							>
-								{stage.done ? "✓" : isCurrent ? "▶" : "○"} {index + 1}.{" "}
-								{stage.label}
+								{stage.skipped ? "–" : stage.done ? "✓" : isCurrent ? "▶" : "○"}{" "}
+								{index + 1}. {stage.label}
 							</p>
 
 							{isCurrent || stage.done ? (
