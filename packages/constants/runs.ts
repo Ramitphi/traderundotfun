@@ -1,4 +1,10 @@
-export const RUN_FORMATS = ["LOBBY", "DUEL", "DAILY", "PRACTICE"] as const;
+export const RUN_FORMATS = [
+  "LOBBY",
+  "SPRINT",
+  "DUEL",
+  "DAILY",
+  "PRACTICE",
+] as const;
 
 export type TRunFormat = (typeof RUN_FORMATS)[number];
 
@@ -27,6 +33,16 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
     label: "Lobby",
     tagline: "The main game. A new one starts every 30 minutes.",
     durationMinutes: 30,
+    tickSeconds: 60,
+    maxPlayers: 50,
+    minSquads: 6,
+  },
+  SPRINT: {
+    value: "SPRINT",
+    entryFeeUsd: 0,
+    label: "Sprint",
+    tagline: "Can't wait for the bell? Starts in 2 minutes, lasts 10.",
+    durationMinutes: 10,
     tickSeconds: 60,
     maxPlayers: 50,
     minSquads: 6,
@@ -118,3 +134,6 @@ export const RUN_REWARD_CONFIG = {
   prizePoolPercentage: 80,
   platformFeePercentage: 20,
 } as const;
+
+/** A Sprint's bell rings this long after someone starts it, so others can join. */
+export const SPRINT_DRAFT_MINUTES = 2;

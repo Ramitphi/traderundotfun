@@ -329,6 +329,10 @@ const RunsHome = () => {
 		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
 	});
 
+	const sprint = api.run.startSprint.useMutation({
+		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
+	});
+
 	const duel = api.run.createDuel.useMutation({
 		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
 	});
@@ -390,6 +394,31 @@ const RunsHome = () => {
 						{practice.error ? (
 							<p className="text-down mt-2 text-xs">{practice.error.message}</p>
 						) : null}
+
+						<div className="border-accent/30 mt-3.5 border-t pt-3">
+							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
+								Play live now · free
+							</p>
+
+							<p className="mt-1 mb-2.5 text-[15px] font-semibold">
+								Sprint: bell in 2 minutes, 10 minutes of live scoring
+							</p>
+
+							<button
+								className="desk-btn w-full disabled:cursor-wait"
+								disabled={sprint.isPending}
+								onClick={() => sprint.mutate()}
+								type="button"
+							>
+								{sprint.isPending
+									? "Opening a Sprint…"
+									: "▶ Start or join a Sprint"}
+							</button>
+
+							{sprint.error ? (
+								<p className="text-down mt-2 text-xs">{sprint.error.message}</p>
+							) : null}
+						</div>
 					</div>
 				</header>
 

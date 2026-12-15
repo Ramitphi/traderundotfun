@@ -15,7 +15,9 @@ import { api } from "~/trpc/react";
 import {
 	DevnetWallet,
 	EntryFeeBox,
+	FundsDialog,
 	PrizePoolBox,
+	SEAL_OVERHEAD_LAMPORTS,
 	SealStatus,
 } from "./OnchainPanels";
 import {
@@ -113,6 +115,10 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 	const sealSquad = useSealSquad();
 	const [sealing, setSealing] = useState(false);
 	const [sealError, setSealError] = useState<string | null>(null);
+	const [shortOf, setShortOf] = useState<{
+		need: bigint;
+		have: bigint;
+	} | null>(null);
 
 	const unsaved =
 		!state.mySquad ||
@@ -131,6 +137,21 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 		setSealError(null);
 
 		try {
+			// Check the balance first, so a short wallet gets an offer of free
+			// devnet SOL instead of a failed transaction in the wallet popup.
+			const paying = staked && !(state.myOnchain?.joined ?? false);
+			const need =
+				(paying ? BigInt(onchain.entryFeeLamports) : 0n) +
+				SEAL_OVERHEAD_LAMPORTS;
+			const balance = await utils.run.devnetBalance
+				.fetch(undefined, { staleTime: 0 })
+				.catch(() => null);
+
+			if (balance && BigInt(balance.lamports) < need) {
+				setShortOf({ need, have: BigInt(balance.lamports) });
+				return;
+			}
+
 			const seal = await sealSquad({
 				programId: onchain.programId,
 				runId: board.id,
@@ -555,6 +576,18 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 								needLamports={staked ? BigInt(onchain.entryFeeLamports) : 0n}
 							/>
 						</>
+					) : null}
+
+					{shortOf ? (
+						<FundsDialog
+							haveLamports={shortOf.have}
+							needLamports={shortOf.need}
+							onClose={() => setShortOf(null)}
+							onFunded={() => {
+								setShortOf(null);
+								void sealAndLock();
+							}}
+						/>
 					) : null}
 
 					{board.format === "DUEL" ? (
