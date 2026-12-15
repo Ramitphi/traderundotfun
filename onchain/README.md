@@ -21,15 +21,17 @@ The `trade_run` program (`programs/trade_run/src/lib.rs`, Anchor 0.32) holds:
 | 80/20 split: prizes at most 80% of the pool, the rest to the treasury | enforced on-chain |
 | Prize and refund payouts | on-chain (`claim_prize`, `refund`); only to the wallet that joined |
 | Cancelled Run refunds | on-chain (`cancel_run` + `refund`) |
+| A paid Run with fewer than 2 payers | either cancelled and refunded, or settled paying exactly the pool minus the fee back to its player: enforced on-chain |
 
 **This is not trustless.** The house key decides who won, because scoring needs CoinGecko prices. What the chain guarantees is custody, the 80/20 split, that squads were fixed before the bell, that boards were fixed when the Run opened, refunds, and that the reported result cannot be changed later without it showing. If the house never settles a Run, anyone can cancel it one day after it ends and every player gets their fee back.
 
 ### Product rules
 
 - **Each 30-minute Lobby slot has two Lobbies on the same theme and board:** a **free** one (points only, house squads fill the room, exactly as before) and a **paid** one (entry fee into the program, no bots). The free one is listed first. **The Daily and Duels are paid.** The Time Machine stays free and wallet-free.
+- **Sprints** (started from the Runs page; bell about 2 minutes later, 10 minutes long) are paid with a fixed **0.01 devnet SOL** when on-chain Runs are on. House squads still fill the room and compete for rank, but they hold no on-chain entry and are **never paid**: the pool goes only to paying players, ranked among themselves (winner takes the 80% with two, otherwise 50/30/20; **a lone payer gets the whole 80% back**), and 20% to the treasury. **Sprints are never cancelled.** The Sprint page shows an **On-chain timeline** (Run opened, squad paid and sealed, bell, result recorded, prize paid), each step linking to the explorer. If Solana cannot be reached, a Sprint opens free, as before.
 - Paid Lobbies and the Daily cost $5 (`entryFeeUsd` in `packages/constants`, per theme and per format), converted to devnet SOL once, at the SOL price when the Run is created, and fixed on chain for that Run. The fee shows as "0.025 devnet SOL, about $5" (the amount depends on the SOL price). A Duel's creator picks Free, 0.05 or 0.1 devnet SOL.
 - Paying is the lock-in: the wallet's `join_run` transaction pays the fee and seals the squad in one step. A paid player can change their squad until the bell with `update_squad`, which needs one wallet approval and costs no extra fee.
-- **No house bots in a paid Run.** With fewer than 2 paying players at the bell, the Run is cancelled on chain and every fee comes back automatically. The Run page says so before anyone pays, with the number who have paid so far.
+- **No house bots in a paid Lobby, Daily or Duel.** With fewer than 2 paying players at the bell, the Run is cancelled on chain and every fee comes back automatically. The Run page says so before anyone pays, with the number who have paid so far.
 - Of the pool, 80% goes to the winners: everything to the winner with 2 players, otherwise 50/30/20 to the top three. 20% goes to the treasury. The Prize pool box reads the pool from the Run account on Solana.
 - The house sends prizes and refunds itself, so a winner does not need to sign anything.
 - A new player can get 0.25 free devnet SOL from the house with one click when their wallet is low. This is a transfer from the house wallet, because the devnet RPC faucet is closed.
@@ -66,9 +68,10 @@ Paste the file's contents into Vercel as `ONCHAIN_HOUSE_SECRET`. Never paste it 
 export PATH=/opt/sol/solana-release/bin:$PATH
 # Devnet only accepts SBPF v3 programs (SIMD-0500), so that is the deployed build:
 cargo-build-sbf --tools-version v1.54 --arch v3 --manifest-path programs/trade_run/Cargo.toml
-# The unit tests run in LiteSVM 0.7, which cannot load v3, so they use a v1 build of the same source:
-cargo-build-sbf --tools-version v1.54 --arch v1 --manifest-path programs/trade_run/Cargo.toml --sbf-out-dir target/deploy-v1
-cargo test -p trade_run --test program   # 41 tests: every instruction and failure path
+# The unit tests run in LiteSVM 0.7, which cannot load v3, so they use a v1 build of the same source.
+# Build it with the older platform tools v1.52 (LiteSVM 0.7 cannot run v1.54's v1 output) and its own target dir:
+CARGO_TARGET_DIR=target/v1-tools152 cargo-build-sbf --tools-version v1.52 --arch v1 --manifest-path programs/trade_run/Cargo.toml --sbf-out-dir target/deploy-v1
+cargo test -p trade_run --test program   # 43 tests: every instruction and failure path
 ./scripts/e2e.sh                         # TypeScript client against a local Agave 4.5 validator (v3 build)
 DATABASE_URL=postgresql://... ./scripts/server-e2e.sh   # the game server against a local validator (throwaway database)
 ```
