@@ -12,6 +12,7 @@ import {
 	RUN_RULES,
 	RUN_THEME_CONFIG,
 	rankAt,
+	SPRINT_DRAFT_MINUTES,
 	scoreRun,
 	type TRunEvent,
 	type TRunFormat,
@@ -248,8 +249,9 @@ const createRun = async ({
 		},
 	});
 
-	// The Time Machine replays the past and stays off-chain.
-	if (format !== "PRACTICE") {
+	// The Time Machine replays the past and a Sprint is a free quick game:
+	// both stay off-chain.
+	if (format !== "PRACTICE" && format !== "SPRINT") {
 		await anchorOnchain(run.id, entryFeeLamports > 0n, ifStakeFails);
 	}
 
@@ -500,7 +502,7 @@ export const listRuns = async (viewerUserId: string | null) => {
 		where: {
 			endsAt: { gt: new Date(now - 2 * 60 * MINUTE_MS) },
 			OR: [
-				{ format: { in: ["LOBBY", "DAILY"] } },
+				{ format: { in: ["LOBBY", "SPRINT", "DAILY"] } },
 				// Duels are private: only the two players see theirs.
 				...(viewerUserId
 					? [
@@ -1269,6 +1271,54 @@ export const createDuel = async (user: TDbUser, stakeLamports = 0n) => {
 		startsAt: new Date(bell),
 		createdById: user.id,
 		entryFeeLamports: stakeLamports,
+	});
+
+	return { runId: run.id };
+};
+
+/**
+ * A free 10-minute Run anyone can start, so nobody waits up to 30 minutes for
+ * a Lobby bell. If a Sprint is still drafting with time to join, everyone is
+ * sent there instead, so players share a room and boards are not built on
+ * every click. House squads fill the room at the bell.
+ */
+export const startSprint = async () => {
+	const now = Date.now();
+
+	const open = await db.run.findFirst({
+		where: {
+			format: "SPRINT",
+			startsAt: { gt: new Date(now + 45_000) },
+		},
+		orderBy: { startsAt: "asc" },
+		select: { id: true },
+	});
+
+	if (open) return { runId: open.id };
+
+	const bell =
+		Math.ceil((now + SPRINT_DRAFT_MINUTES * MINUTE_MS) / MINUTE_MS) * MINUTE_MS;
+
+	const run = await createRun({
+		format: "SPRINT",
+		// The theme of the Lobby slot playing now, so a Sprint feels like it.
+		theme: lobbyThemeAt(now),
+		name: (theme) => `${RUN_THEME_CONFIG[theme].label} Sprint`,
+		startsAt: new Date(bell),
+		// One Sprint per bell minute, even if two people click at once.
+		slotKey: `SPRINT:${new Date(bell).toISOString().slice(0, 16)}`,
+	}).catch(async (error) => {
+		const taken =
+			error instanceof Prisma.PrismaClientKnownRequestError &&
+			error.code === "P2002";
+
+		if (!taken) throw error;
+
+		return db.run.findUniqueOrThrow({
+			where: {
+				slotKey: `SPRINT:${new Date(bell).toISOString().slice(0, 16)}`,
+			},
+		});
 	});
 
 	return { runId: run.id };

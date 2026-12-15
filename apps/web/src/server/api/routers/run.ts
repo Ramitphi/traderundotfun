@@ -31,6 +31,7 @@ import {
 	onchainAvailable,
 	playPractice,
 	RunError,
+	startSprint,
 	swapPick,
 	takeProfit,
 } from "../services/run.service";
@@ -217,6 +218,9 @@ export const runRouter = createTRPCRouter({
 		),
 
 	createPractice: publicProcedure.mutation(() => guard(() => createPractice())),
+
+	/** Opens (or joins) a free 10-minute Sprint whose bell rings in about 2 minutes. */
+	startSprint: publicProcedure.mutation(() => guard(() => startSprint())),
 
 	playPractice: publicProcedure
 		.input(joinRunInputSchema)

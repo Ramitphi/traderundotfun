@@ -133,7 +133,14 @@ export const Navbar = () => {
 		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
 	});
 
-	const onRuns = pathname.startsWith("/runs");
+	// A Time Machine Run lives under /runs too: light its own tab instead.
+	const runId = /^\/runs\/([^/?#]+)/.exec(pathname)?.[1];
+	const { data: openRun } = api.run.board.useQuery(
+		{ runId: runId ?? "" },
+		{ enabled: runId !== undefined, staleTime: 60_000 },
+	);
+	const onTimeMachine = runId !== undefined && openRun?.format === "PRACTICE";
+	const onRuns = pathname.startsWith("/runs") && !onTimeMachine;
 	const onLeaderboard = pathname.startsWith("/leaderboard");
 
 	return (
@@ -155,7 +162,7 @@ export const Navbar = () => {
 					</Link>
 
 					<button
-						className={`${TAB} text-dim hover:text-ink border-transparent disabled:cursor-wait`}
+						className={`${TAB} ${onTimeMachine ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"} disabled:cursor-wait`}
 						disabled={practice.isPending}
 						onClick={() => practice.mutate()}
 						type="button"

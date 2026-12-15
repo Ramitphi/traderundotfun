@@ -43,7 +43,7 @@ export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
 
 	const lamports = BigInt(balance.data.lamports);
 	// Room for the fee, the Entry account's rent and network fees.
-	const low = lamports < needLamports + 5_000_000n;
+	const low = lamports < needLamports + SEAL_OVERHEAD_LAMPORTS;
 
 	return (
 		<div className="border-line mt-2.5 border-t pt-2.5 text-xs">
@@ -88,6 +88,130 @@ export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
 					<TxLink label="View" signature={topUp.data.signature} />
 				</p>
 			) : null}
+		</div>
+	);
+};
+
+/** Network fees and the Entry account's rent, on top of any entry fee. */
+export const SEAL_OVERHEAD_LAMPORTS = 5_000_000n;
+
+/**
+ * Shown instead of the wallet popup when the wallet cannot cover the entry
+ * fee: one click gets free devnet SOL from the house, then the payment goes on.
+ */
+export const FundsDialog = ({
+	needLamports,
+	haveLamports,
+	onFunded,
+	onClose,
+}: {
+	needLamports: bigint;
+	haveLamports: bigint;
+	onFunded: () => void;
+	onClose: () => void;
+}) => {
+	const { address } = useTradeWallet();
+	const utils = api.useUtils();
+	const [waiting, setWaiting] = useState(false);
+	const [stillShort, setStillShort] = useState(false);
+
+	const topUp = api.run.topUp.useMutation();
+
+	const getSolAndPay = async () => {
+		setStillShort(false);
+
+		try {
+			await topUp.mutateAsync();
+		} catch {
+			return;
+		}
+
+		// The transfer is confirmed when the call returns, but RPC nodes can lag.
+		setWaiting(true);
+		for (let attempt = 0; attempt < 10; attempt++) {
+			const balance = await utils.run.devnetBalance
+				.fetch(undefined, { staleTime: 0 })
+				.catch(() => null);
+
+			if (balance && BigInt(balance.lamports) >= needLamports) {
+				setWaiting(false);
+				onFunded();
+				return;
+			}
+
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+		}
+		setWaiting(false);
+		setStillShort(true);
+	};
+
+	const busy = topUp.isPending || waiting;
+
+	return (
+		<div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
+			<dialog
+				aria-labelledby="funds-title"
+				className="desk-panel text-ink relative m-0 w-full max-w-sm p-5"
+				open
+			>
+				<h2 className="font-mono text-base font-bold" id="funds-title">
+					Your wallet needs devnet SOL
+				</h2>
+
+				<p className="text-dim mt-2 text-sm leading-relaxed">
+					Joining takes about{" "}
+					<b className="text-ink font-mono">{solLabel(needLamports)}</b> devnet
+					SOL (the entry fee plus network fees). Your wallet has{" "}
+					<b className="text-ink font-mono">{solLabel(haveLamports)}</b>. Devnet
+					SOL is free test money with no real value.
+				</p>
+
+				<button
+					className="desk-btn desk-btn-primary mt-4 min-h-10 w-full text-xs"
+					disabled={busy}
+					onClick={() => void getSolAndPay()}
+					type="button"
+				>
+					{topUp.isPending
+						? "Sending free devnet SOL…"
+						: waiting
+							? "Waiting for it to arrive…"
+							: "Get free devnet SOL & pay"}
+				</button>
+
+				{topUp.error || stillShort ? (
+					<p className="text-down mt-3 text-xs leading-relaxed">
+						{topUp.error
+							? topUp.error.message
+							: "The top-up was not enough for this Run."}{" "}
+						{address ? (
+							<a
+								className="text-accent underline underline-offset-2"
+								href="https://faucet.solana.com"
+								onClick={() => void navigator.clipboard?.writeText(address)}
+								rel="noreferrer"
+								target="_blank"
+							>
+								Open faucet.solana.com (your address is copied) ↗
+							</a>
+						) : null}
+					</p>
+				) : topUp.data ? (
+					<p className="text-accent mt-3 text-xs">
+						Sent {solLabel(topUp.data.lamports)} devnet SOL.{" "}
+						<TxLink label="View" signature={topUp.data.signature} />
+					</p>
+				) : null}
+
+				<button
+					className="text-dim hover:text-ink mt-3 w-full cursor-pointer text-center text-xs underline underline-offset-2"
+					disabled={busy}
+					onClick={onClose}
+					type="button"
+				>
+					Not now
+				</button>
+			</dialog>
 		</div>
 	);
 };

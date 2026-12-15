@@ -149,6 +149,8 @@ model Transaction {
 
 enum RunFormat {
   LOBBY
+  /// A free 10-minute Run anyone can start, so nobody waits for a Lobby bell.
+  SPRINT
   DUEL
   DAILY
   PRACTICE
