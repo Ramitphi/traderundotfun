@@ -9,7 +9,7 @@
 > 2. Press **Quick pick** for a ready squad (5 tokens, a Captain and a Short), then **Start the Time Machine**.
 > 3. Watch a hidden real hour of CoinGecko prices replay in 60 seconds, then see your rank and which hour it was.
 >
-> Then press **▶ Start or join a Sprint** for a live 10-minute game (sign in through Privy; if you have no Solana wallet, one is created for you). The full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
+> Then press **▶ Start or join a Sprint** for a live 10-minute game (sign in through Privy; if you have no Solana wallet, one is created for you). A Sprint costs 0.01 **devnet** SOL, which is test money: if your wallet has none, the page offers **Get free devnet SOL** in one click before you pay, and your wallet must be set to Solana devnet. The full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
 
 Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room over the next 30 minutes. The Time Machine and a free Lobby every half hour are played for points. Paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
 
@@ -21,7 +21,7 @@ Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the Coin
 | **Live: leaderboard, squad and match centre** | **Result: the replayed hour is revealed** |
 | ![Live Run with leaderboard, squad scores and match-centre feed](docs/screenshots/live.png) | ![Final result of a Time Machine replay](docs/screenshots/result.png) |
 
-Screenshots are of the real app on live CoinGecko data, taken on 15 December: a Time Machine game against house bots. They were taken without the on-chain settings, so the Runs page shows only the free Lobbies; on the live site a paid Lobby appears next to each free one.
+Screenshots are of the real app on live CoinGecko data, taken on 15 December: a Time Machine game against house bots. They were taken without the on-chain settings, so the Runs page shows only the free Lobbies; on the live site a paid Lobby appears next to each free one, and the home page now leads with the Sprint.
 
 ## How to play
 
