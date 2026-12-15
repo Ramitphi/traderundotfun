@@ -40,3 +40,28 @@ export const calculateTeamCreationFee = async () => {
 export const getTokensByIds = async (tokenIds: string[]) => {
 	return await fetchTokensByIds(tokenIds);
 };
+
+export const calculateSolFee = async (feeUsd: number) => {
+	if (!Number.isFinite(feeUsd) || feeUsd <= 0) {
+		throw new Error("Invalid Usd price: expected a finite positive number.");
+	}
+
+	const solUsdPrice = await fetchSolanaPrice();
+
+	if (!Number.isFinite(solUsdPrice) || solUsdPrice <= 0) {
+		throw new Error("Invalid SOL price: expected a finite positive number.");
+	}
+
+	const LAMPORTS_PER_SOL = 1_000_000_000;
+
+	const feeSol = feeUsd / solUsdPrice;
+
+	const lamports = Math.ceil(feeSol * LAMPORTS_PER_SOL);
+
+	return {
+		feeUsd,
+		lamports,
+		solUsdPrice,
+		feeSol,
+	};
+};

@@ -6,10 +6,13 @@ import {
 	type TRunPickInput,
 	validateSquad,
 } from "@coinclash/packages";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { api } from "~/trpc/react";
+import { useGenerateRunEntryQuote } from "../../_hooks/useGenerateRunEntryQuote";
+import { useRunEntryFee } from "../../_hooks/useRunEntryFee";
+import { useRunPayment } from "../../_hooks/useRunPayment";
 import {
 	ageLabel,
 	clock,
@@ -50,22 +53,46 @@ const BellCountdown = ({ startsAt }: { startsAt: Date }) => {
 const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 	const utils = api.useUtils();
 
+	const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
+
 	const { isConnected, connect } = useTradeWallet();
 
-	const isPractice = board.format === "PRACTICE";
-
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [paymentError, setPaymentError] = useState<string | null>(null);
+	const [paymentNeedsReview, setPaymentNeedsReview] = useState(false);
 	const [picks, setPicks] = useState<TRunPickInput[]>([]);
 	const [loadedSaved, setLoadedSaved] = useState(false);
 	const [savedAt, setSavedAt] = useState<number | null>(null);
 	const [copied, setCopied] = useState(false);
 
-	// Start from the squad already saved for this player, once.
+	const submitRef = useRef(false);
+	const paymentAttemptRef = useRef(false);
+	const { data, isLoading, isError } = useRunEntryFee(board.id);
+
+	const isPractice = board.format === "PRACTICE";
+
+	const hasJoined = Boolean(state.mySquad);
+
+	const { generateRunEntryQuote, isRunQuotePending } =
+		useGenerateRunEntryQuote();
+
+	const { executeRunPayment, isVerifying } = useRunPayment();
+
+	const isPaidRun = board.entryFeeUsd > 0 && !isPractice;
+
+	const requiresPayment = isPaidRun && !hasJoined;
+
+	/** A paid entry is registered from the squad that was paid for, and cannot change after. */
+	const isLocked = isPaidRun && hasJoined;
+
+	// Start from the squad already saved for this player, once. A locked squad
+	// always mirrors the server, so the board shows exactly what was paid for.
 	useEffect(() => {
-		if (loadedSaved || !state.mySquad) return;
+		if (!state.mySquad || (loadedSaved && !isLocked)) return;
 
 		setPicks(state.mySquad);
 		setLoadedSaved(true);
-	}, [state.mySquad, loadedSaved]);
+	}, [state.mySquad, loadedSaved, isLocked]);
 
 	const tokenById = useMemo(
 		() => new Map(board.tokens.map((token) => [token.id, token])),
@@ -100,7 +127,23 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 	const mutation = isPractice ? play : join;
 
+	const isProcessing =
+		isSubmitting || isRunQuotePending || isVerifying || mutation.isPending;
+
+	// Editing stays open until the player pays, and pauses while a payment is in flight.
+	const canEdit = !isLocked && !isProcessing;
+
+	const isSubmitDisabled =
+		isLocked ||
+		problem !== null ||
+		isProcessing ||
+		paymentNeedsReview ||
+		(requiresPayment && isConnected && (isLoading || isError || !data));
+
+	const submitError = paymentError ?? mutation.error?.message;
+
 	const add = (runTokenId: string) => {
+		if (!canEdit) return;
 		setSavedAt(null);
 		setPicks((current) =>
 			current.length >= RUN_RULES.squadSize ||
@@ -111,6 +154,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 	};
 
 	const remove = (runTokenId: string) => {
+		if (!canEdit) return;
 		setSavedAt(null);
 		setPicks((current) =>
 			current.filter((pick) => pick.runTokenId !== runTokenId),
@@ -119,6 +163,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 	/** Gives a token a role, taking it away from whichever token had it. Clicking again clears it. */
 	const setRole = (runTokenId: string, role: "CAPTAIN" | "SHORT") => {
+		if (!canEdit) return;
 		setSavedAt(null);
 		setPicks((current) => {
 			const already =
@@ -135,6 +180,8 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 	};
 
 	const quickPick = () => {
+		if (!canEdit) return;
+
 		const [squad] = draftBotSquads(
 			board.tokens.map(({ id, heat }) => ({ id, heat })),
 			1,
@@ -148,23 +195,121 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 		}
 	};
 
-	const submit = () => {
-		if (problem) return;
+	const submit = async () => {
+		if (
+			isLocked ||
+			problem ||
+			submitRef.current ||
+			isProcessing ||
+			paymentAttemptRef.current
+		) {
+			return;
+		}
 
-		if (isPractice) {
-			play.mutate({ runId: board.id, picks });
-		} else if (isConnected) {
-			join.mutate({ runId: board.id, picks });
-		} else {
-			connect();
+		submitRef.current = true;
+		setIsSubmitting(true);
+		setPaymentError(null);
+
+		try {
+			if (isPractice) {
+				await play.mutateAsync({
+					runId: board.id,
+					picks,
+				});
+
+				return;
+			}
+
+			if (!isConnected) {
+				connect();
+				return;
+			}
+
+			if (requiresPayment) {
+				if (isLoading || isError || !data) {
+					throw new Error("Entry fee is currently unavailable");
+				}
+
+				const { quote, signature } = await generateRunEntryQuote({
+					picks,
+					runId: board.id,
+				});
+
+				paymentAttemptRef.current = true;
+
+				const runEntryId = await executeRunPayment({
+					quote,
+					signature,
+				});
+
+				if (!runEntryId) {
+					throw new Error("Unable to confirm squad registration");
+				}
+
+				setSavedAt(Date.now());
+				setLoadedSaved(true);
+
+				await Promise.all([
+					utils.run.state.invalidate({
+						runId: board.id,
+					}),
+					utils.run.list.invalidate(),
+					utils.wallet.getBalance.invalidate(),
+				]);
+
+				const updatedState = await utils.run.state.fetch({
+					runId: board.id,
+				});
+
+				if (!updatedState.mySquad) {
+					throw new Error("Payment completed but squad refresh failed");
+				}
+
+				paymentAttemptRef.current = false;
+
+				return;
+			}
+
+			await join.mutateAsync({
+				runId: board.id,
+				picks,
+			});
+		} catch (error) {
+			const message =
+				error instanceof Error
+					? error.message
+					: "Something went wrong. Please try again.";
+
+			setPaymentError(message);
+
+			if (paymentAttemptRef.current) {
+				setPaymentNeedsReview(true);
+			}
+
+			console.error("Failed to lock in squad:", error);
+		} finally {
+			submitRef.current = false;
+			setIsSubmitting(false);
 		}
 	};
 
 	const copyLink = async () => {
 		await navigator.clipboard.writeText(window.location.href);
 		setCopied(true);
-		setTimeout(() => setCopied(false), 2000);
+
+		if (timerRef.current !== null) {
+			clearTimeout(timerRef.current);
+		}
+		timerRef.current = setTimeout(() => setCopied(false), 2000);
 	};
+
+	useEffect(() => {
+		return () => {
+			if (timerRef.current !== null) {
+				clearTimeout(timerRef.current);
+			}
+		};
+	}, []);
 
 	return (
 		<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
@@ -183,7 +328,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 				</p>
 
 				<div className="overflow-x-auto">
-					<table className="w-full min-w-[760px] text-left">
+					<table className="w-full min-w-190 text-left">
 						<thead>
 							<tr className="border-line border-b">
 								{(
@@ -274,14 +419,16 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 											<button
 												aria-label={`${selected ? "Remove" : "Add"} ${token.symbol}`}
 												className={`desk-btn min-h-7 w-24 px-0 ${selected ? "border-accent text-accent" : ""}`}
-												disabled={!selected && (full || tooHot)}
+												disabled={!canEdit || (!selected && (full || tooHot))}
 												onClick={() =>
 													selected ? remove(token.id) : add(token.id)
 												}
 												type="button"
 											>
 												{selected
-													? "✓ In squad"
+													? isLocked
+														? "✓ Locked"
+														: "✓ In squad"
 													: full
 														? "Squad full"
 														: tooHot
@@ -301,13 +448,20 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 				<div className="desk-head">
 					<h2>Your squad</h2>
 
-					<button
-						className="text-ink hover:text-accent cursor-pointer font-mono text-[11px] font-semibold tracking-wider uppercase underline underline-offset-2"
-						onClick={quickPick}
-						type="button"
-					>
-						Quick pick
-					</button>
+					{isLocked ? (
+						<span className="text-accent font-mono text-[11px] font-semibold tracking-wider uppercase">
+							Locked
+						</span>
+					) : (
+						<button
+							className="text-ink hover:text-accent cursor-pointer font-mono text-[11px] font-semibold tracking-wider uppercase underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+							disabled={!canEdit}
+							onClick={quickPick}
+							type="button"
+						>
+							Quick pick
+						</button>
+					)}
 				</div>
 
 				<div className="border-line border-b px-3 py-3.5">
@@ -403,6 +557,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 													: "border-short bg-short hover:border-short text-[#1a071a] hover:text-[#1a071a]"
 												: "text-dim"
 										}`}
+										disabled={!canEdit}
 										key={role}
 										onClick={() => setRole(token.id, role)}
 										title={title}
@@ -412,14 +567,17 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 									</button>
 								))}
 
-								<button
-									aria-label={`Remove ${token.symbol}`}
-									className="text-dim hover:text-down cursor-pointer px-1 text-lg"
-									onClick={() => remove(token.id)}
-									type="button"
-								>
-									×
-								</button>
+								{isLocked ? null : (
+									<button
+										aria-label={`Remove ${token.symbol}`}
+										className="text-dim hover:text-down cursor-pointer px-1 text-lg disabled:cursor-not-allowed disabled:opacity-50"
+										disabled={!canEdit}
+										onClick={() => remove(token.id)}
+										type="button"
+									>
+										×
+									</button>
+								)}
 							</li>
 						);
 					})}
@@ -439,28 +597,84 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						</div>
 					) : null}
 
+					{!isPractice && (
+						<div className="border-accent bg-accent/2 mb-3 rounded-md border px-3 py-3">
+							<div className="flex items-center justify-between">
+								<span className="desk-label">Entry fee</span>
+
+								<div className="text-right">
+									{isLocked ? (
+										<span className="text-accent font-mono text-xs">
+											Paid · you're in
+										</span>
+									) : hasJoined ? (
+										<span className="text-accent font-mono text-xs">
+											Squad update is free
+										</span>
+									) : !requiresPayment ? (
+										<span className="text-accent font-mono text-xs">
+											Free entry
+										</span>
+									) : isLoading ? (
+										<span className="text-mute animate-pulse text-xs">
+											Calculating...
+										</span>
+									) : isError || !data ? (
+										<span className="text-down text-xs">Fee unavailable</span>
+									) : (
+										<>
+											<p className="text-accent font-mono text-lg font-semibold tabular-nums">
+												{data.feeSol.toFixed(9)} SOL
+											</p>
+
+											<p className="text-mute font-mono text-xs">
+												= ${data.feeUsd.toFixed(2)} USD
+											</p>
+										</>
+									)}
+								</div>
+							</div>
+						</div>
+					)}
+
 					<button
 						className="desk-btn desk-btn-primary min-h-10 w-full text-xs"
-						disabled={problem !== null || mutation.isPending}
+						disabled={isSubmitDisabled}
 						onClick={submit}
 						type="button"
 					>
-						{mutation.isPending
-							? "Locking in…"
-							: problem
-								? problem
-								: isPractice
-									? "Start the Time Machine"
-									: !isConnected
-										? "Connect wallet to lock in"
-										: state.mySquad
-											? "Update squad"
-											: "Lock in squad"}
+						{isRunQuotePending
+							? "Generating payment quote…"
+							: isVerifying
+								? "Verifying payment…"
+								: isProcessing
+									? requiresPayment
+										? "Processing payment…"
+										: "Locking in…"
+									: isLocked
+										? "Joined · squad locked"
+										: paymentNeedsReview
+											? "Payment needs review"
+											: problem
+												? problem
+												: isPractice
+													? "Start the Time Machine"
+													: !isConnected
+														? requiresPayment
+															? "Connect wallet to join"
+															: "Connect wallet to lock in"
+														: hasJoined
+															? "Update squad"
+															: requiresPayment
+																? "Pay & Join Contest"
+																: "Lock in squad"}
 					</button>
 
-					{mutation.error ? (
-						<p className="text-down mt-2 text-center text-xs">
-							{mutation.error.message}
+					{submitError ? (
+						<p className="text-down mt-2 text-center text-xs">{submitError}</p>
+					) : isLocked ? (
+						<p className="text-accent mt-2 text-center text-xs">
+							You're in. Your squad is locked for this contest.
 						</p>
 					) : savedAt ? (
 						<p className="text-accent mt-2 text-center text-xs">
@@ -470,7 +684,9 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						<p className="text-mute mt-2 text-center text-[11px]">
 							{isPractice
 								? "You play against nine house squads. No wallet needed."
-								: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
+								: requiresPayment
+									? "Build and edit your squad freely. You only pay when you join, and it locks once payment is confirmed."
+									: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
 						</p>
 					)}
 

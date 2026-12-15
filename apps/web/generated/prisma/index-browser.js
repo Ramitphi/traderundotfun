@@ -200,6 +200,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
 exports.Prisma.RunScalarFieldEnum = {
   id: 'id',
   format: 'format',
+  entryFeeUsd: 'entryFeeUsd',
   theme: 'theme',
   name: 'name',
   slotKey: 'slotKey',
@@ -261,6 +262,20 @@ exports.Prisma.RunPickScalarFieldEnum = {
   fromTick: 'fromTick',
   toTick: 'toTick',
   endReason: 'endReason'
+};
+
+exports.Prisma.RunPaymentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  runId: 'runId',
+  runEntryId: 'runEntryId',
+  amountUsd: 'amountUsd',
+  lamports: 'lamports',
+  signature: 'signature',
+  status: 'status',
+  confirmationTimeStamp: 'confirmationTimeStamp',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -362,7 +377,8 @@ exports.Prisma.ModelName = {
   Run: 'Run',
   RunToken: 'RunToken',
   RunEntry: 'RunEntry',
-  RunPick: 'RunPick'
+  RunPick: 'RunPick',
+  RunPayment: 'RunPayment'
 };
 
 /**

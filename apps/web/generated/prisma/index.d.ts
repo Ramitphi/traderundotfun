@@ -69,6 +69,11 @@ export type RunEntry = $Result.DefaultSelection<Prisma.$RunEntryPayload>
  * 
  */
 export type RunPick = $Result.DefaultSelection<Prisma.$RunPickPayload>
+/**
+ * Model RunPayment
+ * 
+ */
+export type RunPayment = $Result.DefaultSelection<Prisma.$RunPaymentPayload>
 
 /**
  * Enums
@@ -428,6 +433,16 @@ export class PrismaClient<
     * ```
     */
   get runPick(): Prisma.RunPickDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.runPayment`: Exposes CRUD operations for the **RunPayment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RunPayments
+    * const runPayments = await prisma.runPayment.findMany()
+    * ```
+    */
+  get runPayment(): Prisma.RunPaymentDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -879,7 +894,8 @@ export namespace Prisma {
     Run: 'Run',
     RunToken: 'RunToken',
     RunEntry: 'RunEntry',
-    RunPick: 'RunPick'
+    RunPick: 'RunPick',
+    RunPayment: 'RunPayment'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -898,7 +914,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "team" | "teamPick" | "contest" | "contestToken" | "contestEntry" | "transaction" | "run" | "runToken" | "runEntry" | "runPick"
+      modelProps: "user" | "team" | "teamPick" | "contest" | "contestToken" | "contestEntry" | "transaction" | "run" | "runToken" | "runEntry" | "runPick" | "runPayment"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1716,6 +1732,80 @@ export namespace Prisma {
           }
         }
       }
+      RunPayment: {
+        payload: Prisma.$RunPaymentPayload<ExtArgs>
+        fields: Prisma.RunPaymentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RunPaymentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RunPaymentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          findFirst: {
+            args: Prisma.RunPaymentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RunPaymentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          findMany: {
+            args: Prisma.RunPaymentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>[]
+          }
+          create: {
+            args: Prisma.RunPaymentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          createMany: {
+            args: Prisma.RunPaymentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RunPaymentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>[]
+          }
+          delete: {
+            args: Prisma.RunPaymentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          update: {
+            args: Prisma.RunPaymentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          deleteMany: {
+            args: Prisma.RunPaymentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RunPaymentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RunPaymentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>[]
+          }
+          upsert: {
+            args: Prisma.RunPaymentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RunPaymentPayload>
+          }
+          aggregate: {
+            args: Prisma.RunPaymentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRunPayment>
+          }
+          groupBy: {
+            args: Prisma.RunPaymentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RunPaymentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RunPaymentCountArgs<ExtArgs>
+            result: $Utils.Optional<RunPaymentCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1823,6 +1913,7 @@ export namespace Prisma {
     runToken?: RunTokenOmit
     runEntry?: RunEntryOmit
     runPick?: RunPickOmit
+    runPayment?: RunPaymentOmit
   }
 
   /* Types for Logging */
@@ -1906,6 +1997,7 @@ export namespace Prisma {
     teams: number
     transactions: number
     runEntries: number
+    runPayments: number
     createdRuns: number
   }
 
@@ -1913,6 +2005,7 @@ export namespace Prisma {
     teams?: boolean | UserCountOutputTypeCountTeamsArgs
     transactions?: boolean | UserCountOutputTypeCountTransactionsArgs
     runEntries?: boolean | UserCountOutputTypeCountRunEntriesArgs
+    runPayments?: boolean | UserCountOutputTypeCountRunPaymentsArgs
     createdRuns?: boolean | UserCountOutputTypeCountCreatedRunsArgs
   }
 
@@ -1946,6 +2039,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountRunEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RunEntryWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountRunPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RunPaymentWhereInput
   }
 
   /**
@@ -2041,11 +2141,13 @@ export namespace Prisma {
    */
 
   export type RunCountOutputType = {
+    payments: number
     tokens: number
     entries: number
   }
 
   export type RunCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payments?: boolean | RunCountOutputTypeCountPaymentsArgs
     tokens?: boolean | RunCountOutputTypeCountTokensArgs
     entries?: boolean | RunCountOutputTypeCountEntriesArgs
   }
@@ -2059,6 +2161,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the RunCountOutputType
      */
     select?: RunCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * RunCountOutputType without action
+   */
+  export type RunCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RunPaymentWhereInput
   }
 
   /**
@@ -2333,6 +2442,7 @@ export namespace Prisma {
     teams?: boolean | User$teamsArgs<ExtArgs>
     transactions?: boolean | User$transactionsArgs<ExtArgs>
     runEntries?: boolean | User$runEntriesArgs<ExtArgs>
+    runPayments?: boolean | User$runPaymentsArgs<ExtArgs>
     createdRuns?: boolean | User$createdRunsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -2375,6 +2485,7 @@ export namespace Prisma {
     teams?: boolean | User$teamsArgs<ExtArgs>
     transactions?: boolean | User$transactionsArgs<ExtArgs>
     runEntries?: boolean | User$runEntriesArgs<ExtArgs>
+    runPayments?: boolean | User$runPaymentsArgs<ExtArgs>
     createdRuns?: boolean | User$createdRunsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -2387,6 +2498,7 @@ export namespace Prisma {
       teams: Prisma.$TeamPayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
       runEntries: Prisma.$RunEntryPayload<ExtArgs>[]
+      runPayments: Prisma.$RunPaymentPayload<ExtArgs>[]
       createdRuns: Prisma.$RunPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -2795,6 +2907,7 @@ export namespace Prisma {
     teams<T extends User$teamsArgs<ExtArgs> = {}>(args?: Subset<T, User$teamsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends User$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, User$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     runEntries<T extends User$runEntriesArgs<ExtArgs> = {}>(args?: Subset<T, User$runEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    runPayments<T extends User$runPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, User$runPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     createdRuns<T extends User$createdRunsArgs<ExtArgs> = {}>(args?: Subset<T, User$createdRunsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3290,6 +3403,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RunEntryScalarFieldEnum | RunEntryScalarFieldEnum[]
+  }
+
+  /**
+   * User.runPayments
+   */
+  export type User$runPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    where?: RunPaymentWhereInput
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    cursor?: RunPaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RunPaymentScalarFieldEnum | RunPaymentScalarFieldEnum[]
   }
 
   /**
@@ -10202,12 +10339,14 @@ export namespace Prisma {
   }
 
   export type RunAvgAggregateOutputType = {
+    entryFeeUsd: Decimal | null
     tickSeconds: number | null
     maxPlayers: number | null
     heatBudget: number | null
   }
 
   export type RunSumAggregateOutputType = {
+    entryFeeUsd: Decimal | null
     tickSeconds: number | null
     maxPlayers: number | null
     heatBudget: number | null
@@ -10216,6 +10355,7 @@ export namespace Prisma {
   export type RunMinAggregateOutputType = {
     id: string | null
     format: $Enums.RunFormat | null
+    entryFeeUsd: Decimal | null
     theme: $Enums.RunTheme | null
     name: string | null
     slotKey: string | null
@@ -10236,6 +10376,7 @@ export namespace Prisma {
   export type RunMaxAggregateOutputType = {
     id: string | null
     format: $Enums.RunFormat | null
+    entryFeeUsd: Decimal | null
     theme: $Enums.RunTheme | null
     name: string | null
     slotKey: string | null
@@ -10256,6 +10397,7 @@ export namespace Prisma {
   export type RunCountAggregateOutputType = {
     id: number
     format: number
+    entryFeeUsd: number
     theme: number
     name: number
     slotKey: number
@@ -10277,12 +10419,14 @@ export namespace Prisma {
 
 
   export type RunAvgAggregateInputType = {
+    entryFeeUsd?: true
     tickSeconds?: true
     maxPlayers?: true
     heatBudget?: true
   }
 
   export type RunSumAggregateInputType = {
+    entryFeeUsd?: true
     tickSeconds?: true
     maxPlayers?: true
     heatBudget?: true
@@ -10291,6 +10435,7 @@ export namespace Prisma {
   export type RunMinAggregateInputType = {
     id?: true
     format?: true
+    entryFeeUsd?: true
     theme?: true
     name?: true
     slotKey?: true
@@ -10311,6 +10456,7 @@ export namespace Prisma {
   export type RunMaxAggregateInputType = {
     id?: true
     format?: true
+    entryFeeUsd?: true
     theme?: true
     name?: true
     slotKey?: true
@@ -10331,6 +10477,7 @@ export namespace Prisma {
   export type RunCountAggregateInputType = {
     id?: true
     format?: true
+    entryFeeUsd?: true
     theme?: true
     name?: true
     slotKey?: true
@@ -10439,6 +10586,7 @@ export namespace Prisma {
   export type RunGroupByOutputType = {
     id: string
     format: $Enums.RunFormat
+    entryFeeUsd: Decimal
     theme: $Enums.RunTheme
     name: string
     slotKey: string | null
@@ -10479,6 +10627,7 @@ export namespace Prisma {
   export type RunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    entryFeeUsd?: boolean
     theme?: boolean
     name?: boolean
     slotKey?: boolean
@@ -10496,6 +10645,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
+    payments?: boolean | Run$paymentsArgs<ExtArgs>
     tokens?: boolean | Run$tokensArgs<ExtArgs>
     entries?: boolean | Run$entriesArgs<ExtArgs>
     _count?: boolean | RunCountOutputTypeDefaultArgs<ExtArgs>
@@ -10504,6 +10654,7 @@ export namespace Prisma {
   export type RunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    entryFeeUsd?: boolean
     theme?: boolean
     name?: boolean
     slotKey?: boolean
@@ -10526,6 +10677,7 @@ export namespace Prisma {
   export type RunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     format?: boolean
+    entryFeeUsd?: boolean
     theme?: boolean
     name?: boolean
     slotKey?: boolean
@@ -10548,6 +10700,7 @@ export namespace Prisma {
   export type RunSelectScalar = {
     id?: boolean
     format?: boolean
+    entryFeeUsd?: boolean
     theme?: boolean
     name?: boolean
     slotKey?: boolean
@@ -10566,9 +10719,10 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "theme" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
+  export type RunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "format" | "entryFeeUsd" | "theme" | "name" | "slotKey" | "draftOpensAt" | "startsAt" | "endsAt" | "tickSeconds" | "maxPlayers" | "heatBudget" | "dataSource" | "createdById" | "botsFilledAt" | "settledAt" | "finalState" | "createdAt" | "updatedAt", ExtArgs["result"]["run"]>
   export type RunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | Run$createdByArgs<ExtArgs>
+    payments?: boolean | Run$paymentsArgs<ExtArgs>
     tokens?: boolean | Run$tokensArgs<ExtArgs>
     entries?: boolean | Run$entriesArgs<ExtArgs>
     _count?: boolean | RunCountOutputTypeDefaultArgs<ExtArgs>
@@ -10584,12 +10738,14 @@ export namespace Prisma {
     name: "Run"
     objects: {
       createdBy: Prisma.$UserPayload<ExtArgs> | null
+      payments: Prisma.$RunPaymentPayload<ExtArgs>[]
       tokens: Prisma.$RunTokenPayload<ExtArgs>[]
       entries: Prisma.$RunEntryPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       format: $Enums.RunFormat
+      entryFeeUsd: Prisma.Decimal
       /**
        * Which kind of board this Run has.
        */
@@ -11016,6 +11172,7 @@ export namespace Prisma {
   export interface Prisma__RunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     createdBy<T extends Run$createdByArgs<ExtArgs> = {}>(args?: Subset<T, Run$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    payments<T extends Run$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Run$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tokens<T extends Run$tokensArgs<ExtArgs> = {}>(args?: Subset<T, Run$tokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     entries<T extends Run$entriesArgs<ExtArgs> = {}>(args?: Subset<T, Run$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -11049,6 +11206,7 @@ export namespace Prisma {
   interface RunFieldRefs {
     readonly id: FieldRef<"Run", 'String'>
     readonly format: FieldRef<"Run", 'RunFormat'>
+    readonly entryFeeUsd: FieldRef<"Run", 'Decimal'>
     readonly theme: FieldRef<"Run", 'RunTheme'>
     readonly name: FieldRef<"Run", 'String'>
     readonly slotKey: FieldRef<"Run", 'String'>
@@ -11477,6 +11635,30 @@ export namespace Prisma {
      */
     include?: UserInclude<ExtArgs> | null
     where?: UserWhereInput
+  }
+
+  /**
+   * Run.payments
+   */
+  export type Run$paymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    where?: RunPaymentWhereInput
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    cursor?: RunPaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RunPaymentScalarFieldEnum | RunPaymentScalarFieldEnum[]
   }
 
   /**
@@ -13118,6 +13300,7 @@ export namespace Prisma {
     run?: boolean | RunDefaultArgs<ExtArgs>
     user?: boolean | RunEntry$userArgs<ExtArgs>
     picks?: boolean | RunEntry$picksArgs<ExtArgs>
+    payment?: boolean | RunEntry$paymentArgs<ExtArgs>
     _count?: boolean | RunEntryCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["runEntry"]>
 
@@ -13166,6 +13349,7 @@ export namespace Prisma {
     run?: boolean | RunDefaultArgs<ExtArgs>
     user?: boolean | RunEntry$userArgs<ExtArgs>
     picks?: boolean | RunEntry$picksArgs<ExtArgs>
+    payment?: boolean | RunEntry$paymentArgs<ExtArgs>
     _count?: boolean | RunEntryCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type RunEntryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13183,6 +13367,7 @@ export namespace Prisma {
       run: Prisma.$RunPayload<ExtArgs>
       user: Prisma.$UserPayload<ExtArgs> | null
       picks: Prisma.$RunPickPayload<ExtArgs>[]
+      payment: Prisma.$RunPaymentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -13591,6 +13776,7 @@ export namespace Prisma {
     run<T extends RunDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RunDefaultArgs<ExtArgs>>): Prisma__RunClient<$Result.GetResult<Prisma.$RunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     user<T extends RunEntry$userArgs<ExtArgs> = {}>(args?: Subset<T, RunEntry$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     picks<T extends RunEntry$picksArgs<ExtArgs> = {}>(args?: Subset<T, RunEntry$picksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPickPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    payment<T extends RunEntry$paymentArgs<ExtArgs> = {}>(args?: Subset<T, RunEntry$paymentArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14065,6 +14251,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RunPickScalarFieldEnum | RunPickScalarFieldEnum[]
+  }
+
+  /**
+   * RunEntry.payment
+   */
+  export type RunEntry$paymentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    where?: RunPaymentWhereInput
   }
 
   /**
@@ -15240,6 +15445,1215 @@ export namespace Prisma {
 
 
   /**
+   * Model RunPayment
+   */
+
+  export type AggregateRunPayment = {
+    _count: RunPaymentCountAggregateOutputType | null
+    _avg: RunPaymentAvgAggregateOutputType | null
+    _sum: RunPaymentSumAggregateOutputType | null
+    _min: RunPaymentMinAggregateOutputType | null
+    _max: RunPaymentMaxAggregateOutputType | null
+  }
+
+  export type RunPaymentAvgAggregateOutputType = {
+    amountUsd: Decimal | null
+    lamports: number | null
+  }
+
+  export type RunPaymentSumAggregateOutputType = {
+    amountUsd: Decimal | null
+    lamports: bigint | null
+  }
+
+  export type RunPaymentMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    runId: string | null
+    runEntryId: string | null
+    amountUsd: Decimal | null
+    lamports: bigint | null
+    signature: string | null
+    status: $Enums.TransactionStatus | null
+    confirmationTimeStamp: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RunPaymentMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    runId: string | null
+    runEntryId: string | null
+    amountUsd: Decimal | null
+    lamports: bigint | null
+    signature: string | null
+    status: $Enums.TransactionStatus | null
+    confirmationTimeStamp: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RunPaymentCountAggregateOutputType = {
+    id: number
+    userId: number
+    runId: number
+    runEntryId: number
+    amountUsd: number
+    lamports: number
+    signature: number
+    status: number
+    confirmationTimeStamp: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type RunPaymentAvgAggregateInputType = {
+    amountUsd?: true
+    lamports?: true
+  }
+
+  export type RunPaymentSumAggregateInputType = {
+    amountUsd?: true
+    lamports?: true
+  }
+
+  export type RunPaymentMinAggregateInputType = {
+    id?: true
+    userId?: true
+    runId?: true
+    runEntryId?: true
+    amountUsd?: true
+    lamports?: true
+    signature?: true
+    status?: true
+    confirmationTimeStamp?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RunPaymentMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    runId?: true
+    runEntryId?: true
+    amountUsd?: true
+    lamports?: true
+    signature?: true
+    status?: true
+    confirmationTimeStamp?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RunPaymentCountAggregateInputType = {
+    id?: true
+    userId?: true
+    runId?: true
+    runEntryId?: true
+    amountUsd?: true
+    lamports?: true
+    signature?: true
+    status?: true
+    confirmationTimeStamp?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type RunPaymentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RunPayment to aggregate.
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RunPayments to fetch.
+     */
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RunPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RunPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RunPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RunPayments
+    **/
+    _count?: true | RunPaymentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RunPaymentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RunPaymentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RunPaymentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RunPaymentMaxAggregateInputType
+  }
+
+  export type GetRunPaymentAggregateType<T extends RunPaymentAggregateArgs> = {
+        [P in keyof T & keyof AggregateRunPayment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRunPayment[P]>
+      : GetScalarType<T[P], AggregateRunPayment[P]>
+  }
+
+
+
+
+  export type RunPaymentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RunPaymentWhereInput
+    orderBy?: RunPaymentOrderByWithAggregationInput | RunPaymentOrderByWithAggregationInput[]
+    by: RunPaymentScalarFieldEnum[] | RunPaymentScalarFieldEnum
+    having?: RunPaymentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RunPaymentCountAggregateInputType | true
+    _avg?: RunPaymentAvgAggregateInputType
+    _sum?: RunPaymentSumAggregateInputType
+    _min?: RunPaymentMinAggregateInputType
+    _max?: RunPaymentMaxAggregateInputType
+  }
+
+  export type RunPaymentGroupByOutputType = {
+    id: string
+    userId: string
+    runId: string
+    runEntryId: string | null
+    amountUsd: Decimal
+    lamports: bigint
+    signature: string
+    status: $Enums.TransactionStatus
+    confirmationTimeStamp: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: RunPaymentCountAggregateOutputType | null
+    _avg: RunPaymentAvgAggregateOutputType | null
+    _sum: RunPaymentSumAggregateOutputType | null
+    _min: RunPaymentMinAggregateOutputType | null
+    _max: RunPaymentMaxAggregateOutputType | null
+  }
+
+  type GetRunPaymentGroupByPayload<T extends RunPaymentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RunPaymentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RunPaymentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RunPaymentGroupByOutputType[P]>
+            : GetScalarType<T[P], RunPaymentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RunPaymentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    runId?: boolean
+    runEntryId?: boolean
+    amountUsd?: boolean
+    lamports?: boolean
+    signature?: boolean
+    status?: boolean
+    confirmationTimeStamp?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }, ExtArgs["result"]["runPayment"]>
+
+  export type RunPaymentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    runId?: boolean
+    runEntryId?: boolean
+    amountUsd?: boolean
+    lamports?: boolean
+    signature?: boolean
+    status?: boolean
+    confirmationTimeStamp?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }, ExtArgs["result"]["runPayment"]>
+
+  export type RunPaymentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    runId?: boolean
+    runEntryId?: boolean
+    amountUsd?: boolean
+    lamports?: boolean
+    signature?: boolean
+    status?: boolean
+    confirmationTimeStamp?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }, ExtArgs["result"]["runPayment"]>
+
+  export type RunPaymentSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    runId?: boolean
+    runEntryId?: boolean
+    amountUsd?: boolean
+    lamports?: boolean
+    signature?: boolean
+    status?: boolean
+    confirmationTimeStamp?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type RunPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "runId" | "runEntryId" | "amountUsd" | "lamports" | "signature" | "status" | "confirmationTimeStamp" | "createdAt" | "updatedAt", ExtArgs["result"]["runPayment"]>
+  export type RunPaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }
+  export type RunPaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }
+  export type RunPaymentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    run?: boolean | RunDefaultArgs<ExtArgs>
+    runEntry?: boolean | RunPayment$runEntryArgs<ExtArgs>
+  }
+
+  export type $RunPaymentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RunPayment"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      run: Prisma.$RunPayload<ExtArgs>
+      runEntry: Prisma.$RunEntryPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      runId: string
+      runEntryId: string | null
+      amountUsd: Prisma.Decimal
+      lamports: bigint
+      signature: string
+      status: $Enums.TransactionStatus
+      confirmationTimeStamp: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["runPayment"]>
+    composites: {}
+  }
+
+  type RunPaymentGetPayload<S extends boolean | null | undefined | RunPaymentDefaultArgs> = $Result.GetResult<Prisma.$RunPaymentPayload, S>
+
+  type RunPaymentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RunPaymentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RunPaymentCountAggregateInputType | true
+    }
+
+  export interface RunPaymentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RunPayment'], meta: { name: 'RunPayment' } }
+    /**
+     * Find zero or one RunPayment that matches the filter.
+     * @param {RunPaymentFindUniqueArgs} args - Arguments to find a RunPayment
+     * @example
+     * // Get one RunPayment
+     * const runPayment = await prisma.runPayment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RunPaymentFindUniqueArgs>(args: SelectSubset<T, RunPaymentFindUniqueArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RunPayment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RunPaymentFindUniqueOrThrowArgs} args - Arguments to find a RunPayment
+     * @example
+     * // Get one RunPayment
+     * const runPayment = await prisma.runPayment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RunPaymentFindUniqueOrThrowArgs>(args: SelectSubset<T, RunPaymentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RunPayment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentFindFirstArgs} args - Arguments to find a RunPayment
+     * @example
+     * // Get one RunPayment
+     * const runPayment = await prisma.runPayment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RunPaymentFindFirstArgs>(args?: SelectSubset<T, RunPaymentFindFirstArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RunPayment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentFindFirstOrThrowArgs} args - Arguments to find a RunPayment
+     * @example
+     * // Get one RunPayment
+     * const runPayment = await prisma.runPayment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RunPaymentFindFirstOrThrowArgs>(args?: SelectSubset<T, RunPaymentFindFirstOrThrowArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RunPayments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RunPayments
+     * const runPayments = await prisma.runPayment.findMany()
+     * 
+     * // Get first 10 RunPayments
+     * const runPayments = await prisma.runPayment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const runPaymentWithIdOnly = await prisma.runPayment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RunPaymentFindManyArgs>(args?: SelectSubset<T, RunPaymentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RunPayment.
+     * @param {RunPaymentCreateArgs} args - Arguments to create a RunPayment.
+     * @example
+     * // Create one RunPayment
+     * const RunPayment = await prisma.runPayment.create({
+     *   data: {
+     *     // ... data to create a RunPayment
+     *   }
+     * })
+     * 
+     */
+    create<T extends RunPaymentCreateArgs>(args: SelectSubset<T, RunPaymentCreateArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RunPayments.
+     * @param {RunPaymentCreateManyArgs} args - Arguments to create many RunPayments.
+     * @example
+     * // Create many RunPayments
+     * const runPayment = await prisma.runPayment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RunPaymentCreateManyArgs>(args?: SelectSubset<T, RunPaymentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RunPayments and returns the data saved in the database.
+     * @param {RunPaymentCreateManyAndReturnArgs} args - Arguments to create many RunPayments.
+     * @example
+     * // Create many RunPayments
+     * const runPayment = await prisma.runPayment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RunPayments and only return the `id`
+     * const runPaymentWithIdOnly = await prisma.runPayment.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RunPaymentCreateManyAndReturnArgs>(args?: SelectSubset<T, RunPaymentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RunPayment.
+     * @param {RunPaymentDeleteArgs} args - Arguments to delete one RunPayment.
+     * @example
+     * // Delete one RunPayment
+     * const RunPayment = await prisma.runPayment.delete({
+     *   where: {
+     *     // ... filter to delete one RunPayment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RunPaymentDeleteArgs>(args: SelectSubset<T, RunPaymentDeleteArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RunPayment.
+     * @param {RunPaymentUpdateArgs} args - Arguments to update one RunPayment.
+     * @example
+     * // Update one RunPayment
+     * const runPayment = await prisma.runPayment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RunPaymentUpdateArgs>(args: SelectSubset<T, RunPaymentUpdateArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RunPayments.
+     * @param {RunPaymentDeleteManyArgs} args - Arguments to filter RunPayments to delete.
+     * @example
+     * // Delete a few RunPayments
+     * const { count } = await prisma.runPayment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RunPaymentDeleteManyArgs>(args?: SelectSubset<T, RunPaymentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RunPayments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RunPayments
+     * const runPayment = await prisma.runPayment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RunPaymentUpdateManyArgs>(args: SelectSubset<T, RunPaymentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RunPayments and returns the data updated in the database.
+     * @param {RunPaymentUpdateManyAndReturnArgs} args - Arguments to update many RunPayments.
+     * @example
+     * // Update many RunPayments
+     * const runPayment = await prisma.runPayment.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RunPayments and only return the `id`
+     * const runPaymentWithIdOnly = await prisma.runPayment.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RunPaymentUpdateManyAndReturnArgs>(args: SelectSubset<T, RunPaymentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RunPayment.
+     * @param {RunPaymentUpsertArgs} args - Arguments to update or create a RunPayment.
+     * @example
+     * // Update or create a RunPayment
+     * const runPayment = await prisma.runPayment.upsert({
+     *   create: {
+     *     // ... data to create a RunPayment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RunPayment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RunPaymentUpsertArgs>(args: SelectSubset<T, RunPaymentUpsertArgs<ExtArgs>>): Prisma__RunPaymentClient<$Result.GetResult<Prisma.$RunPaymentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RunPayments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentCountArgs} args - Arguments to filter RunPayments to count.
+     * @example
+     * // Count the number of RunPayments
+     * const count = await prisma.runPayment.count({
+     *   where: {
+     *     // ... the filter for the RunPayments we want to count
+     *   }
+     * })
+    **/
+    count<T extends RunPaymentCountArgs>(
+      args?: Subset<T, RunPaymentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RunPaymentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RunPayment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RunPaymentAggregateArgs>(args: Subset<T, RunPaymentAggregateArgs>): Prisma.PrismaPromise<GetRunPaymentAggregateType<T>>
+
+    /**
+     * Group by RunPayment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RunPaymentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RunPaymentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RunPaymentGroupByArgs['orderBy'] }
+        : { orderBy?: RunPaymentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RunPaymentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRunPaymentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RunPayment model
+   */
+  readonly fields: RunPaymentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RunPayment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RunPaymentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    run<T extends RunDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RunDefaultArgs<ExtArgs>>): Prisma__RunClient<$Result.GetResult<Prisma.$RunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    runEntry<T extends RunPayment$runEntryArgs<ExtArgs> = {}>(args?: Subset<T, RunPayment$runEntryArgs<ExtArgs>>): Prisma__RunEntryClient<$Result.GetResult<Prisma.$RunEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RunPayment model
+   */
+  interface RunPaymentFieldRefs {
+    readonly id: FieldRef<"RunPayment", 'String'>
+    readonly userId: FieldRef<"RunPayment", 'String'>
+    readonly runId: FieldRef<"RunPayment", 'String'>
+    readonly runEntryId: FieldRef<"RunPayment", 'String'>
+    readonly amountUsd: FieldRef<"RunPayment", 'Decimal'>
+    readonly lamports: FieldRef<"RunPayment", 'BigInt'>
+    readonly signature: FieldRef<"RunPayment", 'String'>
+    readonly status: FieldRef<"RunPayment", 'TransactionStatus'>
+    readonly confirmationTimeStamp: FieldRef<"RunPayment", 'DateTime'>
+    readonly createdAt: FieldRef<"RunPayment", 'DateTime'>
+    readonly updatedAt: FieldRef<"RunPayment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RunPayment findUnique
+   */
+  export type RunPaymentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RunPayment to fetch.
+     */
+    where: RunPaymentWhereUniqueInput
+  }
+
+  /**
+   * RunPayment findUniqueOrThrow
+   */
+  export type RunPaymentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RunPayment to fetch.
+     */
+    where: RunPaymentWhereUniqueInput
+  }
+
+  /**
+   * RunPayment findFirst
+   */
+  export type RunPaymentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RunPayment to fetch.
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RunPayments to fetch.
+     */
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RunPayments.
+     */
+    cursor?: RunPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RunPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RunPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RunPayments.
+     */
+    distinct?: RunPaymentScalarFieldEnum | RunPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RunPayment findFirstOrThrow
+   */
+  export type RunPaymentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RunPayment to fetch.
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RunPayments to fetch.
+     */
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RunPayments.
+     */
+    cursor?: RunPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RunPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RunPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RunPayments.
+     */
+    distinct?: RunPaymentScalarFieldEnum | RunPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RunPayment findMany
+   */
+  export type RunPaymentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RunPayments to fetch.
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RunPayments to fetch.
+     */
+    orderBy?: RunPaymentOrderByWithRelationInput | RunPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RunPayments.
+     */
+    cursor?: RunPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RunPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RunPayments.
+     */
+    skip?: number
+    distinct?: RunPaymentScalarFieldEnum | RunPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RunPayment create
+   */
+  export type RunPaymentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RunPayment.
+     */
+    data: XOR<RunPaymentCreateInput, RunPaymentUncheckedCreateInput>
+  }
+
+  /**
+   * RunPayment createMany
+   */
+  export type RunPaymentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RunPayments.
+     */
+    data: RunPaymentCreateManyInput | RunPaymentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RunPayment createManyAndReturn
+   */
+  export type RunPaymentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * The data used to create many RunPayments.
+     */
+    data: RunPaymentCreateManyInput | RunPaymentCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RunPayment update
+   */
+  export type RunPaymentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RunPayment.
+     */
+    data: XOR<RunPaymentUpdateInput, RunPaymentUncheckedUpdateInput>
+    /**
+     * Choose, which RunPayment to update.
+     */
+    where: RunPaymentWhereUniqueInput
+  }
+
+  /**
+   * RunPayment updateMany
+   */
+  export type RunPaymentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RunPayments.
+     */
+    data: XOR<RunPaymentUpdateManyMutationInput, RunPaymentUncheckedUpdateManyInput>
+    /**
+     * Filter which RunPayments to update
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * Limit how many RunPayments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RunPayment updateManyAndReturn
+   */
+  export type RunPaymentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * The data used to update RunPayments.
+     */
+    data: XOR<RunPaymentUpdateManyMutationInput, RunPaymentUncheckedUpdateManyInput>
+    /**
+     * Filter which RunPayments to update
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * Limit how many RunPayments to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RunPayment upsert
+   */
+  export type RunPaymentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RunPayment to update in case it exists.
+     */
+    where: RunPaymentWhereUniqueInput
+    /**
+     * In case the RunPayment found by the `where` argument doesn't exist, create a new RunPayment with this data.
+     */
+    create: XOR<RunPaymentCreateInput, RunPaymentUncheckedCreateInput>
+    /**
+     * In case the RunPayment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RunPaymentUpdateInput, RunPaymentUncheckedUpdateInput>
+  }
+
+  /**
+   * RunPayment delete
+   */
+  export type RunPaymentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+    /**
+     * Filter which RunPayment to delete.
+     */
+    where: RunPaymentWhereUniqueInput
+  }
+
+  /**
+   * RunPayment deleteMany
+   */
+  export type RunPaymentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RunPayments to delete
+     */
+    where?: RunPaymentWhereInput
+    /**
+     * Limit how many RunPayments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RunPayment.runEntry
+   */
+  export type RunPayment$runEntryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunEntry
+     */
+    select?: RunEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunEntry
+     */
+    omit?: RunEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunEntryInclude<ExtArgs> | null
+    where?: RunEntryWhereInput
+  }
+
+  /**
+   * RunPayment without action
+   */
+  export type RunPaymentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RunPayment
+     */
+    select?: RunPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RunPayment
+     */
+    omit?: RunPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RunPaymentInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -15353,6 +16767,7 @@ export namespace Prisma {
   export const RunScalarFieldEnum: {
     id: 'id',
     format: 'format',
+    entryFeeUsd: 'entryFeeUsd',
     theme: 'theme',
     name: 'name',
     slotKey: 'slotKey',
@@ -15426,6 +16841,23 @@ export namespace Prisma {
   };
 
   export type RunPickScalarFieldEnum = (typeof RunPickScalarFieldEnum)[keyof typeof RunPickScalarFieldEnum]
+
+
+  export const RunPaymentScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    runId: 'runId',
+    runEntryId: 'runEntryId',
+    amountUsd: 'amountUsd',
+    lamports: 'lamports',
+    signature: 'signature',
+    status: 'status',
+    confirmationTimeStamp: 'confirmationTimeStamp',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type RunPaymentScalarFieldEnum = (typeof RunPaymentScalarFieldEnum)[keyof typeof RunPaymentScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -15723,6 +17155,7 @@ export namespace Prisma {
     teams?: TeamListRelationFilter
     transactions?: TransactionListRelationFilter
     runEntries?: RunEntryListRelationFilter
+    runPayments?: RunPaymentListRelationFilter
     createdRuns?: RunListRelationFilter
   }
 
@@ -15738,6 +17171,7 @@ export namespace Prisma {
     teams?: TeamOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
     runEntries?: RunEntryOrderByRelationAggregateInput
+    runPayments?: RunPaymentOrderByRelationAggregateInput
     createdRuns?: RunOrderByRelationAggregateInput
   }
 
@@ -15756,6 +17190,7 @@ export namespace Prisma {
     teams?: TeamListRelationFilter
     transactions?: TransactionListRelationFilter
     runEntries?: RunEntryListRelationFilter
+    runPayments?: RunPaymentListRelationFilter
     createdRuns?: RunListRelationFilter
   }, "id" | "privyId" | "walletAddress" | "userName" | "email">
 
@@ -16238,6 +17673,7 @@ export namespace Prisma {
     NOT?: RunWhereInput | RunWhereInput[]
     id?: StringFilter<"Run"> | string
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    entryFeeUsd?: DecimalFilter<"Run"> | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     slotKey?: StringNullableFilter<"Run"> | string | null
@@ -16255,6 +17691,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Run"> | Date | string
     updatedAt?: DateTimeFilter<"Run"> | Date | string
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    payments?: RunPaymentListRelationFilter
     tokens?: RunTokenListRelationFilter
     entries?: RunEntryListRelationFilter
   }
@@ -16262,6 +17699,7 @@ export namespace Prisma {
   export type RunOrderByWithRelationInput = {
     id?: SortOrder
     format?: SortOrder
+    entryFeeUsd?: SortOrder
     theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrderInput | SortOrder
@@ -16279,6 +17717,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     createdBy?: UserOrderByWithRelationInput
+    payments?: RunPaymentOrderByRelationAggregateInput
     tokens?: RunTokenOrderByRelationAggregateInput
     entries?: RunEntryOrderByRelationAggregateInput
   }
@@ -16290,6 +17729,7 @@ export namespace Prisma {
     OR?: RunWhereInput[]
     NOT?: RunWhereInput | RunWhereInput[]
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    entryFeeUsd?: DecimalFilter<"Run"> | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     draftOpensAt?: DateTimeFilter<"Run"> | Date | string
@@ -16306,6 +17746,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Run"> | Date | string
     updatedAt?: DateTimeFilter<"Run"> | Date | string
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    payments?: RunPaymentListRelationFilter
     tokens?: RunTokenListRelationFilter
     entries?: RunEntryListRelationFilter
   }, "id" | "slotKey">
@@ -16313,6 +17754,7 @@ export namespace Prisma {
   export type RunOrderByWithAggregationInput = {
     id?: SortOrder
     format?: SortOrder
+    entryFeeUsd?: SortOrder
     theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrderInput | SortOrder
@@ -16342,6 +17784,7 @@ export namespace Prisma {
     NOT?: RunScalarWhereWithAggregatesInput | RunScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Run"> | string
     format?: EnumRunFormatWithAggregatesFilter<"Run"> | $Enums.RunFormat
+    entryFeeUsd?: DecimalWithAggregatesFilter<"Run"> | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeWithAggregatesFilter<"Run"> | $Enums.RunTheme
     name?: StringWithAggregatesFilter<"Run"> | string
     slotKey?: StringNullableWithAggregatesFilter<"Run"> | string | null
@@ -16507,6 +17950,7 @@ export namespace Prisma {
     run?: XOR<RunScalarRelationFilter, RunWhereInput>
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     picks?: RunPickListRelationFilter
+    payment?: XOR<RunPaymentNullableScalarRelationFilter, RunPaymentWhereInput> | null
   }
 
   export type RunEntryOrderByWithRelationInput = {
@@ -16522,6 +17966,7 @@ export namespace Prisma {
     run?: RunOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
     picks?: RunPickOrderByRelationAggregateInput
+    payment?: RunPaymentOrderByWithRelationInput
   }
 
   export type RunEntryWhereUniqueInput = Prisma.AtLeast<{
@@ -16541,6 +17986,7 @@ export namespace Prisma {
     run?: XOR<RunScalarRelationFilter, RunWhereInput>
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     picks?: RunPickListRelationFilter
+    payment?: XOR<RunPaymentNullableScalarRelationFilter, RunPaymentWhereInput> | null
   }, "id" | "runId_userId">
 
   export type RunEntryOrderByWithAggregationInput = {
@@ -16650,6 +18096,99 @@ export namespace Prisma {
     endReason?: EnumRunPickEndNullableWithAggregatesFilter<"RunPick"> | $Enums.RunPickEnd | null
   }
 
+  export type RunPaymentWhereInput = {
+    AND?: RunPaymentWhereInput | RunPaymentWhereInput[]
+    OR?: RunPaymentWhereInput[]
+    NOT?: RunPaymentWhereInput | RunPaymentWhereInput[]
+    id?: StringFilter<"RunPayment"> | string
+    userId?: StringFilter<"RunPayment"> | string
+    runId?: StringFilter<"RunPayment"> | string
+    runEntryId?: StringNullableFilter<"RunPayment"> | string | null
+    amountUsd?: DecimalFilter<"RunPayment"> | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFilter<"RunPayment"> | bigint | number
+    signature?: StringFilter<"RunPayment"> | string
+    status?: EnumTransactionStatusFilter<"RunPayment"> | $Enums.TransactionStatus
+    confirmationTimeStamp?: DateTimeNullableFilter<"RunPayment"> | Date | string | null
+    createdAt?: DateTimeFilter<"RunPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RunPayment"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    run?: XOR<RunScalarRelationFilter, RunWhereInput>
+    runEntry?: XOR<RunEntryNullableScalarRelationFilter, RunEntryWhereInput> | null
+  }
+
+  export type RunPaymentOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    runId?: SortOrder
+    runEntryId?: SortOrderInput | SortOrder
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+    signature?: SortOrder
+    status?: SortOrder
+    confirmationTimeStamp?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    run?: RunOrderByWithRelationInput
+    runEntry?: RunEntryOrderByWithRelationInput
+  }
+
+  export type RunPaymentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    runEntryId?: string
+    signature?: string
+    AND?: RunPaymentWhereInput | RunPaymentWhereInput[]
+    OR?: RunPaymentWhereInput[]
+    NOT?: RunPaymentWhereInput | RunPaymentWhereInput[]
+    userId?: StringFilter<"RunPayment"> | string
+    runId?: StringFilter<"RunPayment"> | string
+    amountUsd?: DecimalFilter<"RunPayment"> | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFilter<"RunPayment"> | bigint | number
+    status?: EnumTransactionStatusFilter<"RunPayment"> | $Enums.TransactionStatus
+    confirmationTimeStamp?: DateTimeNullableFilter<"RunPayment"> | Date | string | null
+    createdAt?: DateTimeFilter<"RunPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RunPayment"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    run?: XOR<RunScalarRelationFilter, RunWhereInput>
+    runEntry?: XOR<RunEntryNullableScalarRelationFilter, RunEntryWhereInput> | null
+  }, "id" | "runEntryId" | "signature">
+
+  export type RunPaymentOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    runId?: SortOrder
+    runEntryId?: SortOrderInput | SortOrder
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+    signature?: SortOrder
+    status?: SortOrder
+    confirmationTimeStamp?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: RunPaymentCountOrderByAggregateInput
+    _avg?: RunPaymentAvgOrderByAggregateInput
+    _max?: RunPaymentMaxOrderByAggregateInput
+    _min?: RunPaymentMinOrderByAggregateInput
+    _sum?: RunPaymentSumOrderByAggregateInput
+  }
+
+  export type RunPaymentScalarWhereWithAggregatesInput = {
+    AND?: RunPaymentScalarWhereWithAggregatesInput | RunPaymentScalarWhereWithAggregatesInput[]
+    OR?: RunPaymentScalarWhereWithAggregatesInput[]
+    NOT?: RunPaymentScalarWhereWithAggregatesInput | RunPaymentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RunPayment"> | string
+    userId?: StringWithAggregatesFilter<"RunPayment"> | string
+    runId?: StringWithAggregatesFilter<"RunPayment"> | string
+    runEntryId?: StringNullableWithAggregatesFilter<"RunPayment"> | string | null
+    amountUsd?: DecimalWithAggregatesFilter<"RunPayment"> | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntWithAggregatesFilter<"RunPayment"> | bigint | number
+    signature?: StringWithAggregatesFilter<"RunPayment"> | string
+    status?: EnumTransactionStatusWithAggregatesFilter<"RunPayment"> | $Enums.TransactionStatus
+    confirmationTimeStamp?: DateTimeNullableWithAggregatesFilter<"RunPayment"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RunPayment"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"RunPayment"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     privyId: string
@@ -16662,6 +18201,7 @@ export namespace Prisma {
     teams?: TeamCreateNestedManyWithoutUserInput
     transactions?: TransactionCreateNestedManyWithoutUserInput
     runEntries?: RunEntryCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentCreateNestedManyWithoutUserInput
     createdRuns?: RunCreateNestedManyWithoutCreatedByInput
   }
 
@@ -16677,6 +18217,7 @@ export namespace Prisma {
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
     runEntries?: RunEntryUncheckedCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentUncheckedCreateNestedManyWithoutUserInput
     createdRuns?: RunUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -16692,6 +18233,7 @@ export namespace Prisma {
     teams?: TeamUpdateManyWithoutUserNestedInput
     transactions?: TransactionUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUpdateManyWithoutUserNestedInput
     createdRuns?: RunUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -16707,6 +18249,7 @@ export namespace Prisma {
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUncheckedUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUncheckedUpdateManyWithoutUserNestedInput
     createdRuns?: RunUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -17214,6 +18757,7 @@ export namespace Prisma {
   export type RunCreateInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -17230,6 +18774,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
+    payments?: RunPaymentCreateNestedManyWithoutRunInput
     tokens?: RunTokenCreateNestedManyWithoutRunInput
     entries?: RunEntryCreateNestedManyWithoutRunInput
   }
@@ -17237,6 +18782,7 @@ export namespace Prisma {
   export type RunUncheckedCreateInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -17253,6 +18799,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    payments?: RunPaymentUncheckedCreateNestedManyWithoutRunInput
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
     entries?: RunEntryUncheckedCreateNestedManyWithoutRunInput
   }
@@ -17260,6 +18807,7 @@ export namespace Prisma {
   export type RunUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17276,6 +18824,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
+    payments?: RunPaymentUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUpdateManyWithoutRunNestedInput
     entries?: RunEntryUpdateManyWithoutRunNestedInput
   }
@@ -17283,6 +18832,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17299,6 +18849,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: RunPaymentUncheckedUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
     entries?: RunEntryUncheckedUpdateManyWithoutRunNestedInput
   }
@@ -17306,6 +18857,7 @@ export namespace Prisma {
   export type RunCreateManyInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -17327,6 +18879,7 @@ export namespace Prisma {
   export type RunUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17347,6 +18900,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17533,6 +19087,7 @@ export namespace Prisma {
     run: RunCreateNestedOneWithoutEntriesInput
     user?: UserCreateNestedOneWithoutRunEntriesInput
     picks?: RunPickCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryUncheckedCreateInput = {
@@ -17546,6 +19101,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentUncheckedCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryUpdateInput = {
@@ -17559,6 +19115,7 @@ export namespace Prisma {
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
     user?: UserUpdateOneWithoutRunEntriesNestedInput
     picks?: RunPickUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateInput = {
@@ -17572,6 +19129,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUncheckedUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryCreateManyInput = {
@@ -17683,6 +19241,101 @@ export namespace Prisma {
     endReason?: NullableEnumRunPickEndFieldUpdateOperationsInput | $Enums.RunPickEnd | null
   }
 
+  export type RunPaymentCreateInput = {
+    id?: string
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutRunPaymentsInput
+    run: RunCreateNestedOneWithoutPaymentsInput
+    runEntry?: RunEntryCreateNestedOneWithoutPaymentInput
+  }
+
+  export type RunPaymentUncheckedCreateInput = {
+    id?: string
+    userId: string
+    runId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RunPaymentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutRunPaymentsNestedInput
+    run?: RunUpdateOneRequiredWithoutPaymentsNestedInput
+    runEntry?: RunEntryUpdateOneWithoutPaymentNestedInput
+  }
+
+  export type RunPaymentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RunPaymentCreateManyInput = {
+    id?: string
+    userId: string
+    runId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RunPaymentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RunPaymentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -17742,6 +19395,12 @@ export namespace Prisma {
     none?: RunEntryWhereInput
   }
 
+  export type RunPaymentListRelationFilter = {
+    every?: RunPaymentWhereInput
+    some?: RunPaymentWhereInput
+    none?: RunPaymentWhereInput
+  }
+
   export type RunListRelationFilter = {
     every?: RunWhereInput
     some?: RunWhereInput
@@ -17762,6 +19421,10 @@ export namespace Prisma {
   }
 
   export type RunEntryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RunPaymentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -18344,6 +20007,17 @@ export namespace Prisma {
     not?: NestedEnumRunFormatFilter<$PrismaModel> | $Enums.RunFormat
   }
 
+  export type DecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
   export type EnumRunThemeFilter<$PrismaModel = never> = {
     equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
     in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
@@ -18392,6 +20066,7 @@ export namespace Prisma {
   export type RunCountOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    entryFeeUsd?: SortOrder
     theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
@@ -18411,6 +20086,7 @@ export namespace Prisma {
   }
 
   export type RunAvgOrderByAggregateInput = {
+    entryFeeUsd?: SortOrder
     tickSeconds?: SortOrder
     maxPlayers?: SortOrder
     heatBudget?: SortOrder
@@ -18419,6 +20095,7 @@ export namespace Prisma {
   export type RunMaxOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    entryFeeUsd?: SortOrder
     theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
@@ -18439,6 +20116,7 @@ export namespace Prisma {
   export type RunMinOrderByAggregateInput = {
     id?: SortOrder
     format?: SortOrder
+    entryFeeUsd?: SortOrder
     theme?: SortOrder
     name?: SortOrder
     slotKey?: SortOrder
@@ -18457,6 +20135,7 @@ export namespace Prisma {
   }
 
   export type RunSumOrderByAggregateInput = {
+    entryFeeUsd?: SortOrder
     tickSeconds?: SortOrder
     maxPlayers?: SortOrder
     heatBudget?: SortOrder
@@ -18470,6 +20149,22 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRunFormatFilter<$PrismaModel>
     _max?: NestedEnumRunFormatFilter<$PrismaModel>
+  }
+
+  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
   }
 
   export type EnumRunThemeWithAggregatesFilter<$PrismaModel = never> = {
@@ -18703,6 +20398,11 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type RunPaymentNullableScalarRelationFilter = {
+    is?: RunPaymentWhereInput | null
+    isNot?: RunPaymentWhereInput | null
+  }
+
   export type RunEntryRunIdUserIdCompoundUniqueInput = {
     runId: string
     userId: string
@@ -18867,6 +20567,63 @@ export namespace Prisma {
     _max?: NestedEnumRunPickEndNullableFilter<$PrismaModel>
   }
 
+  export type RunEntryNullableScalarRelationFilter = {
+    is?: RunEntryWhereInput | null
+    isNot?: RunEntryWhereInput | null
+  }
+
+  export type RunPaymentCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    runId?: SortOrder
+    runEntryId?: SortOrder
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+    signature?: SortOrder
+    status?: SortOrder
+    confirmationTimeStamp?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RunPaymentAvgOrderByAggregateInput = {
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+  }
+
+  export type RunPaymentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    runId?: SortOrder
+    runEntryId?: SortOrder
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+    signature?: SortOrder
+    status?: SortOrder
+    confirmationTimeStamp?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RunPaymentMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    runId?: SortOrder
+    runEntryId?: SortOrder
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+    signature?: SortOrder
+    status?: SortOrder
+    confirmationTimeStamp?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RunPaymentSumOrderByAggregateInput = {
+    amountUsd?: SortOrder
+    lamports?: SortOrder
+  }
+
   export type TeamCreateNestedManyWithoutUserInput = {
     create?: XOR<TeamCreateWithoutUserInput, TeamUncheckedCreateWithoutUserInput> | TeamCreateWithoutUserInput[] | TeamUncheckedCreateWithoutUserInput[]
     connectOrCreate?: TeamCreateOrConnectWithoutUserInput | TeamCreateOrConnectWithoutUserInput[]
@@ -18886,6 +20643,13 @@ export namespace Prisma {
     connectOrCreate?: RunEntryCreateOrConnectWithoutUserInput | RunEntryCreateOrConnectWithoutUserInput[]
     createMany?: RunEntryCreateManyUserInputEnvelope
     connect?: RunEntryWhereUniqueInput | RunEntryWhereUniqueInput[]
+  }
+
+  export type RunPaymentCreateNestedManyWithoutUserInput = {
+    create?: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput> | RunPaymentCreateWithoutUserInput[] | RunPaymentUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutUserInput | RunPaymentCreateOrConnectWithoutUserInput[]
+    createMany?: RunPaymentCreateManyUserInputEnvelope
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
   }
 
   export type RunCreateNestedManyWithoutCreatedByInput = {
@@ -18914,6 +20678,13 @@ export namespace Prisma {
     connectOrCreate?: RunEntryCreateOrConnectWithoutUserInput | RunEntryCreateOrConnectWithoutUserInput[]
     createMany?: RunEntryCreateManyUserInputEnvelope
     connect?: RunEntryWhereUniqueInput | RunEntryWhereUniqueInput[]
+  }
+
+  export type RunPaymentUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput> | RunPaymentCreateWithoutUserInput[] | RunPaymentUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutUserInput | RunPaymentCreateOrConnectWithoutUserInput[]
+    createMany?: RunPaymentCreateManyUserInputEnvelope
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
   }
 
   export type RunUncheckedCreateNestedManyWithoutCreatedByInput = {
@@ -18977,6 +20748,20 @@ export namespace Prisma {
     deleteMany?: RunEntryScalarWhereInput | RunEntryScalarWhereInput[]
   }
 
+  export type RunPaymentUpdateManyWithoutUserNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput> | RunPaymentCreateWithoutUserInput[] | RunPaymentUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutUserInput | RunPaymentCreateOrConnectWithoutUserInput[]
+    upsert?: RunPaymentUpsertWithWhereUniqueWithoutUserInput | RunPaymentUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: RunPaymentCreateManyUserInputEnvelope
+    set?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    disconnect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    delete?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    update?: RunPaymentUpdateWithWhereUniqueWithoutUserInput | RunPaymentUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: RunPaymentUpdateManyWithWhereWithoutUserInput | RunPaymentUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
+  }
+
   export type RunUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<RunCreateWithoutCreatedByInput, RunUncheckedCreateWithoutCreatedByInput> | RunCreateWithoutCreatedByInput[] | RunUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: RunCreateOrConnectWithoutCreatedByInput | RunCreateOrConnectWithoutCreatedByInput[]
@@ -19031,6 +20816,20 @@ export namespace Prisma {
     update?: RunEntryUpdateWithWhereUniqueWithoutUserInput | RunEntryUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: RunEntryUpdateManyWithWhereWithoutUserInput | RunEntryUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: RunEntryScalarWhereInput | RunEntryScalarWhereInput[]
+  }
+
+  export type RunPaymentUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput> | RunPaymentCreateWithoutUserInput[] | RunPaymentUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutUserInput | RunPaymentCreateOrConnectWithoutUserInput[]
+    upsert?: RunPaymentUpsertWithWhereUniqueWithoutUserInput | RunPaymentUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: RunPaymentCreateManyUserInputEnvelope
+    set?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    disconnect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    delete?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    update?: RunPaymentUpdateWithWhereUniqueWithoutUserInput | RunPaymentUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: RunPaymentUpdateManyWithWhereWithoutUserInput | RunPaymentUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
   }
 
   export type RunUncheckedUpdateManyWithoutCreatedByNestedInput = {
@@ -19404,6 +21203,13 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type RunPaymentCreateNestedManyWithoutRunInput = {
+    create?: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput> | RunPaymentCreateWithoutRunInput[] | RunPaymentUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunInput | RunPaymentCreateOrConnectWithoutRunInput[]
+    createMany?: RunPaymentCreateManyRunInputEnvelope
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+  }
+
   export type RunTokenCreateNestedManyWithoutRunInput = {
     create?: XOR<RunTokenCreateWithoutRunInput, RunTokenUncheckedCreateWithoutRunInput> | RunTokenCreateWithoutRunInput[] | RunTokenUncheckedCreateWithoutRunInput[]
     connectOrCreate?: RunTokenCreateOrConnectWithoutRunInput | RunTokenCreateOrConnectWithoutRunInput[]
@@ -19416,6 +21222,13 @@ export namespace Prisma {
     connectOrCreate?: RunEntryCreateOrConnectWithoutRunInput | RunEntryCreateOrConnectWithoutRunInput[]
     createMany?: RunEntryCreateManyRunInputEnvelope
     connect?: RunEntryWhereUniqueInput | RunEntryWhereUniqueInput[]
+  }
+
+  export type RunPaymentUncheckedCreateNestedManyWithoutRunInput = {
+    create?: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput> | RunPaymentCreateWithoutRunInput[] | RunPaymentUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunInput | RunPaymentCreateOrConnectWithoutRunInput[]
+    createMany?: RunPaymentCreateManyRunInputEnvelope
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
   }
 
   export type RunTokenUncheckedCreateNestedManyWithoutRunInput = {
@@ -19436,6 +21249,14 @@ export namespace Prisma {
     set?: $Enums.RunFormat
   }
 
+  export type DecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
+  }
+
   export type EnumRunThemeFieldUpdateOperationsInput = {
     set?: $Enums.RunTheme
   }
@@ -19448,6 +21269,20 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreatedRunsInput, UserUpdateWithoutCreatedRunsInput>, UserUncheckedUpdateWithoutCreatedRunsInput>
+  }
+
+  export type RunPaymentUpdateManyWithoutRunNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput> | RunPaymentCreateWithoutRunInput[] | RunPaymentUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunInput | RunPaymentCreateOrConnectWithoutRunInput[]
+    upsert?: RunPaymentUpsertWithWhereUniqueWithoutRunInput | RunPaymentUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: RunPaymentCreateManyRunInputEnvelope
+    set?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    disconnect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    delete?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    update?: RunPaymentUpdateWithWhereUniqueWithoutRunInput | RunPaymentUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: RunPaymentUpdateManyWithWhereWithoutRunInput | RunPaymentUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
   }
 
   export type RunTokenUpdateManyWithoutRunNestedInput = {
@@ -19476,6 +21311,20 @@ export namespace Prisma {
     update?: RunEntryUpdateWithWhereUniqueWithoutRunInput | RunEntryUpdateWithWhereUniqueWithoutRunInput[]
     updateMany?: RunEntryUpdateManyWithWhereWithoutRunInput | RunEntryUpdateManyWithWhereWithoutRunInput[]
     deleteMany?: RunEntryScalarWhereInput | RunEntryScalarWhereInput[]
+  }
+
+  export type RunPaymentUncheckedUpdateManyWithoutRunNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput> | RunPaymentCreateWithoutRunInput[] | RunPaymentUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunInput | RunPaymentCreateOrConnectWithoutRunInput[]
+    upsert?: RunPaymentUpsertWithWhereUniqueWithoutRunInput | RunPaymentUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: RunPaymentCreateManyRunInputEnvelope
+    set?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    disconnect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    delete?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    connect?: RunPaymentWhereUniqueInput | RunPaymentWhereUniqueInput[]
+    update?: RunPaymentUpdateWithWhereUniqueWithoutRunInput | RunPaymentUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: RunPaymentUpdateManyWithWhereWithoutRunInput | RunPaymentUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
   }
 
   export type RunTokenUncheckedUpdateManyWithoutRunNestedInput = {
@@ -19601,11 +21450,23 @@ export namespace Prisma {
     connect?: RunPickWhereUniqueInput | RunPickWhereUniqueInput[]
   }
 
+  export type RunPaymentCreateNestedOneWithoutRunEntryInput = {
+    create?: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunEntryInput
+    connect?: RunPaymentWhereUniqueInput
+  }
+
   export type RunPickUncheckedCreateNestedManyWithoutEntryInput = {
     create?: XOR<RunPickCreateWithoutEntryInput, RunPickUncheckedCreateWithoutEntryInput> | RunPickCreateWithoutEntryInput[] | RunPickUncheckedCreateWithoutEntryInput[]
     connectOrCreate?: RunPickCreateOrConnectWithoutEntryInput | RunPickCreateOrConnectWithoutEntryInput[]
     createMany?: RunPickCreateManyEntryInputEnvelope
     connect?: RunPickWhereUniqueInput | RunPickWhereUniqueInput[]
+  }
+
+  export type RunPaymentUncheckedCreateNestedOneWithoutRunEntryInput = {
+    create?: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunEntryInput
+    connect?: RunPaymentWhereUniqueInput
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -19652,6 +21513,16 @@ export namespace Prisma {
     deleteMany?: RunPickScalarWhereInput | RunPickScalarWhereInput[]
   }
 
+  export type RunPaymentUpdateOneWithoutRunEntryNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunEntryInput
+    upsert?: RunPaymentUpsertWithoutRunEntryInput
+    disconnect?: RunPaymentWhereInput | boolean
+    delete?: RunPaymentWhereInput | boolean
+    connect?: RunPaymentWhereUniqueInput
+    update?: XOR<XOR<RunPaymentUpdateToOneWithWhereWithoutRunEntryInput, RunPaymentUpdateWithoutRunEntryInput>, RunPaymentUncheckedUpdateWithoutRunEntryInput>
+  }
+
   export type RunPickUncheckedUpdateManyWithoutEntryNestedInput = {
     create?: XOR<RunPickCreateWithoutEntryInput, RunPickUncheckedCreateWithoutEntryInput> | RunPickCreateWithoutEntryInput[] | RunPickUncheckedCreateWithoutEntryInput[]
     connectOrCreate?: RunPickCreateOrConnectWithoutEntryInput | RunPickCreateOrConnectWithoutEntryInput[]
@@ -19664,6 +21535,16 @@ export namespace Prisma {
     update?: RunPickUpdateWithWhereUniqueWithoutEntryInput | RunPickUpdateWithWhereUniqueWithoutEntryInput[]
     updateMany?: RunPickUpdateManyWithWhereWithoutEntryInput | RunPickUpdateManyWithWhereWithoutEntryInput[]
     deleteMany?: RunPickScalarWhereInput | RunPickScalarWhereInput[]
+  }
+
+  export type RunPaymentUncheckedUpdateOneWithoutRunEntryNestedInput = {
+    create?: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+    connectOrCreate?: RunPaymentCreateOrConnectWithoutRunEntryInput
+    upsert?: RunPaymentUpsertWithoutRunEntryInput
+    disconnect?: RunPaymentWhereInput | boolean
+    delete?: RunPaymentWhereInput | boolean
+    connect?: RunPaymentWhereUniqueInput
+    update?: XOR<XOR<RunPaymentUpdateToOneWithWhereWithoutRunEntryInput, RunPaymentUpdateWithoutRunEntryInput>, RunPaymentUncheckedUpdateWithoutRunEntryInput>
   }
 
   export type RunEntryCreateNestedOneWithoutPicksInput = {
@@ -19700,6 +21581,50 @@ export namespace Prisma {
     upsert?: RunTokenUpsertWithoutPicksInput
     connect?: RunTokenWhereUniqueInput
     update?: XOR<XOR<RunTokenUpdateToOneWithWhereWithoutPicksInput, RunTokenUpdateWithoutPicksInput>, RunTokenUncheckedUpdateWithoutPicksInput>
+  }
+
+  export type UserCreateNestedOneWithoutRunPaymentsInput = {
+    create?: XOR<UserCreateWithoutRunPaymentsInput, UserUncheckedCreateWithoutRunPaymentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutRunPaymentsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type RunCreateNestedOneWithoutPaymentsInput = {
+    create?: XOR<RunCreateWithoutPaymentsInput, RunUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: RunCreateOrConnectWithoutPaymentsInput
+    connect?: RunWhereUniqueInput
+  }
+
+  export type RunEntryCreateNestedOneWithoutPaymentInput = {
+    create?: XOR<RunEntryCreateWithoutPaymentInput, RunEntryUncheckedCreateWithoutPaymentInput>
+    connectOrCreate?: RunEntryCreateOrConnectWithoutPaymentInput
+    connect?: RunEntryWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutRunPaymentsNestedInput = {
+    create?: XOR<UserCreateWithoutRunPaymentsInput, UserUncheckedCreateWithoutRunPaymentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutRunPaymentsInput
+    upsert?: UserUpsertWithoutRunPaymentsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutRunPaymentsInput, UserUpdateWithoutRunPaymentsInput>, UserUncheckedUpdateWithoutRunPaymentsInput>
+  }
+
+  export type RunUpdateOneRequiredWithoutPaymentsNestedInput = {
+    create?: XOR<RunCreateWithoutPaymentsInput, RunUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: RunCreateOrConnectWithoutPaymentsInput
+    upsert?: RunUpsertWithoutPaymentsInput
+    connect?: RunWhereUniqueInput
+    update?: XOR<XOR<RunUpdateToOneWithWhereWithoutPaymentsInput, RunUpdateWithoutPaymentsInput>, RunUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type RunEntryUpdateOneWithoutPaymentNestedInput = {
+    create?: XOR<RunEntryCreateWithoutPaymentInput, RunEntryUncheckedCreateWithoutPaymentInput>
+    connectOrCreate?: RunEntryCreateOrConnectWithoutPaymentInput
+    upsert?: RunEntryUpsertWithoutPaymentInput
+    disconnect?: RunEntryWhereInput | boolean
+    delete?: RunEntryWhereInput | boolean
+    connect?: RunEntryWhereUniqueInput
+    update?: XOR<XOR<RunEntryUpdateToOneWithWhereWithoutPaymentInput, RunEntryUpdateWithoutPaymentInput>, RunEntryUncheckedUpdateWithoutPaymentInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -19992,6 +21917,17 @@ export namespace Prisma {
     not?: NestedEnumRunFormatFilter<$PrismaModel> | $Enums.RunFormat
   }
 
+  export type NestedDecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
   export type NestedEnumRunThemeFilter<$PrismaModel = never> = {
     equals?: $Enums.RunTheme | EnumRunThemeFieldRefInput<$PrismaModel>
     in?: $Enums.RunTheme[] | ListEnumRunThemeFieldRefInput<$PrismaModel>
@@ -20007,6 +21943,22 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRunFormatFilter<$PrismaModel>
     _max?: NestedEnumRunFormatFilter<$PrismaModel>
+  }
+
+  export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
   }
 
   export type NestedEnumRunThemeWithAggregatesFilter<$PrismaModel = never> = {
@@ -20241,6 +22193,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     run: RunCreateNestedOneWithoutEntriesInput
     picks?: RunPickCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryUncheckedCreateWithoutUserInput = {
@@ -20253,6 +22206,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentUncheckedCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryCreateOrConnectWithoutUserInput = {
@@ -20265,9 +22219,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type RunPaymentCreateWithoutUserInput = {
+    id?: string
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    run: RunCreateNestedOneWithoutPaymentsInput
+    runEntry?: RunEntryCreateNestedOneWithoutPaymentInput
+  }
+
+  export type RunPaymentUncheckedCreateWithoutUserInput = {
+    id?: string
+    runId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RunPaymentCreateOrConnectWithoutUserInput = {
+    where: RunPaymentWhereUniqueInput
+    create: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput>
+  }
+
+  export type RunPaymentCreateManyUserInputEnvelope = {
+    data: RunPaymentCreateManyUserInput | RunPaymentCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type RunCreateWithoutCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -20283,6 +22274,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    payments?: RunPaymentCreateNestedManyWithoutRunInput
     tokens?: RunTokenCreateNestedManyWithoutRunInput
     entries?: RunEntryCreateNestedManyWithoutRunInput
   }
@@ -20290,6 +22282,7 @@ export namespace Prisma {
   export type RunUncheckedCreateWithoutCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -20305,6 +22298,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    payments?: RunPaymentUncheckedCreateNestedManyWithoutRunInput
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
     entries?: RunEntryUncheckedCreateNestedManyWithoutRunInput
   }
@@ -20410,6 +22404,39 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"RunEntry"> | Date | string
   }
 
+  export type RunPaymentUpsertWithWhereUniqueWithoutUserInput = {
+    where: RunPaymentWhereUniqueInput
+    update: XOR<RunPaymentUpdateWithoutUserInput, RunPaymentUncheckedUpdateWithoutUserInput>
+    create: XOR<RunPaymentCreateWithoutUserInput, RunPaymentUncheckedCreateWithoutUserInput>
+  }
+
+  export type RunPaymentUpdateWithWhereUniqueWithoutUserInput = {
+    where: RunPaymentWhereUniqueInput
+    data: XOR<RunPaymentUpdateWithoutUserInput, RunPaymentUncheckedUpdateWithoutUserInput>
+  }
+
+  export type RunPaymentUpdateManyWithWhereWithoutUserInput = {
+    where: RunPaymentScalarWhereInput
+    data: XOR<RunPaymentUpdateManyMutationInput, RunPaymentUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type RunPaymentScalarWhereInput = {
+    AND?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
+    OR?: RunPaymentScalarWhereInput[]
+    NOT?: RunPaymentScalarWhereInput | RunPaymentScalarWhereInput[]
+    id?: StringFilter<"RunPayment"> | string
+    userId?: StringFilter<"RunPayment"> | string
+    runId?: StringFilter<"RunPayment"> | string
+    runEntryId?: StringNullableFilter<"RunPayment"> | string | null
+    amountUsd?: DecimalFilter<"RunPayment"> | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFilter<"RunPayment"> | bigint | number
+    signature?: StringFilter<"RunPayment"> | string
+    status?: EnumTransactionStatusFilter<"RunPayment"> | $Enums.TransactionStatus
+    confirmationTimeStamp?: DateTimeNullableFilter<"RunPayment"> | Date | string | null
+    createdAt?: DateTimeFilter<"RunPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RunPayment"> | Date | string
+  }
+
   export type RunUpsertWithWhereUniqueWithoutCreatedByInput = {
     where: RunWhereUniqueInput
     update: XOR<RunUpdateWithoutCreatedByInput, RunUncheckedUpdateWithoutCreatedByInput>
@@ -20432,6 +22459,7 @@ export namespace Prisma {
     NOT?: RunScalarWhereInput | RunScalarWhereInput[]
     id?: StringFilter<"Run"> | string
     format?: EnumRunFormatFilter<"Run"> | $Enums.RunFormat
+    entryFeeUsd?: DecimalFilter<"Run"> | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFilter<"Run"> | $Enums.RunTheme
     name?: StringFilter<"Run"> | string
     slotKey?: StringNullableFilter<"Run"> | string | null
@@ -20461,6 +22489,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transactions?: TransactionCreateNestedManyWithoutUserInput
     runEntries?: RunEntryCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentCreateNestedManyWithoutUserInput
     createdRuns?: RunCreateNestedManyWithoutCreatedByInput
   }
 
@@ -20475,6 +22504,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
     runEntries?: RunEntryUncheckedCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentUncheckedCreateNestedManyWithoutUserInput
     createdRuns?: RunUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -20582,6 +22612,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUpdateManyWithoutUserNestedInput
     createdRuns?: RunUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -20596,6 +22627,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUncheckedUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUncheckedUpdateManyWithoutUserNestedInput
     createdRuns?: RunUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -21088,6 +23120,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     teams?: TeamCreateNestedManyWithoutUserInput
     runEntries?: RunEntryCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentCreateNestedManyWithoutUserInput
     createdRuns?: RunCreateNestedManyWithoutCreatedByInput
   }
 
@@ -21102,6 +23135,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
     runEntries?: RunEntryUncheckedCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentUncheckedCreateNestedManyWithoutUserInput
     createdRuns?: RunUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -21161,6 +23195,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUpdateManyWithoutUserNestedInput
     createdRuns?: RunUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -21175,6 +23210,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUncheckedUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUncheckedUpdateManyWithoutUserNestedInput
     createdRuns?: RunUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -21225,6 +23261,7 @@ export namespace Prisma {
     teams?: TeamCreateNestedManyWithoutUserInput
     transactions?: TransactionCreateNestedManyWithoutUserInput
     runEntries?: RunEntryCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCreatedRunsInput = {
@@ -21239,11 +23276,48 @@ export namespace Prisma {
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
     runEntries?: RunEntryUncheckedCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCreatedRunsInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutCreatedRunsInput, UserUncheckedCreateWithoutCreatedRunsInput>
+  }
+
+  export type RunPaymentCreateWithoutRunInput = {
+    id?: string
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutRunPaymentsInput
+    runEntry?: RunEntryCreateNestedOneWithoutPaymentInput
+  }
+
+  export type RunPaymentUncheckedCreateWithoutRunInput = {
+    id?: string
+    userId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RunPaymentCreateOrConnectWithoutRunInput = {
+    where: RunPaymentWhereUniqueInput
+    create: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput>
+  }
+
+  export type RunPaymentCreateManyRunInputEnvelope = {
+    data: RunPaymentCreateManyRunInput | RunPaymentCreateManyRunInput[]
+    skipDuplicates?: boolean
   }
 
   export type RunTokenCreateWithoutRunInput = {
@@ -21310,6 +23384,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     user?: UserCreateNestedOneWithoutRunEntriesInput
     picks?: RunPickCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryUncheckedCreateWithoutRunInput = {
@@ -21322,6 +23397,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
+    payment?: RunPaymentUncheckedCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryCreateOrConnectWithoutRunInput = {
@@ -21357,6 +23433,7 @@ export namespace Prisma {
     teams?: TeamUpdateManyWithoutUserNestedInput
     transactions?: TransactionUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedRunsInput = {
@@ -21371,6 +23448,23 @@ export namespace Prisma {
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
     runEntries?: RunEntryUncheckedUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type RunPaymentUpsertWithWhereUniqueWithoutRunInput = {
+    where: RunPaymentWhereUniqueInput
+    update: XOR<RunPaymentUpdateWithoutRunInput, RunPaymentUncheckedUpdateWithoutRunInput>
+    create: XOR<RunPaymentCreateWithoutRunInput, RunPaymentUncheckedCreateWithoutRunInput>
+  }
+
+  export type RunPaymentUpdateWithWhereUniqueWithoutRunInput = {
+    where: RunPaymentWhereUniqueInput
+    data: XOR<RunPaymentUpdateWithoutRunInput, RunPaymentUncheckedUpdateWithoutRunInput>
+  }
+
+  export type RunPaymentUpdateManyWithWhereWithoutRunInput = {
+    where: RunPaymentScalarWhereInput
+    data: XOR<RunPaymentUpdateManyMutationInput, RunPaymentUncheckedUpdateManyWithoutRunInput>
   }
 
   export type RunTokenUpsertWithWhereUniqueWithoutRunInput = {
@@ -21433,6 +23527,7 @@ export namespace Prisma {
   export type RunCreateWithoutTokensInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -21449,12 +23544,14 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
+    payments?: RunPaymentCreateNestedManyWithoutRunInput
     entries?: RunEntryCreateNestedManyWithoutRunInput
   }
 
   export type RunUncheckedCreateWithoutTokensInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -21471,6 +23568,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    payments?: RunPaymentUncheckedCreateNestedManyWithoutRunInput
     entries?: RunEntryUncheckedCreateNestedManyWithoutRunInput
   }
 
@@ -21523,6 +23621,7 @@ export namespace Prisma {
   export type RunUpdateWithoutTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21539,12 +23638,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
+    payments?: RunPaymentUpdateManyWithoutRunNestedInput
     entries?: RunEntryUpdateManyWithoutRunNestedInput
   }
 
   export type RunUncheckedUpdateWithoutTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21561,6 +23662,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: RunPaymentUncheckedUpdateManyWithoutRunNestedInput
     entries?: RunEntryUncheckedUpdateManyWithoutRunNestedInput
   }
 
@@ -21597,6 +23699,7 @@ export namespace Prisma {
   export type RunCreateWithoutEntriesInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -21613,12 +23716,14 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
+    payments?: RunPaymentCreateNestedManyWithoutRunInput
     tokens?: RunTokenCreateNestedManyWithoutRunInput
   }
 
   export type RunUncheckedCreateWithoutEntriesInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -21635,6 +23740,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    payments?: RunPaymentUncheckedCreateNestedManyWithoutRunInput
     tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
   }
 
@@ -21654,6 +23760,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     teams?: TeamCreateNestedManyWithoutUserInput
     transactions?: TransactionCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentCreateNestedManyWithoutUserInput
     createdRuns?: RunCreateNestedManyWithoutCreatedByInput
   }
 
@@ -21668,6 +23775,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     teams?: TeamUncheckedCreateNestedManyWithoutUserInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
+    runPayments?: RunPaymentUncheckedCreateNestedManyWithoutUserInput
     createdRuns?: RunUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -21706,6 +23814,37 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type RunPaymentCreateWithoutRunEntryInput = {
+    id?: string
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutRunPaymentsInput
+    run: RunCreateNestedOneWithoutPaymentsInput
+  }
+
+  export type RunPaymentUncheckedCreateWithoutRunEntryInput = {
+    id?: string
+    userId: string
+    runId: string
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RunPaymentCreateOrConnectWithoutRunEntryInput = {
+    where: RunPaymentWhereUniqueInput
+    create: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+  }
+
   export type RunUpsertWithoutEntriesInput = {
     update: XOR<RunUpdateWithoutEntriesInput, RunUncheckedUpdateWithoutEntriesInput>
     create: XOR<RunCreateWithoutEntriesInput, RunUncheckedCreateWithoutEntriesInput>
@@ -21720,6 +23859,7 @@ export namespace Prisma {
   export type RunUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21736,12 +23876,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
+    payments?: RunPaymentUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUpdateManyWithoutRunNestedInput
   }
 
   export type RunUncheckedUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21758,6 +23900,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: RunPaymentUncheckedUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
   }
 
@@ -21783,6 +23926,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUpdateManyWithoutUserNestedInput
     transactions?: TransactionUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUpdateManyWithoutUserNestedInput
     createdRuns?: RunUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -21797,6 +23941,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
+    runPayments?: RunPaymentUncheckedUpdateManyWithoutUserNestedInput
     createdRuns?: RunUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -21816,6 +23961,43 @@ export namespace Prisma {
     data: XOR<RunPickUpdateManyMutationInput, RunPickUncheckedUpdateManyWithoutEntryInput>
   }
 
+  export type RunPaymentUpsertWithoutRunEntryInput = {
+    update: XOR<RunPaymentUpdateWithoutRunEntryInput, RunPaymentUncheckedUpdateWithoutRunEntryInput>
+    create: XOR<RunPaymentCreateWithoutRunEntryInput, RunPaymentUncheckedCreateWithoutRunEntryInput>
+    where?: RunPaymentWhereInput
+  }
+
+  export type RunPaymentUpdateToOneWithWhereWithoutRunEntryInput = {
+    where?: RunPaymentWhereInput
+    data: XOR<RunPaymentUpdateWithoutRunEntryInput, RunPaymentUncheckedUpdateWithoutRunEntryInput>
+  }
+
+  export type RunPaymentUpdateWithoutRunEntryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutRunPaymentsNestedInput
+    run?: RunUpdateOneRequiredWithoutPaymentsNestedInput
+  }
+
+  export type RunPaymentUncheckedUpdateWithoutRunEntryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RunEntryCreateWithoutPicksInput = {
     id?: string
     isBot?: boolean
@@ -21826,6 +24008,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     run: RunCreateNestedOneWithoutEntriesInput
     user?: UserCreateNestedOneWithoutRunEntriesInput
+    payment?: RunPaymentCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryUncheckedCreateWithoutPicksInput = {
@@ -21838,6 +24021,7 @@ export namespace Prisma {
     finalRank?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    payment?: RunPaymentUncheckedCreateNestedOneWithoutRunEntryInput
   }
 
   export type RunEntryCreateOrConnectWithoutPicksInput = {
@@ -21915,6 +24099,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
     user?: UserUpdateOneWithoutRunEntriesNestedInput
+    payment?: RunPaymentUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateWithoutPicksInput = {
@@ -21927,6 +24112,7 @@ export namespace Prisma {
     finalRank?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payment?: RunPaymentUncheckedUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunTokenUpsertWithoutPicksInput = {
@@ -21984,6 +24170,262 @@ export namespace Prisma {
     poolCreatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserCreateWithoutRunPaymentsInput = {
+    id?: string
+    privyId: string
+    walletAddress: string
+    userName?: string | null
+    email?: string | null
+    avatarUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    teams?: TeamCreateNestedManyWithoutUserInput
+    transactions?: TransactionCreateNestedManyWithoutUserInput
+    runEntries?: RunEntryCreateNestedManyWithoutUserInput
+    createdRuns?: RunCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutRunPaymentsInput = {
+    id?: string
+    privyId: string
+    walletAddress: string
+    userName?: string | null
+    email?: string | null
+    avatarUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    teams?: TeamUncheckedCreateNestedManyWithoutUserInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutUserInput
+    runEntries?: RunEntryUncheckedCreateNestedManyWithoutUserInput
+    createdRuns?: RunUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutRunPaymentsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutRunPaymentsInput, UserUncheckedCreateWithoutRunPaymentsInput>
+  }
+
+  export type RunCreateWithoutPaymentsInput = {
+    id?: string
+    format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
+    theme?: $Enums.RunTheme
+    name: string
+    slotKey?: string | null
+    draftOpensAt: Date | string
+    startsAt: Date | string
+    endsAt: Date | string
+    tickSeconds?: number
+    maxPlayers: number
+    heatBudget?: number
+    dataSource?: string
+    botsFilledAt?: Date | string | null
+    settledAt?: Date | string | null
+    finalState?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy?: UserCreateNestedOneWithoutCreatedRunsInput
+    tokens?: RunTokenCreateNestedManyWithoutRunInput
+    entries?: RunEntryCreateNestedManyWithoutRunInput
+  }
+
+  export type RunUncheckedCreateWithoutPaymentsInput = {
+    id?: string
+    format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
+    theme?: $Enums.RunTheme
+    name: string
+    slotKey?: string | null
+    draftOpensAt: Date | string
+    startsAt: Date | string
+    endsAt: Date | string
+    tickSeconds?: number
+    maxPlayers: number
+    heatBudget?: number
+    dataSource?: string
+    createdById?: string | null
+    botsFilledAt?: Date | string | null
+    settledAt?: Date | string | null
+    finalState?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tokens?: RunTokenUncheckedCreateNestedManyWithoutRunInput
+    entries?: RunEntryUncheckedCreateNestedManyWithoutRunInput
+  }
+
+  export type RunCreateOrConnectWithoutPaymentsInput = {
+    where: RunWhereUniqueInput
+    create: XOR<RunCreateWithoutPaymentsInput, RunUncheckedCreateWithoutPaymentsInput>
+  }
+
+  export type RunEntryCreateWithoutPaymentInput = {
+    id?: string
+    isBot?: boolean
+    displayName: string
+    finalScore?: number | null
+    finalRank?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    run: RunCreateNestedOneWithoutEntriesInput
+    user?: UserCreateNestedOneWithoutRunEntriesInput
+    picks?: RunPickCreateNestedManyWithoutEntryInput
+  }
+
+  export type RunEntryUncheckedCreateWithoutPaymentInput = {
+    id?: string
+    runId: string
+    userId?: string | null
+    isBot?: boolean
+    displayName: string
+    finalScore?: number | null
+    finalRank?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    picks?: RunPickUncheckedCreateNestedManyWithoutEntryInput
+  }
+
+  export type RunEntryCreateOrConnectWithoutPaymentInput = {
+    where: RunEntryWhereUniqueInput
+    create: XOR<RunEntryCreateWithoutPaymentInput, RunEntryUncheckedCreateWithoutPaymentInput>
+  }
+
+  export type UserUpsertWithoutRunPaymentsInput = {
+    update: XOR<UserUpdateWithoutRunPaymentsInput, UserUncheckedUpdateWithoutRunPaymentsInput>
+    create: XOR<UserCreateWithoutRunPaymentsInput, UserUncheckedCreateWithoutRunPaymentsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutRunPaymentsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutRunPaymentsInput, UserUncheckedUpdateWithoutRunPaymentsInput>
+  }
+
+  export type UserUpdateWithoutRunPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    privyId?: StringFieldUpdateOperationsInput | string
+    walletAddress?: StringFieldUpdateOperationsInput | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teams?: TeamUpdateManyWithoutUserNestedInput
+    transactions?: TransactionUpdateManyWithoutUserNestedInput
+    runEntries?: RunEntryUpdateManyWithoutUserNestedInput
+    createdRuns?: RunUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutRunPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    privyId?: StringFieldUpdateOperationsInput | string
+    walletAddress?: StringFieldUpdateOperationsInput | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    teams?: TeamUncheckedUpdateManyWithoutUserNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutUserNestedInput
+    runEntries?: RunEntryUncheckedUpdateManyWithoutUserNestedInput
+    createdRuns?: RunUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type RunUpsertWithoutPaymentsInput = {
+    update: XOR<RunUpdateWithoutPaymentsInput, RunUncheckedUpdateWithoutPaymentsInput>
+    create: XOR<RunCreateWithoutPaymentsInput, RunUncheckedCreateWithoutPaymentsInput>
+    where?: RunWhereInput
+  }
+
+  export type RunUpdateToOneWithWhereWithoutPaymentsInput = {
+    where?: RunWhereInput
+    data: XOR<RunUpdateWithoutPaymentsInput, RunUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type RunUpdateWithoutPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
+    name?: StringFieldUpdateOperationsInput | string
+    slotKey?: NullableStringFieldUpdateOperationsInput | string | null
+    draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tickSeconds?: IntFieldUpdateOperationsInput | number
+    maxPlayers?: IntFieldUpdateOperationsInput | number
+    heatBudget?: IntFieldUpdateOperationsInput | number
+    dataSource?: StringFieldUpdateOperationsInput | string
+    botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finalState?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneWithoutCreatedRunsNestedInput
+    tokens?: RunTokenUpdateManyWithoutRunNestedInput
+    entries?: RunEntryUpdateManyWithoutRunNestedInput
+  }
+
+  export type RunUncheckedUpdateWithoutPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
+    name?: StringFieldUpdateOperationsInput | string
+    slotKey?: NullableStringFieldUpdateOperationsInput | string | null
+    draftOpensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tickSeconds?: IntFieldUpdateOperationsInput | number
+    maxPlayers?: IntFieldUpdateOperationsInput | number
+    heatBudget?: IntFieldUpdateOperationsInput | number
+    dataSource?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    botsFilledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finalState?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
+    entries?: RunEntryUncheckedUpdateManyWithoutRunNestedInput
+  }
+
+  export type RunEntryUpsertWithoutPaymentInput = {
+    update: XOR<RunEntryUpdateWithoutPaymentInput, RunEntryUncheckedUpdateWithoutPaymentInput>
+    create: XOR<RunEntryCreateWithoutPaymentInput, RunEntryUncheckedCreateWithoutPaymentInput>
+    where?: RunEntryWhereInput
+  }
+
+  export type RunEntryUpdateToOneWithWhereWithoutPaymentInput = {
+    where?: RunEntryWhereInput
+    data: XOR<RunEntryUpdateWithoutPaymentInput, RunEntryUncheckedUpdateWithoutPaymentInput>
+  }
+
+  export type RunEntryUpdateWithoutPaymentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    displayName?: StringFieldUpdateOperationsInput | string
+    finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    run?: RunUpdateOneRequiredWithoutEntriesNestedInput
+    user?: UserUpdateOneWithoutRunEntriesNestedInput
+    picks?: RunPickUpdateManyWithoutEntryNestedInput
+  }
+
+  export type RunEntryUncheckedUpdateWithoutPaymentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    displayName?: StringFieldUpdateOperationsInput | string
+    finalScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    finalRank?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
+  }
+
   export type TeamCreateManyUserInput = {
     id?: string
     name: string
@@ -22015,9 +24457,23 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type RunPaymentCreateManyUserInput = {
+    id?: string
+    runId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type RunCreateManyCreatedByInput = {
     id?: string
     format: $Enums.RunFormat
+    entryFeeUsd?: Decimal | DecimalJsLike | number | string
     theme?: $Enums.RunTheme
     name: string
     slotKey?: string | null
@@ -22111,6 +24567,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     run?: RunUpdateOneRequiredWithoutEntriesNestedInput
     picks?: RunPickUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateWithoutUserInput = {
@@ -22123,6 +24580,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUncheckedUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateManyWithoutUserInput = {
@@ -22136,9 +24594,49 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RunPaymentUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    run?: RunUpdateOneRequiredWithoutPaymentsNestedInput
+    runEntry?: RunEntryUpdateOneWithoutPaymentNestedInput
+  }
+
+  export type RunPaymentUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RunPaymentUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    runId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type RunUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22154,6 +24652,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: RunPaymentUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUpdateManyWithoutRunNestedInput
     entries?: RunEntryUpdateManyWithoutRunNestedInput
   }
@@ -22161,6 +24660,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22176,6 +24676,7 @@ export namespace Prisma {
     finalState?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: RunPaymentUncheckedUpdateManyWithoutRunNestedInput
     tokens?: RunTokenUncheckedUpdateManyWithoutRunNestedInput
     entries?: RunEntryUncheckedUpdateManyWithoutRunNestedInput
   }
@@ -22183,6 +24684,7 @@ export namespace Prisma {
   export type RunUncheckedUpdateManyWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     format?: EnumRunFormatFieldUpdateOperationsInput | $Enums.RunFormat
+    entryFeeUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     theme?: EnumRunThemeFieldUpdateOperationsInput | $Enums.RunTheme
     name?: StringFieldUpdateOperationsInput | string
     slotKey?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22332,6 +24834,19 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RunPaymentCreateManyRunInput = {
+    id?: string
+    userId: string
+    runEntryId?: string | null
+    amountUsd: Decimal | DecimalJsLike | number | string
+    lamports: bigint | number
+    signature: string
+    status?: $Enums.TransactionStatus
+    confirmationTimeStamp?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type RunTokenCreateManyRunInput = {
     id?: string
     tokenAddress: string
@@ -22362,6 +24877,45 @@ export namespace Prisma {
     finalRank?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type RunPaymentUpdateWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutRunPaymentsNestedInput
+    runEntry?: RunEntryUpdateOneWithoutPaymentNestedInput
+  }
+
+  export type RunPaymentUncheckedUpdateWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RunPaymentUncheckedUpdateManyWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    runEntryId?: NullableStringFieldUpdateOperationsInput | string | null
+    amountUsd?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    lamports?: BigIntFieldUpdateOperationsInput | bigint | number
+    signature?: StringFieldUpdateOperationsInput | string
+    status?: EnumTransactionStatusFieldUpdateOperationsInput | $Enums.TransactionStatus
+    confirmationTimeStamp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type RunTokenUpdateWithoutRunInput = {
@@ -22439,6 +24993,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutRunEntriesNestedInput
     picks?: RunPickUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateWithoutRunInput = {
@@ -22451,6 +25006,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     picks?: RunPickUncheckedUpdateManyWithoutEntryNestedInput
+    payment?: RunPaymentUncheckedUpdateOneWithoutRunEntryNestedInput
   }
 
   export type RunEntryUncheckedUpdateManyWithoutRunInput = {

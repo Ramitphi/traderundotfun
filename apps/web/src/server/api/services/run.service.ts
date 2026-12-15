@@ -28,6 +28,7 @@ import {
 	type TMarketSource,
 } from "~/server/market";
 import { Prisma } from "../../../../generated/prisma";
+import { calculateSolFee } from "./token.service";
 
 export type TRunErrorCode =
 	| "BAD_REQUEST"
@@ -149,8 +150,14 @@ const createRun = async ({
 
 	const config = RUN_FORMAT_CONFIG[format];
 
+	const entryFeeUsd: number =
+		format === "LOBBY"
+			? RUN_THEME_CONFIG[theme].entryFeeUsd
+			: config.entryFeeUsd;
+
 	return db.run.create({
 		data: {
+			entryFeeUsd,
 			format,
 			theme,
 			name: typeof name === "function" ? name(theme) : name,
@@ -312,6 +319,7 @@ export const listRuns = async (viewerUserId: string | null) => {
 		maxPlayers: run.maxPlayers,
 		tokenCount: run._count.tokens,
 		joined: run.entries.length > 0,
+		entryFeeUsd: Number(run.entryFeeUsd),
 	}));
 };
 
@@ -347,6 +355,7 @@ export const getRunBoard = async (runId: string) => {
 		format: run.format,
 		theme: run.theme,
 		name: run.name,
+		entryFeeUsd: Number(run.entryFeeUsd),
 		// The hour a Time Machine run replays stays hidden until it has been played.
 		startsAt: isUnplayedPractice ? null : run.startsAt,
 		endsAt: isUnplayedPractice ? null : run.endsAt,
@@ -698,6 +707,17 @@ export const joinRun = async (
 
 	const existing = run.entries.find(({ userId }) => userId === user.id);
 
+	// Paid runs are entered only through a verified payment (verifyRunPayment),
+	// which registers the squad from the signed quote. That squad is then locked.
+	if (Number(run.entryFeeUsd) > 0) {
+		throw new RunError(
+			existing
+				? "Your squad is locked for this contest"
+				: "Pay the entry fee to join this contest",
+			"FORBIDDEN",
+		);
+	}
+
 	const humans = run.entries.filter(({ isBot }) => !isBot).length;
 
 	if (!existing && humans >= run.maxPlayers) {
@@ -962,4 +982,38 @@ export const playPractice = async (runId: string, picks: TRunPickInput[]) => {
 	await addBots(run, PRACTICE_BOTS);
 
 	return { entryId: entry.id };
+};
+
+export const calculateRunEntryFee = async (runId: string) => {
+	const run = await db.run.findUnique({
+		select: { id: true, entryFeeUsd: true },
+		where: { id: runId },
+	});
+
+	if (!run) {
+		throw new RunError("Run not found");
+	}
+
+	const entryFeeUsd = Number(run.entryFeeUsd);
+
+	if (entryFeeUsd === 0) {
+		return {
+			runId: run.id,
+			feeUsd: 0,
+			feeSol: 0,
+			lamports: 0,
+			solUsdPrice: null,
+		};
+	}
+
+	const { feeSol, feeUsd, lamports, solUsdPrice } =
+		await calculateSolFee(entryFeeUsd);
+
+	return {
+		runId: run.id,
+		feeSol,
+		feeUsd,
+		lamports,
+		solUsdPrice,
+	};
 };

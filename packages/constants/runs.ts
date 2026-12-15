@@ -13,10 +13,12 @@ export interface IRunFormatConfig {
   maxPlayers: number;
   /** House bots top the room up to this many squads at the bell, so a Run always plays out. */
   minSquads: number;
+  entryFeeUsd: number;
 }
 
 export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
   LOBBY: {
+    entryFeeUsd: 5,
     value: "LOBBY",
     label: "Lobby",
     tagline: "The main game. A new one starts every 30 minutes.",
@@ -26,6 +28,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
     minSquads: 6,
   },
   DUEL: {
+    entryFeeUsd: 5,
     value: "DUEL",
     label: "Duel",
     tagline: "1v1. Send the link to a friend.",
@@ -35,6 +38,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
     minSquads: 2,
   },
   DAILY: {
+    entryFeeUsd: 5,
     value: "DAILY",
     label: "Daily",
     tagline: "One board, 24 hours, everyone plays.",
@@ -44,6 +48,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
     minSquads: 6,
   },
   PRACTICE: {
+    entryFeeUsd: 0,
     value: "PRACTICE",
     label: "Time Machine",
     tagline: "Replay a mystery hour from the past in 60 seconds.",

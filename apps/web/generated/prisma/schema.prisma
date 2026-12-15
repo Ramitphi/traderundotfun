@@ -18,6 +18,7 @@ model User {
   teams         Team[]
   transactions  Transaction[]
   runEntries    RunEntry[]
+  runPayments   RunPayment[]
   createdRuns   Run[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -184,32 +185,34 @@ enum RunTokenSource {
 /// One match. Its status is not stored: it is DRAFTING before startsAt, LIVE
 /// until endsAt, and ENDED after. Scores are calculated from price candles.
 model Run {
-  id           String     @id @default(uuid())
+  id           String       @id @default(uuid())
   format       RunFormat
+  entryFeeUsd  Decimal      @default(0)
   /// Which kind of board this Run has.
-  theme        RunTheme   @default(CLASSIC)
+  theme        RunTheme     @default(CLASSIC)
   name         String
   /// Identifies a scheduled Run (e.g. "LOBBY:2026-12-13T21:30"), so a slot is only created once.
-  slotKey      String?    @unique
+  slotKey      String?      @unique
   draftOpensAt DateTime
   startsAt     DateTime
   endsAt       DateTime
-  tickSeconds  Int        @default(60)
+  tickSeconds  Int          @default(60)
   maxPlayers   Int
-  heatBudget   Int        @default(100)
+  heatBudget   Int          @default(100)
   /// "coingecko", or "simulated" for local development without an API key.
-  dataSource   String     @default("coingecko")
+  dataSource   String       @default("coingecko")
   createdById  String?
-  createdBy    User?      @relation(fields: [createdById], references: [id])
+  createdBy    User?        @relation(fields: [createdById], references: [id])
   /// Set once house bots have topped the room up at the bell.
   botsFilledAt DateTime?
+  payments     RunPayment[]
   settledAt    DateTime?
   /// The full scored timeline, saved at settlement so an ended Run needs no market data.
   finalState   Json?
   tokens       RunToken[]
   entries      RunEntry[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@index([format, startsAt])
   @@index([endsAt])
@@ -245,18 +248,19 @@ model RunToken {
 
 /// One squad in a Run. House bots and anonymous Time Machine players have no user.
 model RunEntry {
-  id          String    @id @default(uuid())
+  id          String      @id @default(uuid())
   runId       String
-  run         Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  run         Run         @relation(fields: [runId], references: [id], onDelete: Cascade)
   userId      String?
-  user        User?     @relation(fields: [userId], references: [id])
-  isBot       Boolean   @default(false)
+  user        User?       @relation(fields: [userId], references: [id])
+  isBot       Boolean     @default(false)
   displayName String
   picks       RunPick[]
+  payment     RunPayment?
   finalScore  Float?
   finalRank   Int?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   @@unique([runId, userId])
   @@index([runId])
@@ -277,4 +281,24 @@ model RunPick {
   endReason  RunPickEnd?
 
   @@index([entryId])
+}
+
+model RunPayment {
+  id                    String            @id @default(uuid())
+  userId                String
+  user                  User              @relation(fields: [userId], references: [id])
+  runId                 String
+  run                   Run               @relation(fields: [runId], references: [id])
+  runEntryId            String?           @unique
+  runEntry              RunEntry?         @relation(fields: [runEntryId], references: [id])
+  amountUsd             Decimal
+  lamports              BigInt
+  signature             String            @unique
+  status                TransactionStatus @default(PENDING)
+  confirmationTimeStamp DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([runId, status])
 }

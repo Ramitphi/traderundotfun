@@ -23,6 +23,7 @@ export interface IBoardRuleOverrides {
 export interface IRunThemeConfig {
   value: TRunTheme;
   label: string;
+  entryFeeUsd: number;
   /** One line a player reads on the card to know what this board is. */
   tagline: string;
   /** Short facts shown as chips, e.g. the rule that defines the board. */
@@ -50,6 +51,7 @@ export const THEME_LIMITS = {
 
 export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   CLASSIC: {
+    entryFeeUsd: 5,
     value: "CLASSIC",
     label: "Classic",
     tagline: "A mixed board: trending, new and moving tokens together.",
@@ -57,6 +59,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: true,
   },
   MICRO_CAPS: {
+    entryFeeUsd: 5,
     value: "MICRO_CAPS",
     label: "Micro Caps",
     tagline: "Only tiny tokens. Small money moves them a long way.",
@@ -67,6 +70,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: false,
   },
   HOT_HANDS: {
+    entryFeeUsd: 5,
     value: "HOT_HANDS",
     label: "Hot Hands",
     tagline: "The best performers of the last 24 hours. Do they keep running?",
@@ -76,6 +80,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: false,
   },
   PUMP_GRADS: {
+    entryFeeUsd: 5,
     value: "PUMP_GRADS",
     label: "Pump Grads",
     tagline: "Tokens that graduated from pump.fun and kept trading.",
@@ -84,6 +89,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: false,
   },
   COMEBACK: {
+    entryFeeUsd: 5,
     value: "COMEBACK",
     label: "Comeback",
     tagline: "The worst performers of the last 24 hours. Pick who bounces.",
@@ -93,6 +99,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: false,
   },
   SURVIVORS: {
+    entryFeeUsd: 5,
     value: "SURVIVORS",
     label: "Survivors",
     tagline: "Tokens that are months old and still alive.",
@@ -102,6 +109,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
     mixSources: false,
   },
   FRESH: {
+    entryFeeUsd: 5,
     value: "FRESH",
     label: "Fresh Launches",
     tagline: "Launched in the last three days. The wildest board.",
@@ -127,7 +135,8 @@ export const lobbyThemeAt = (bellMs: number): TRunTheme =>
 
 /** The next Lobby bells after a moment, with the theme planned for each. */
 export const upcomingLobbies = (nowMs: number, count: number) => {
-  const next = Math.floor(nowMs / LOBBY_SLOT_MS) * LOBBY_SLOT_MS + LOBBY_SLOT_MS;
+  const next =
+    Math.floor(nowMs / LOBBY_SLOT_MS) * LOBBY_SLOT_MS + LOBBY_SLOT_MS;
 
   return Array.from({ length: count }, (_, index) => {
     const bellMs = next + index * LOBBY_SLOT_MS;

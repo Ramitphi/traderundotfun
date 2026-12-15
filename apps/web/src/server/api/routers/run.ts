@@ -1,15 +1,23 @@
 import {
 	joinRunInputSchema,
 	runMoveInputSchema,
+	runPaymentQuoteSchema,
 	runSwapInputSchema,
 } from "@coinclash/packages";
 import { TRPCError } from "@trpc/server";
+import z from "zod/v4";
 import {
 	createTRPCRouter,
 	protectedProcedure,
 	publicProcedure,
 } from "~/server/api/trpc";
 import {
+	generateRunEntryQuote,
+	InvalidLineupError,
+	verifyRunPayment,
+} from "../services/payment.service";
+import {
+	calculateRunEntryFee,
 	createDuel,
 	createPractice,
 	getRunBoard,
@@ -29,6 +37,12 @@ const TRPC_CODES = {
 	FORBIDDEN: "FORBIDDEN",
 	UNAVAILABLE: "SERVICE_UNAVAILABLE",
 } as const;
+
+export const verifyRunPaymentSchema = z.object({
+	quote: runPaymentQuoteSchema,
+	signature: z.string().min(1),
+	base58Sign: z.string().min(1),
+});
 
 /** Turns a game-rule error into a response the client can show to the player. */
 const guard = async <T>(action: () => Promise<T>): Promise<T> => {
@@ -124,4 +138,61 @@ export const runRouter = createTRPCRouter({
 		.mutation(({ input }) =>
 			guard(() => playPractice(input.runId, input.picks)),
 		),
+
+	getEntryFee: publicProcedure
+		.input(z.object({ runId: z.string() }))
+		.query(async ({ input }) => {
+			return await calculateRunEntryFee(input.runId);
+		}),
+
+	generateEntryQuote: protectedProcedure
+		.input(joinRunInputSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { picks, runId } = input;
+
+			const dbUser = await getUserByPrivyId(ctx.user.user_id);
+
+			if (!dbUser?.walletAddress) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "address not found",
+				});
+			}
+
+			try {
+				return await generateRunEntryQuote({
+					picks,
+					runId,
+					userId: dbUser.id,
+					walletAddress: dbUser.walletAddress,
+				});
+			} catch (error) {
+				if (error instanceof InvalidLineupError) {
+					throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+				}
+
+				throw error;
+			}
+		}),
+
+	verifyPayment: protectedProcedure
+		.input(verifyRunPaymentSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { base58Sign, quote, signature } = input;
+
+			const user = await getUserByPrivyId(ctx.user.user_id);
+
+			if (!user) {
+				throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+			}
+
+			const runEntryId = await verifyRunPayment({
+				base58Sign,
+				quote,
+				signature,
+				userId: user.id,
+			});
+
+			return runEntryId;
+		}),
 });

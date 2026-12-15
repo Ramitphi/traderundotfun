@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { TPaymentQuote } from "@coinclash/packages";
+import type { TPaymentQuote, TRunPaymentQuote } from "@coinclash/packages";
 import { env } from "~/env";
 
 /**
@@ -15,7 +15,7 @@ const canonicalStringify = (value: unknown): string =>
 			: val,
 	);
 
-export const signPaymentQuote = (input: TPaymentQuote) => {
+export const signPaymentQuote = (input: TPaymentQuote | TRunPaymentQuote) => {
 	const hmac = createHmac("sha256", env.PAYMENT_QUOTE_SECRET);
 
 	hmac.update(canonicalStringify(input));
@@ -24,7 +24,7 @@ export const signPaymentQuote = (input: TPaymentQuote) => {
 };
 
 export const verifyPaymentQuote = (
-	quote: TPaymentQuote,
+	quote: TPaymentQuote | TRunPaymentQuote,
 	receivedSignature: string,
 ): boolean => {
 	const isValidSignature = /^[a-fA-F0-9]{64}$/.test(receivedSignature);
