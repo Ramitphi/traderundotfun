@@ -25,7 +25,6 @@ export const SPRINT_CUE = {
 } as const;
 
 const TOUR_KEY = "traderun.tour.v1";
-const CUE_KEY = "traderun.sprintCue.v1";
 
 /** Reads a "seen" flag; treats a blocked localStorage as already seen. */
 const seen = (key: string) => {
@@ -403,48 +402,44 @@ export const WelcomeTour = ({
 	);
 };
 
-/** The bobbing card above the Sprint button that says what a Sprint is. */
+/**
+ * A small bobbing "New" badge on the Sprint card. Hovering it, or tapping it
+ * on a phone, opens a card that says what a Sprint is.
+ */
 export const SprintCue = ({ paid }: { paid: boolean }) => {
 	const cue = paid ? SPRINT_CUE.paid : SPRINT_CUE.free;
 
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		if (!seen(CUE_KEY)) setVisible(true);
-	}, []);
-
-	if (!visible) return null;
-
 	return (
-		<div className="cue-float relative mb-3">
-			<div className="border-warn/70 bg-raised relative border p-3 pr-7 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-				<button
-					aria-label="Hide this tip"
-					className="text-mute hover:text-ink absolute top-1.5 right-2 cursor-pointer font-mono text-sm"
-					onClick={() => {
-						markSeen(CUE_KEY);
-						setVisible(false);
-					}}
-					type="button"
-				>
-					×
-				</button>
+		<div className="group absolute -top-3 right-2 z-20">
+			<button
+				aria-describedby="sprint-cue"
+				className="cue-float border-warn bg-raised text-warn flex cursor-help items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest uppercase shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+				type="button"
+			>
+				<span className="bg-warn size-1.5 animate-pulse rounded-full" />
+				New · what's this?
+			</button>
 
-				<p className="text-warn flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-widest uppercase">
-					<span className="bg-warn size-1.5 animate-pulse rounded-full" />
-					{cue.kicker}
-				</p>
-				<p className="mt-1 font-semibold">{cue.title}</p>
-				<p className="text-dim mt-1 text-xs leading-relaxed">{cue.body}</p>
-				<p className="text-mute mt-1.5 font-mono text-[10px] tracking-wider uppercase">
-					{cue.foot}
-				</p>
+			<div
+				className="invisible absolute top-full right-0 mt-2 w-72 translate-y-1 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
+				id="sprint-cue"
+				role="tooltip"
+			>
+				<div className="border-warn/70 bg-raised relative border p-3 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+					<span
+						aria-hidden="true"
+						className="border-warn/70 bg-raised absolute -top-[5px] right-6 size-2.5 rotate-45 border-t border-l"
+					/>
+					<p className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
+						{cue.kicker}
+					</p>
+					<p className="mt-1 font-semibold">{cue.title}</p>
+					<p className="text-dim mt-1 text-xs leading-relaxed">{cue.body}</p>
+					<p className="text-mute mt-1.5 font-mono text-[10px] tracking-wider uppercase">
+						{cue.foot}
+					</p>
+				</div>
 			</div>
-
-			<span
-				aria-hidden="true"
-				className="border-warn/70 bg-raised absolute -bottom-[5px] left-8 size-2.5 rotate-45 border-r border-b"
-			/>
 		</div>
 	);
 };
