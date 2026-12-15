@@ -16,6 +16,7 @@ import { useCountdown } from "~/app/_hooks/useCountdown";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { solLabel } from "~/onchain/seal";
 import { api, type RouterOutputs } from "~/trpc/react";
+import { SprintCue, useWelcomeTour, WelcomeTour } from "./Onboarding";
 import { THEME_STYLES, ThemeFacts, ThemeIcon, ThemeTile } from "./runThemes";
 import { clock } from "./runUi";
 
@@ -337,6 +338,8 @@ const RunsHome = () => {
 		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
 	});
 
+	const tour = useWelcomeTour();
+
 	const onchain = api.run.onchain.useQuery(undefined, { staleTime: 300_000 });
 	const [stakeSol, setStakeSol] =
 		useState<(typeof DUEL_STAKES_SOL)[number]>("0");
@@ -348,6 +351,21 @@ const RunsHome = () => {
 
 	return (
 		<div className="text-ink grid gap-3 p-3 text-[13px] lg:grid-cols-[292px_minmax(0,1fr)]">
+			{tour.open ? (
+				<WelcomeTour
+					busy={practice.isPending || sprint.isPending}
+					onClose={tour.close}
+					onSprint={() => {
+						tour.close();
+						sprint.mutate();
+					}}
+					onTimeMachine={() => {
+						tour.close();
+						practice.mutate();
+					}}
+				/>
+			) : null}
+
 			<aside className="order-2 flex flex-col gap-3 lg:order-1">
 				<ThemeRotation runs={runs ?? []} />
 				<HowItWorks />
@@ -369,6 +387,14 @@ const RunsHome = () => {
 							Every token is scored against the rest of the board, so you win by
 							picking better, not by the market going up.
 						</p>
+
+						<button
+							className="text-accent mt-3 inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase hover:underline"
+							onClick={tour.show}
+							type="button"
+						>
+							<span aria-hidden="true">?</span> How to play · 5 quick cards
+						</button>
 					</div>
 
 					<div className="border-accent bg-accent/5 border p-3.5 md:w-[330px] md:shrink-0">
@@ -396,6 +422,8 @@ const RunsHome = () => {
 						) : null}
 
 						<div className="border-accent/30 mt-3.5 border-t pt-3">
+							<SprintCue />
+
 							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
 								Play live now · free
 							</p>
