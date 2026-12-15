@@ -5,12 +5,13 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Navbar } from "~/app/_components/Header/Header";
 import { TRPCReactProvider } from "~/trpc/react";
 import { HydrateClient } from "../trpc/server";
+import CoinGeckoCredit from "./_components/CoinGeckoCredit";
 import ProviderWrapper from "./_providers/ProviderWrapper";
 
 export const metadata: Metadata = {
 	title: "traderun.fun: fantasy league for small Solana tokens",
 	description:
-		"Draft five small Solana tokens under a heat budget, name a Captain and a Short, and outscore the room in a 30-minute live Run. Free Runs, plus paid Runs on Solana devnet: no real money at stake. Data by CoinGecko API.",
+		"Draft five small Solana tokens under a heat budget, name a Captain and a Short, and outscore the room in a 30-minute live Run. Free Runs, plus paid Runs on Solana devnet: no real money at stake. Powered by CoinGecko API.",
 };
 
 const plexSans = IBM_Plex_Sans({
@@ -40,17 +41,7 @@ export default function RootLayout({
 							</main>
 
 							<footer className="border-line bg-page text-mute flex flex-wrap justify-between gap-x-6 gap-y-1 border-t px-4 py-3 font-mono text-[11px]">
-								<span>
-									Data by{" "}
-									<a
-										className="text-ink hover:text-accent font-semibold"
-										href="https://www.coingecko.com/en/api"
-										rel="noreferrer"
-										target="_blank"
-									>
-										CoinGecko API
-									</a>
-								</span>
+								<CoinGeckoCredit />
 
 								<span>
 									Every token is scored against the board average, so you win by

@@ -9,6 +9,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import CoinGeckoCredit from "~/app/_components/CoinGeckoCredit";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import {
@@ -727,6 +728,10 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 								);
 							})}
 						</ul>
+
+						<p className="border-line text-mute border-t px-3 py-1.5 text-[11px]">
+							<CoinGeckoCredit prefix="On-chain price data powered by" />
+						</p>
 					</section>
 				</div>
 

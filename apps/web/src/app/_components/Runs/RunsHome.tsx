@@ -286,15 +286,18 @@ const STEPS = [
 	],
 	[
 		"Watch the match live",
-		"A Lobby lasts 30 minutes. Scores update every minute against the board average.",
+		"A Lobby lasts 30 minutes. Each minute, every token scores 10 points per 1% it beats the board average.",
 	],
 	["Make your two moves", "One Take Profit and one Swap per run."],
 ] as const;
 
 const HowItWorks = () => (
-	<section className="desk-panel scroll-mt-16" id="how-it-works">
+	<section className="desk-panel">
 		<h2 className="desk-head">
 			<span>How a Run works</span>
+			<Link className="text-accent hover:underline" href="/how-it-works">
+				Full rules →
+			</Link>
 		</h2>
 
 		<ol className="px-3 pt-1.5 pb-2.5">
