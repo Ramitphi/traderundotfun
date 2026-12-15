@@ -11,6 +11,7 @@ import {
 } from "react";
 import CoinGeckoCredit from "~/app/_components/CoinGeckoCredit";
 import { useCountdown } from "~/app/_hooks/useCountdown";
+import { solLabel } from "~/onchain/seal";
 import { api } from "~/trpc/react";
 import {
 	formatLabel,
@@ -172,6 +173,11 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 				);
 
 	const me = standings.find(({ entry }) => entry.isMe);
+	const ended = status === "ENDED" && !replaying;
+	const staked = Boolean(board.onchain?.staked);
+	const myPrize = ended ? (me?.entry.prizeLamports ?? null) : null;
+	// A free Run's winner is #1; a paid Run's winners are whoever got a prize.
+	const iWon = Boolean(myPrize) || (ended && !staked && me?.rank === 1);
 
 	const boardNow = useMemo(
 		() =>
@@ -321,6 +327,17 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 						</Stat>
 					) : null}
 
+					{showNextScores && live.tick === 0 ? (
+						<p className="border-line bg-accent/5 text-dim w-full border-t px-4 py-2.5 text-xs leading-relaxed">
+							<span className="text-accent font-semibold">
+								The bell just rang.
+							</span>{" "}
+							Every token starts at 0% because points count from its price at
+							the bell. The first minute&apos;s moves land when the countdown
+							above reaches zero, then the scores update every minute.
+						</p>
+					) : null}
+
 					{isPractice ? (
 						<div className="border-line ml-auto flex items-center border-l px-3">
 							<button
@@ -359,8 +376,20 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 					</p>
 				) : null}
 
-				{status === "ENDED" && !replaying && me ? (
-					<div className="border-accent bg-accent/5 flex flex-wrap items-center justify-between gap-3 border-t px-3 py-3">
+				{ended && me ? (
+					<div
+						className={`border-accent flex flex-wrap items-center justify-between gap-3 border-t-2 px-4 py-4 ${iWon ? "bg-accent/10" : "bg-accent/5"}`}
+					>
+						{myPrize ? (
+							<p className="text-accent basis-full text-2xl font-bold tracking-tight sm:text-3xl">
+								🏆 You won {solLabel(myPrize)} devnet SOL
+							</p>
+						) : iWon ? (
+							<p className="text-accent basis-full text-2xl font-bold tracking-tight sm:text-3xl">
+								🏆 You won this Run
+							</p>
+						) : null}
+
 						<p className="text-ink text-sm">
 							You finished{" "}
 							<span className="text-accent font-mono text-lg font-bold">
@@ -390,7 +419,13 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 							</Link>
 						</div>
 
-						{claim ? <div className="basis-full">{claim}</div> : null}
+						{claim ? (
+							<div
+								className={`basis-full ${myPrize ? "border-accent/40 border-t pt-3" : ""}`}
+							>
+								{claim}
+							</div>
+						) : null}
 					</div>
 				) : null}
 			</section>
@@ -432,16 +467,29 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 										{moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : "–"}
 									</span>
 
-									<span
-										className={`text-ink min-w-0 flex-1 truncate ${entry.isMe ? "font-bold" : "font-medium"}`}
-									>
-										{entry.name}
-										{entry.isMe ? (
-											<span className="desk-tag border-accent bg-accent ml-2 text-[#0a0d05]">
-												You
+									<span className="flex min-w-0 flex-1 flex-col">
+										<span
+											className={`text-ink flex min-w-0 items-center ${entry.isMe ? "font-bold" : "font-medium"}`}
+										>
+											<span className="truncate">{entry.name}</span>
+											{entry.isMe ? (
+												<span className="desk-tag border-accent bg-accent ml-2 shrink-0 text-[#0a0d05]">
+													You
+												</span>
+											) : entry.isBot ? (
+												<span className="desk-tag text-mute ml-2 shrink-0">
+													Bot
+												</span>
+											) : null}
+										</span>
+										{ended && entry.prizeLamports ? (
+											<span className="text-accent font-mono text-[11px] font-semibold">
+												🏆 Won {solLabel(entry.prizeLamports)} devnet SOL
 											</span>
-										) : entry.isBot ? (
-											<span className="desk-tag text-mute ml-2">Bot</span>
+										) : ended && !staked && rank === 1 ? (
+											<span className="text-accent font-mono text-[11px] font-semibold">
+												🏆 Winner
+											</span>
 										) : null}
 									</span>
 

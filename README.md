@@ -4,6 +4,13 @@
 
 **Live app: <https://traderun.fun>**
 
+> **Judges: try it in 60 seconds, no wallet needed.**
+> 1. Open <https://traderun.fun> and press **▶ Start the Time Machine**.
+> 2. Press **Quick pick** for a ready squad (5 tokens, a Captain and a Short), then **Start the Time Machine**.
+> 3. Watch a hidden real hour of CoinGecko prices replay in 60 seconds, then see your rank and which hour it was.
+>
+> Then press **▶ Start or join a Sprint** for a live 10-minute game (sign in through Privy; if you have no Solana wallet, one is created for you). The full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
+
 Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room over the next 30 minutes. The Time Machine and a free Lobby every half hour are played for points. Paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
 
 Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the CoinGecko API x Superteam hackathon (Consumer Apps track).

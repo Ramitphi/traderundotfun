@@ -1100,6 +1100,11 @@ export const getRunState = async (runId: string, viewer: IRunViewer) => {
 					name: entry.displayName,
 					isBot: entry.isBot,
 					isMe: mine,
+					/** Prize recorded on chain for this squad, once the Run is settled. */
+					prizeLamports:
+						entry.prizeLamports && entry.prizeLamports > 0n
+							? entry.prizeLamports.toString()
+							: null,
 					total: score.total,
 					rank: ranks.get(entry.id) ?? 0,
 					previousRank: previousRanks.get(entry.id) ?? 0,
