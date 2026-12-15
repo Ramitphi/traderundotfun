@@ -2,7 +2,8 @@
  * Payouts without anyone watching: only the background sweep (run from the
  * Runs list) is called, never the Run page. Covers a paid Lobby with one payer
  * (cancelled and refunded), a payer whose squad never reached the game
- * (refunded from the chain), and a Sprint (settled and paid).
+ * (refunded from the chain), a payer whose save arrives just after the bell
+ * (kept in the Run, which settles), and a Sprint (settled and paid).
  * Run by onchain/scripts/server-e2e.sh after server.e2e.ts.
  */
 import {
@@ -84,7 +85,9 @@ const pay = async (
 			}),
 		}),
 	]);
-	if (save) await joinRun(player.user, runId, picks, { salt, signature });
+	const seal = { salt, signature };
+	if (save) await joinRun(player.user, runId, picks, seal);
+	return { picks, seal };
 };
 
 const quickRun = async (format: "LOBBY" | "SPRINT", template: string) => {
@@ -136,31 +139,56 @@ const main = async () => {
 	for (let i = 0; i < 10 && (await sweepOnchainRuns()) > 0; i++) {}
 
 	console.log("Payouts with nobody on the Run page");
-	const lonely = await quickRun("LOBBY", template.id);
-	const ghost = await quickRun("LOBBY", template.id);
-	const sprint = await quickRun("SPRINT", template.id);
-
 	const a = await makePlayer("lonely");
 	const b = await makePlayer("known");
 	const c = await makePlayer("unsaved");
 	const d = await makePlayer("sprinter");
+	const e = await makePlayer("ontime");
+	const f = await makePlayer("late");
+
+	const lonely = await quickRun("LOBBY", template.id);
+	const ghost = await quickRun("LOBBY", template.id);
+	const sprint = await quickRun("SPRINT", template.id);
+	const late = await quickRun("LOBBY", template.id);
 
 	await pay(a, lonely.id, true);
 	await pay(b, ghost.id, true);
 	await pay(c, ghost.id, false);
 	await pay(d, sprint.id, true);
+	await pay(e, late.id, true);
+	const lateSave = await pay(f, late.id, false);
 
 	const before = await Promise.all(
-		[a, b, c, d].map(({ signer }) => balance(signer.address)),
+		[a, b, c, d, e, f].map(({ signer }) => balance(signer.address)),
 	);
-	const [beforeA, beforeB, beforeC, beforeD] = before.map(BigInt) as [
-		bigint,
-		bigint,
-		bigint,
-		bigint,
-	];
+	const [beforeA, beforeB, beforeC, beforeD, beforeE, beforeF] = before.map(
+		BigInt,
+	) as [bigint, bigint, bigint, bigint, bigint, bigint];
 
-	await sleep(lonely.startsAt.getTime() + 2000 - Date.now());
+	await sleep(late.startsAt.getTime() + 2000 - Date.now());
+
+	// The bell has rung and the sweep runs before the late player's save lands.
+	await sweepOnchainRuns();
+	check(
+		(await readOnchainRun(late.id))?.status === "OPEN",
+		"a paid Lobby is not cancelled while a payer who sealed before the bell is still saving",
+	);
+	let refused = false;
+	try {
+		await joinRun(f.user, late.id, lateSave.picks);
+	} catch {
+		refused = true;
+	}
+	check(refused, "after the bell, a squad with no seal is refused");
+	await joinRun(f.user, late.id, lateSave.picks, lateSave.seal);
+	check(
+		(
+			await db.runEntry.findFirst({
+				where: { runId: late.id, userId: f.user.id },
+			})
+		)?.onchainEntry === true,
+		"a squad sealed before the bell can still be saved just after it",
+	);
 
 	const lonelyChain = await sweepUntil(
 		lonely.id,
@@ -207,6 +235,25 @@ const main = async () => {
 	check(
 		(await balance(d.signer.address)) - beforeD === (FEE * 80n) / 100n,
 		"and its lone payer is paid the 80% without opening the page",
+	);
+
+	const lateChain = await sweepUntil(
+		late.id,
+		"SETTLED",
+		late.endsAt.getTime() + 150_000,
+	);
+	check(
+		lateChain?.status === "SETTLED",
+		"the Lobby with the late save is settled, not cancelled",
+	);
+	await sweepOnchainRuns();
+	const gains =
+		(await balance(e.signer.address)) -
+		beforeE +
+		((await balance(f.signer.address)) - beforeF);
+	check(
+		gains === (2n * FEE * 80n) / 100n,
+		"and its winner is paid 80% of both fees",
 	);
 
 	console.log("All sweep checks passed.");

@@ -34,6 +34,7 @@ import {
 import { SOLANA_CLUSTER } from "~/server/onchain/house";
 import {
 	anchorRun,
+	LATE_SEAL_SAVE_MS,
 	onchainInfo,
 	readOnchainRun,
 	SealError,
@@ -499,41 +500,71 @@ const SWEEP_RUN_TIMEOUT_MS = 12_000;
 
 const globalForSweep = globalThis as unknown as {
 	lastOnchainSweep?: number;
-	/** When each Run was last swept here, so one stuck Run cannot starve the rest. */
-	sweptAt?: Map<string, number>;
+	/** When each Run may be swept again here, so stuck Runs cannot starve the rest. */
+	sweepAgainAt?: Map<string, number>;
 };
 
+/** A Run the sweep worked on (settling, or failing) waits this long for its next turn. */
 const SWEEP_SAME_RUN_AFTER_MS = 2 * MINUTE_MS;
+/** A Run with nothing to do yet (live, or about to settle) is looked at again sooner. */
+const SWEEP_IDLE_RUN_AFTER_MS = 30_000;
 
 /**
  * Moves paid Runs forward on Solana without waiting for someone to open them:
  * cancels and refunds a Run too few paid into, settles a finished Run, and
- * delivers prizes and refunds. A few Runs at a time, oldest first.
+ * delivers prizes and refunds. A few Runs at a time, newest first (a bell or
+ * an end just passed); each Run waits its turn after being looked at, so
+ * older ones come round too.
  */
 export const sweepOnchainRuns = async () => {
 	const now = Date.now();
 
+	globalForSweep.sweepAgainAt ??= new Map();
+	const sweepAgainAt = globalForSweep.sweepAgainAt;
+
+	// Runs looked at moments ago wait their turn, so a few stuck Runs can
+	// never starve new ones.
+	for (const [id, at] of sweepAgainAt) {
+		if (now >= at) sweepAgainAt.delete(id);
+	}
+
+	const bell = new Date(now);
+
+	// Only Runs that may have on-chain work left: open after the bell (a paid
+	// one may need cancelling; any one, settling once over), or settled or
+	// cancelled with a prize or refund not yet delivered.
 	const candidates = await db.run.findMany({
 		where: {
+			id: { notIn: [...sweepAgainAt.keys()] },
 			onchainAddress: { not: null },
-			onchainStatus: { in: ["OPEN", "SETTLED", "CANCELLED"] },
-			startsAt: { lte: new Date(now) },
+			startsAt: { lte: bell },
 			endsAt: { gt: new Date(now - 3 * 24 * 60 * MINUTE_MS) },
+			OR: [
+				{
+					onchainStatus: "OPEN",
+					OR: [{ entryFeeLamports: { gt: 0n } }, { endsAt: { lte: bell } }],
+				},
+				{
+					onchainStatus: "SETTLED",
+					entries: { some: { prizeLamports: { gt: 0n }, payoutSig: null } },
+				},
+				{
+					onchainStatus: "CANCELLED",
+					entries: { some: { onchainEntry: true, payoutSig: null } },
+				},
+			],
 		},
-		orderBy: { endsAt: "asc" },
+		orderBy: { startsAt: "desc" },
 		select: { id: true },
-		take: 50,
+		take: SWEEP_BATCH * 6,
 	});
 
 	let handled = 0;
-	globalForSweep.sweptAt ??= new Map();
-	const sweptAt = globalForSweep.sweptAt;
 
 	for (const { id } of candidates) {
 		if (handled >= SWEEP_BATCH) break;
 
-		// Tried moments ago (still settling, or failing): give the others a turn.
-		if (now - (sweptAt.get(id) ?? 0) < SWEEP_SAME_RUN_AFTER_MS) continue;
+		sweepAgainAt.set(id, now + SWEEP_IDLE_RUN_AFTER_MS);
 
 		const run = await loadRun(id);
 
@@ -545,7 +576,7 @@ export const sweepOnchainRuns = async () => {
 		if (!unsettledButOver && !needsOnchainSync(run, now)) continue;
 
 		handled++;
-		sweptAt.set(id, now);
+		sweepAgainAt.set(id, now + SWEEP_SAME_RUN_AFTER_MS);
 
 		try {
 			// The same path as opening the Run page: scores, settles and syncs.
@@ -1187,7 +1218,20 @@ export const joinRun = async (
 		throw new RunError("Use the Time Machine to play this run");
 	}
 
-	if (statusOf(run, Date.now(), true) !== "DRAFTING") {
+	const now = Date.now();
+
+	// A paid squad sealed on chain before the bell can still be saved for a
+	// minute after it (the wallet popup or the network was slow). The program
+	// refuses JoinRun and UpdateSquad after the bell and the seal is checked
+	// against that commitment, so this can only record a squad sealed in time.
+	const lateSeal =
+		seal !== undefined &&
+		run.entryFeeLamports > 0n &&
+		now >= run.startsAt.getTime() &&
+		now < run.startsAt.getTime() + LATE_SEAL_SAVE_MS &&
+		now < run.endsAt.getTime();
+
+	if (statusOf(run, now, true) !== "DRAFTING" && !lateSeal) {
 		throw new RunError("The bell has rung. Squads are locked.");
 	}
 

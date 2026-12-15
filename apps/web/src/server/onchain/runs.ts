@@ -32,6 +32,17 @@ export class SealError extends Error {}
 
 const MINUTE_MS = 60_000;
 
+/**
+ * How long after the bell joinRun still accepts a squad whose seal was
+ * confirmed on chain before the bell. Safe: the program refuses JoinRun and
+ * UpdateSquad once the bell has rung, and verifySeal checks the squad against
+ * that commitment, so a late save can only record a squad sealed in time.
+ */
+export const LATE_SEAL_SAVE_MS = MINUTE_MS;
+
+/** After the late-save window plus a slow seal check, a payer the game has not seen is unknown. */
+const UNKNOWN_PAYER_AFTER_MS = 2 * MINUTE_MS;
+
 const loadForBoard = (runId: string) =>
 	db.run.findUniqueOrThrow({
 		where: { id: runId },
@@ -216,12 +227,23 @@ export const syncRun = async (runId: string) => {
 				(entry) => !entry.isBot && entry.onchainEntry,
 			).length;
 
-			// Someone paid on chain but their squad never reached the game (the
-			// save failed): they cannot be ranked, so nobody is settled against
-			// them. The Run is cancelled and every fee refunded instead.
+			// Someone paid on chain but their squad has not reached the game.
 			const unknownPayer =
 				staked && bellRang && chain.playerCount > knownPayers;
 
+			// A JoinRun that confirmed just before the bell may still be saving
+			// (wallet popup, slow network): joinRun accepts it for
+			// LATE_SEAL_SAVE_MS after the bell. Until that window and the seal
+			// check have passed, do nothing and look again later.
+			if (
+				unknownPayer &&
+				now.getTime() < run.startsAt.getTime() + UNKNOWN_PAYER_AFTER_MS
+			) {
+				return;
+			}
+
+			// Still missing after that: they cannot be ranked, so nobody is
+			// settled against them. The Run is cancelled and every fee refunded.
 			if (unknownPayer) {
 				console.error(
 					`[onchain] run ${run.id}: ${chain.playerCount} paid on chain, ${knownPayers} in the game; cancelling and refunding`,
