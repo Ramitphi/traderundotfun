@@ -10,7 +10,7 @@ import LiveView from "./LiveView";
 import {
 	HouseSquadsBanner,
 	PayoutBanner,
-	SprintTimeline,
+	SprintJourney,
 	VerifyPanel,
 } from "./OnchainPanels";
 import { THEME_STYLES, ThemeFacts, ThemeTile } from "./runThemes";
@@ -166,13 +166,12 @@ const RunView = ({ runId }: { runId: string }) => {
 				onchain={board.data.onchain}
 			/>
 
-			{board.data.format === "SPRINT" && board.data.onchain ? (
-				<SprintTimeline
-					endsAt={board.data.endsAt}
-					myOnchain={state.data.myOnchain}
+			{board.data.format === "SPRINT" ? (
+				<SprintJourney
+					onchain={board.data.onchain}
 					runId={runId}
 					startsAt={board.data.startsAt}
-					status={state.data.status}
+					state={state.data}
 				/>
 			) : null}
 

@@ -554,144 +554,202 @@ export const VerifyPanel = ({ runId }: { runId: string }) => {
 	);
 };
 
-type TTimelineStep = {
+type TJourneyStage = {
 	label: string;
-	detail: string;
+	/** What to do now, or what is happening, in one line. */
+	now: string;
 	done: boolean;
-	links?: { label: string; signature: string | null | undefined }[];
+	/** The matching on-chain step, when this stage has one. */
+	chain?: { text: string; label: string; signature: string | null | undefined };
 };
 
 /**
- * A Sprint's whole on-chain life, lighting up step by step, so a player can
- * watch each Solana transaction happen and open it in the explorer.
+ * The Sprint journey: every stage from drafting to payout, the current one
+ * highlighted with what to do now, and the Solana transaction behind each
+ * stage linked to the explorer as it happens.
  */
-export const SprintTimeline = ({
+export const SprintJourney = ({
 	runId,
+	onchain,
 	startsAt,
-	endsAt,
-	status,
-	myOnchain,
+	state,
 }: {
 	runId: string;
+	onchain: TOnchainBoard | null;
 	startsAt: Date | null;
-	endsAt: Date | null;
-	status: TRunState["status"];
-	myOnchain: TRunState["myOnchain"];
+	state: TRunState;
 }) => {
 	const verify = api.run.verify.useQuery(
 		{ runId },
-		{ refetchInterval: 10_000 },
+		{ enabled: onchain !== null, refetchInterval: 10_000 },
 	);
 	const data = verify.data;
+	const paid = onchain?.staked ?? false;
 
-	if (!data) return null;
+	const mine = data?.entries.find(({ isMe }) => isMe);
+	const live = state.live;
+	const me = live?.entries.find(({ isMe }) => isMe);
+	const drafting = state.status === "DRAFTING";
+	const hasSquad = drafting ? state.mySquad !== null : me !== undefined;
+	const lockedIn = paid ? Boolean(state.myOnchain?.joined) : hasSquad;
+	const settled = Boolean(live?.settled);
+	const resultOnChain = !onchain || Boolean(data?.settleSig);
+	const prize = state.myOnchain?.prizeLamports;
+	const won = Boolean(prize && prize !== "0");
+	const bellAt = startsAt ? startsAt.toISOString().slice(11, 16) : "";
+	const fee = onchain ? solLabel(onchain.entryFeeLamports) : "0";
 
-	const mine = data.entries.find(({ isMe }) => isMe);
-	const now = Date.now();
-	const bellRang =
-		status !== "DRAFTING" || (startsAt !== null && now >= startsAt.getTime());
-	const ended = endsAt !== null && now >= endsAt.getTime();
-	const paidOut = Boolean(mine?.payoutSig);
-	const won = mine?.prizeLamports && mine.prizeLamports !== "0";
-
-	const steps: TTimelineStep[] = [
+	const stages: TJourneyStage[] = [
 		{
-			label: "Run opened on Solana",
-			detail:
-				"The house recorded this Sprint and a fingerprint of its 25-token board, so the board cannot change.",
-			done: Boolean(data.createSig),
-			links: [{ label: "Open", signature: data.createSig }],
+			label: "Draft",
+			now: "Pick 5 tokens within 100 heat. Make one your Captain (double points) and one your Short (scores when it falls).",
+			done: hasSquad || !drafting,
 		},
 		{
-			label: "Your squad locked and fee paid",
-			detail: data.staked
-				? `Your wallet paid ${solLabel(data.entryFeeLamports)} devnet SOL into the program and sealed a fingerprint of your squad. Nobody can see or change it before the bell.`
-				: "Your wallet sealed a fingerprint of your squad. Nobody can see or change it before the bell.",
-			done: Boolean(mine?.sealSig || myOnchain?.sealSig),
-			links: [
-				{ label: "Seal", signature: mine?.sealSig ?? myOnchain?.sealSig },
-			],
+			label: paid ? "Lock in & pay" : "Lock in",
+			now: paid
+				? `Click Pay ${fee} devnet SOL & lock in, then approve in your wallet. Test money, no real value.`
+				: "Click Lock in squad. You can change it until the bell.",
+			done: lockedIn || (!drafting && !paid),
+			chain: onchain
+				? {
+						text: paid
+							? `Your wallet pays ${fee} devnet SOL into the program and seals a fingerprint of your squad.`
+							: "Optional: seal a fingerprint of your squad on Solana.",
+						label: "Seal",
+						signature: mine?.sealSig ?? state.myOnchain?.sealSig,
+					}
+				: undefined,
 		},
 		{
-			label: "Bell: squads frozen",
-			detail:
-				"After the bell the program refuses any new entry or squad change. Squads are revealed so anyone can check them against their seals.",
-			done: bellRang,
+			label: "Bell",
+			now: drafting
+				? `At ${bellAt} UTC squads freeze. Change yours for free until then.`
+				: "Squads are frozen and revealed. House squads joined to fill the room.",
+			done: !drafting,
+			chain: onchain
+				? {
+						text: "After the bell the program refuses any new entry or change.",
+						label: "Run",
+						signature: data?.createSig,
+					}
+				: undefined,
 		},
 		{
-			label: "Result recorded",
-			detail:
-				"Scores come from CoinGecko prices, off-chain. The house recorded a fingerprint of the final ranking and each prize, and the program paid 20% of the pool to the treasury.",
-			done: Boolean(data.settleSig),
-			links: [{ label: "Result", signature: data.settleSig }],
+			label: "Live",
+			now:
+				live && !settled
+					? `Minute ${live.tick} of ${live.totalTicks}.${me ? ` You are #${me.rank} of ${live.entries.length}.` : ""} Scores update every minute from CoinGecko prices.`
+					: "Every minute your tokens are scored against the board average.",
+			done: settled || (live !== null && live.tick >= live.totalTicks),
 		},
 		{
-			label: won ? "Prize paid to you" : "Payouts",
-			detail: won
-				? `The program sent ${solLabel(mine?.prizeLamports ?? 0)} devnet SOL to your wallet. You did not need to sign anything.`
-				: "Prizes go only to paying players, ranked among themselves. House squads are never paid.",
-			done: won ? paidOut : Boolean(data.settleSig),
-			links: won ? [{ label: "Payout", signature: mine?.payoutSig }] : [],
+			label: "Result",
+			now: settled
+				? me
+					? `You finished #${me.rank} of ${live?.entries.length ?? 0}.`
+					: "Final ranking is in."
+				: "When the 10 minutes are up, the last minute is scored and the result is recorded.",
+			done: settled && resultOnChain,
+			chain: onchain
+				? {
+						text: paid
+							? "The house records the result's fingerprint and the prizes; the program pays 20% to the treasury."
+							: "The house records a fingerprint of the result.",
+						label: "Result",
+						signature: data?.settleSig,
+					}
+				: undefined,
+		},
+		{
+			label: "Payout",
+			now: !paid
+				? "Points only: your rank goes on the leaderboard."
+				: won
+					? `You won ${solLabel(prize ?? 0)} devnet SOL, sent to your wallet. Nothing to sign.`
+					: settled && resultOnChain
+						? "No prize this time. Prizes go only to paying players, ranked among themselves; house squads are never paid."
+						: "80% of the pool goes to paying players, ranked among themselves (alone, you get the 80% back).",
+			done: paid
+				? won
+					? Boolean(mine?.payoutSig)
+					: settled && resultOnChain
+				: settled,
+			chain:
+				paid && won
+					? {
+							text: "The program sends your prize straight to your wallet.",
+							label: "Payout",
+							signature: mine?.payoutSig ?? state.myOnchain?.payoutSig,
+						}
+					: undefined,
 		},
 	];
 
-	const current = steps.findIndex(({ done }) => !done);
+	const current = stages.findIndex(({ done }) => !done);
 
 	return (
 		<section className="desk-panel mb-3">
 			<h2 className="desk-head">
-				<span>On-chain timeline</span>
-				<span>Solana devnet · test SOL</span>
+				<span>Your Sprint</span>
+				<span>{onchain ? "On Solana devnet · test SOL" : "Points only"}</span>
 			</h2>
 
-			<ol className="grid gap-px md:grid-cols-5">
-				{steps.map((step, index) => (
-					<li
-						className={`border-line border-b px-3 py-2.5 md:border-r md:border-b-0 ${
-							step.done
-								? "bg-accent/5"
-								: index === current
-									? "bg-warn/5"
-									: "opacity-60"
-						}`}
-						key={step.label}
-					>
-						<p
-							className={`font-mono text-[10px] font-semibold tracking-widest uppercase ${
-								step.done
-									? "text-accent"
-									: index === current
-										? "text-warn"
-										: "text-mute"
+			<ol className="grid sm:grid-cols-3 lg:grid-cols-6">
+				{stages.map((stage, index) => {
+					const isCurrent = index === current;
+					const tone = stage.done
+						? "text-accent"
+						: isCurrent
+							? "text-warn"
+							: "text-mute";
+
+					return (
+						<li
+							aria-current={isCurrent ? "step" : undefined}
+							className={`border-line border-b px-3 py-2.5 sm:border-r ${
+								stage.done
+									? "bg-accent/5"
+									: isCurrent
+										? "bg-warn/10 shadow-[inset_0_3px_var(--color-warn)]"
+										: "opacity-60"
 							}`}
+							key={stage.label}
 						>
-							{step.done ? "✓" : index === current ? "…" : "○"} {index + 1}.{" "}
-							{step.label}
-						</p>
-						<p className="text-dim mt-1 text-[11px] leading-snug">
-							{step.detail}
-						</p>
-						{step.done
-							? step.links
-									?.filter(({ signature }) => signature)
-									.map(({ label, signature }) => (
-										<p className="mt-1 text-[11px]" key={label}>
-											<TxLink label={label} signature={signature ?? ""} />
-										</p>
-									))
-							: null}
-						{index === 2 && !step.done && startsAt ? (
-							<p className="text-mute mt-1 font-mono text-[10px]">
-								at {startsAt.toISOString().slice(11, 16)} UTC
+							<p
+								className={`font-mono text-[10px] font-semibold tracking-widest uppercase ${tone}`}
+							>
+								{stage.done ? "✓" : isCurrent ? "▶" : "○"} {index + 1}.{" "}
+								{stage.label}
 							</p>
-						) : null}
-						{index === 3 && !step.done && bellRang && !ended ? (
-							<p className="text-mute mt-1 font-mono text-[10px]">
-								after the Sprint ends
-							</p>
-						) : null}
-					</li>
-				))}
+
+							{isCurrent || stage.done ? (
+								<p className="text-ink mt-1 text-[12px] leading-snug">
+									{stage.now}
+								</p>
+							) : (
+								<p className="text-dim mt-1 text-[11px] leading-snug">
+									{stage.now}
+								</p>
+							)}
+
+							{stage.chain ? (
+								<p className="text-dim border-line mt-1.5 border-t pt-1.5 text-[10px] leading-snug">
+									<span className="text-mute font-mono uppercase">
+										Solana ·{" "}
+									</span>
+									{stage.chain.text}{" "}
+									{stage.chain.signature ? (
+										<TxLink
+											label={stage.chain.label}
+											signature={stage.chain.signature}
+										/>
+									) : null}
+								</p>
+							) : null}
+						</li>
+					);
+				})}
 			</ol>
 		</section>
 	);
