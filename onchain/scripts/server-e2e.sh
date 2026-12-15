@@ -26,18 +26,18 @@ done
 
 cd "$ROOT/apps/web"
 SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
-SOLANA_RPC_URL="http://127.0.0.1:$PORT" ONCHAIN_RPC_URL="http://127.0.0.1:$PORT" \
+SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" \
 ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
 ONCHAIN_E2E_DEPLOYER="$WORK/deployer.json" \
 bun --conditions=react-server src/onchain/server.e2e.ts
 
 # The safety rule: no settings, then settings with Solana unreachable.
 SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
-SOLANA_RPC_URL="http://127.0.0.1:$PORT" FALLBACK_MODE="no on-chain settings" \
+SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" FALLBACK_MODE="no on-chain settings" \
 bun --conditions=react-server src/onchain/server-fallback.e2e.ts
 
 SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
-SOLANA_RPC_URL="http://127.0.0.1:1" ONCHAIN_RPC_URL="http://127.0.0.1:1" \
+SOLANA_TEST_RPC_URL="http://127.0.0.1:1" \
 ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
 FALLBACK_MODE="Solana unreachable" \
 bun --conditions=react-server src/onchain/server-fallback.e2e.ts

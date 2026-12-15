@@ -43,13 +43,12 @@ The `trade_run` program (`programs/trade_run/src/lib.rs`, Anchor 0.32) holds:
 |---|---|---|
 | `ONCHAIN_PROGRAM_ID` | `7zfnrxrxjBmXk2jTTprdmVdtMjuewbqgUMar8KQzPix` (devnet) | no |
 | `ONCHAIN_HOUSE_SECRET` | contents of the house keypair file (a JSON array of 64 numbers) | **yes** |
-| `ONCHAIN_RPC_URL` | optional; defaults to `SOLANA_RPC_URL`. Must be a devnet RPC. | no |
 
-`SOLANA_RPC_URL` must also be devnet (`https://api.devnet.solana.com` works).
+The Solana network is not a setting: the app always uses devnet (`https://api.devnet.solana.com`, fixed in `apps/web/src/onchain/network.ts`). The end-to-end tests point the server at a local validator with `SOLANA_TEST_RPC_URL`; do not set that in Vercel.
 
 The house wallet needs devnet SOL: about 0.002 SOL of rent per Run (about 150 Runs a day with two Lobbies per slot, so about 0.3 SOL a day), network fees, and 0.25 SOL per new-player top-up. Fund it at https://faucet.solana.com. Top-ups stop when the house drops below 0.5 SOL, so Runs can still open.
 
-The public devnet RPC rate-limits busy apps (HTTP 429). The app retries with backoff, but a free devnet RPC from a provider (set as `SOLANA_RPC_URL`) is smoother for a demo.
+The public devnet RPC rate-limits busy apps (HTTP 429); the app waits and retries with backoff.
 
 ## Make the house wallet (on your own computer)
 

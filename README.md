@@ -117,8 +117,6 @@ All of them live in `apps/web/.env` and are checked at startup by [`apps/web/src
 | `MARKET_DATA_SOURCE` | `coingecko` (default) for real data, or `simulated` for made-up prices with a warning banner. | `coingecko` |
 | `NEXT_PUBLIC_PRIVY_APP_ID` | Your Privy app ID (public). Used for wallet login. | From the Privy dashboard. **It must be a real-looking ID of exactly 25 characters**, or every page returns a 500 error. |
 | `PRIVY_APP_SECRET` | Your Privy app secret. Verifies logins on the server. | From the Privy dashboard. |
-| `SOLANA_RPC_URL` | Solana RPC, used only by the older team pages. | `https://api.devnet.solana.com` |
-| `SOLANA_WSS_RPC_URL` | Solana websocket RPC, used only by the older team pages. | `wss://api.devnet.solana.com` |
 | `TREASURY_WALLET_ADDRESS` | Receiving address for the older pages' devnet fee. Not used by Runs. | Any Solana address |
 | `PAYMENT_QUOTE_SECRET` | Signs fee quotes on the older pages. Not used by Runs. | Any random string |
 

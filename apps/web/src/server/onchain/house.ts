@@ -9,6 +9,7 @@ import {
 	type KeyPairSigner,
 } from "@solana/kit";
 import { env } from "~/env";
+import { serverRpcUrl } from "~/onchain/network";
 import { decodeConfig, findConfigAddress } from "~/onchain/program";
 import type { TSolanaRpc } from "~/onchain/send";
 
@@ -43,7 +44,7 @@ export const getHouse = () => {
 	house ??= (async () => {
 		const programId = env.ONCHAIN_PROGRAM_ID;
 		const secret = env.ONCHAIN_HOUSE_SECRET;
-		const rpcUrl = env.ONCHAIN_RPC_URL ?? env.SOLANA_RPC_URL;
+		const rpcUrl = serverRpcUrl();
 
 		if (!programId || !secret || !rpcUrl) return null;
 

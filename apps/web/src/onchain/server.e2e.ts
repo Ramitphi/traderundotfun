@@ -35,7 +35,7 @@ import {
 } from "./program";
 import { confirmSignature, fetchRun, sendInstructions } from "./send";
 
-const rpc = createSolanaRpc(process.env.ONCHAIN_RPC_URL ?? "");
+const rpc = createSolanaRpc(process.env.SOLANA_TEST_RPC_URL ?? "");
 const programId = address(process.env.ONCHAIN_PROGRAM_ID ?? "");
 const SOL = 1_000_000_000n;
 
