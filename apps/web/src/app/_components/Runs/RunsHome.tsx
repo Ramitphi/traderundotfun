@@ -341,6 +341,9 @@ const RunsHome = () => {
 	const tour = useWelcomeTour();
 
 	const onchain = api.run.onchain.useQuery(undefined, { staleTime: 300_000 });
+	// Sprints are paid on devnet while on-chain Runs are on (see startSprint).
+	const sprintPaid = onchain.data?.available === true;
+
 	const [stakeSol, setStakeSol] =
 		useState<(typeof DUEL_STAKES_SOL)[number]>("0");
 
@@ -363,6 +366,7 @@ const RunsHome = () => {
 						tour.close();
 						practice.mutate();
 					}}
+					sprintPaid={sprintPaid}
 				/>
 			) : null}
 
@@ -422,10 +426,12 @@ const RunsHome = () => {
 						) : null}
 
 						<div className="border-accent/30 mt-3.5 border-t pt-3">
-							<SprintCue />
+							<SprintCue paid={sprintPaid} />
 
 							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
-								Play live now · free
+								{sprintPaid
+									? "Play live now · on-chain · 0.01 devnet SOL"
+									: "Play live now · free"}
 							</p>
 
 							<p className="mt-1 mb-2.5 text-[15px] font-semibold">
