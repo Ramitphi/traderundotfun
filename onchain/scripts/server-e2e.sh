@@ -37,6 +37,12 @@ SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" \
 ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
 bun --conditions=react-server src/onchain/sprint.e2e.ts
 
+# Payouts with nobody on the Run page: only the background sweep runs.
+SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
+SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" \
+ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
+bun --conditions=react-server src/onchain/sweep.e2e.ts
+
 # The safety rule: no settings, then settings with Solana unreachable.
 SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
 SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" FALLBACK_MODE="no on-chain settings" \

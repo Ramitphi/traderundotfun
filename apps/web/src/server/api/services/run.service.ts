@@ -21,6 +21,7 @@ import {
 	type TRunTheme,
 	validateSquad,
 } from "@coinclash/packages";
+import { after } from "next/server";
 import { boardPreimage, resultPreimage, squadPreimage } from "~/onchain/hashes";
 import { db } from "~/server/db";
 import {
@@ -492,8 +493,90 @@ export const ensureScheduledRuns = () => {
 	return ensuring;
 };
 
+const SWEEP_EVERY_MS = 20_000;
+const SWEEP_BATCH = 3;
+const SWEEP_RUN_TIMEOUT_MS = 12_000;
+
+const globalForSweep = globalThis as unknown as { lastOnchainSweep?: number };
+
+/**
+ * Moves paid Runs forward on Solana without waiting for someone to open them:
+ * cancels and refunds a Run too few paid into, settles a finished Run, and
+ * delivers prizes and refunds. A few Runs at a time, oldest first.
+ */
+export const sweepOnchainRuns = async () => {
+	const now = Date.now();
+
+	const candidates = await db.run.findMany({
+		where: {
+			onchainAddress: { not: null },
+			onchainStatus: { in: ["OPEN", "SETTLED", "CANCELLED"] },
+			startsAt: { lte: new Date(now) },
+			endsAt: { gt: new Date(now - 3 * 24 * 60 * MINUTE_MS) },
+		},
+		orderBy: { endsAt: "asc" },
+		select: { id: true },
+		take: 50,
+	});
+
+	let handled = 0;
+
+	for (const { id } of candidates) {
+		if (handled >= SWEEP_BATCH) break;
+
+		const run = await loadRun(id);
+
+		const unsettledButOver =
+			run.onchainStatus === "OPEN" &&
+			run.settledAt === null &&
+			now >= run.endsAt.getTime() + run.tickSeconds * 1000 + 15_000;
+
+		if (!unsettledButOver && !needsOnchainSync(run, now)) continue;
+
+		handled++;
+
+		try {
+			// The same path as opening the Run page: scores, settles and syncs.
+			await withTimeout(
+				getRunState(id, { userId: null }),
+				SWEEP_RUN_TIMEOUT_MS,
+			);
+		} catch (error) {
+			console.error(`[onchain] sweep could not move run ${id}`, {
+				message: error instanceof Error ? error.message : "unknown",
+			});
+		}
+	}
+
+	return handled;
+};
+
+/** Runs the sweep after the response is sent, at most every 20 seconds per server. */
+const scheduleOnchainSweep = async () => {
+	const now = Date.now();
+	if (now - (globalForSweep.lastOnchainSweep ?? 0) < SWEEP_EVERY_MS) return;
+	if (!(await onchainInfo())) return;
+
+	globalForSweep.lastOnchainSweep = now;
+
+	const run = () =>
+		sweepOnchainRuns().catch((error) =>
+			console.error("[onchain] sweep failed", {
+				message: error instanceof Error ? error.message : "unknown",
+			}),
+		);
+
+	try {
+		after(run);
+	} catch {
+		// Outside a request (scripts, tests): just run it.
+		void run();
+	}
+};
+
 export const listRuns = async (viewerUserId: string | null) => {
 	await ensureScheduledRuns();
+	await scheduleOnchainSweep();
 
 	const now = Date.now();
 
