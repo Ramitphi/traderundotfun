@@ -513,6 +513,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 							joined={state.myOnchain?.joined ?? false}
 							onchain={onchain}
 							players={state.players}
+							sprint={board.format === "SPRINT"}
 						/>
 					)}
 

@@ -211,7 +211,13 @@ export const syncRun = async (runId: string) => {
 		if (chain.status === "OPEN") {
 			const bellRang = now >= run.startsAt;
 
-			if (staked && bellRang && chain.playerCount < 2) {
+			// A Sprint never cancels: it settles even with one payer (or none).
+			if (
+				staked &&
+				bellRang &&
+				chain.playerCount < 2 &&
+				run.format !== "SPRINT"
+			) {
 				await sendInstructions(house.rpc, house.signer, [
 					await cancelRunInstruction({
 						programId: house.programId,
@@ -251,7 +257,9 @@ const settle = async (run: TSyncRun, pool: bigint, feeBps: number) => {
 
 	const prizes =
 		run.entryFeeLamports > 0n
-			? splitPrizes(pool, feeBps, rankedOnchainPlayers(run))
+			? splitPrizes(pool, feeBps, rankedOnchainPlayers(run), {
+					soloTakesAll: run.format === "SPRINT",
+				})
 			: [];
 
 	const prizeOf = new Map(
