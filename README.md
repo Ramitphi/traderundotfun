@@ -6,10 +6,6 @@ Pick five small Solana tokens, name a Captain and a Short, and try to outscore t
 
 Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the CoinGecko API x Superteam hackathon (Consumer Apps track).
 
-<!-- TODO(submission): live link and video link are added once the app is deployed -->
-- **Live app:** TODO
-- **Demo video:** TODO
-
 | Runs home: Lobbies on rotating board themes | Draft: 5 tokens under a 100-heat budget |
 |---|---|
 | ![Runs home page with open Lobbies and the theme rotation](docs/screenshots/home.png) | ![Draft screen with the board, heat costs and a full squad](docs/screenshots/draft.png) |
@@ -24,7 +20,9 @@ Screenshots are of the real app on live CoinGecko data (a Time Machine game agai
 2. **Draft a squad.** Choose 5 tokens that fit inside a budget of 100 heat. Make one your **Captain** (its score counts double) and one your **Short** (its score is reversed, so you win when it falls).
 3. **The bell rings.** Squads lock and scoring starts. Every tick (one minute in most formats) each token is compared with the **average of the whole board**. You get 10 points for every 1% your token beats the average by, and lose 10 for every 1% it trails. Because you are scored against the board, you win by picking better, not because the market went up.
 4. **Two moves per Run.** **Take Profit** once to lock in one token's points, and **Swap** once to replace a token with another from the board.
-5. **Highest score at the final bell wins.**
+5. **Highest score at the final bell wins.** In a paid Run, the winners are paid out of the pool automatically (see [How Solana is used](#how-solana-is-used)).
+
+The **Leaderboard** page (`/leaderboard`) ranks players across all their finished Runs, for the last day, the last week or all time, by total points, with wins and best finish. House bots are not on it.
 
 Two guard rails keep one freak candle from deciding a Run: a token's gain counts up to +100%, and a token that falls 50% below its bell price is "rugged": it stops scoring and costs a flat 50 points (or pays 50 if it was your Short).
 
@@ -35,6 +33,7 @@ Two guard rails keep one freak candle from deciding a Run: a token's gain counts
 | **Time Machine** | A past hour, replayed in 60 seconds | 1 minute | No, and free | The fastest way to try the game. Replays a hidden hour from the last two days. |
 | **Lobby** | 30 minutes | 1 minute | Yes | The main game. Every half hour two Lobbies open on the same themed board: a **free** one (points only, house bots fill the room) and a **paid** one (about $5 in devnet SOL, no bots). |
 | **Daily** | 24 hours | 5 minutes | Yes | One board for everyone. Bell at 14:30 UTC. Paid: about $5 in devnet SOL. |
+| **Sprint** | 10 minutes, bell 2 minutes after you start it | 1 minute | Yes, and free | For when you don't want to wait for the next Lobby bell. Anyone can start one; while one is still open for drafting, everyone who clicks joins the same room. House bots fill the seats. |
 | **Duel** | 15 minutes | 1 minute | Yes | 1v1. Create one and send the link to a friend. The creator chooses free, 0.05 or 0.1 devnet SOL. |
 
 ### Board themes
@@ -73,7 +72,8 @@ Responses are cached on the server (board inputs for 5 minutes, candles per pool
   - **The payout is enforced on-chain.** Winners get at most 80% of the pool (all of it with two players, otherwise 50/30/20 to the top three) and the rest goes to the treasury; the program refuses any other split. Prizes and refunds can only go to the wallet that joined, and the house sends them automatically, so a winner signs nothing.
   - **Refunds.** A paid Run with fewer than two players at the bell is cancelled and every fee returned. If the house never settles a Run, anyone can cancel it a day after it ends and every player gets their fee back.
   - **Results are tamper-evident.** The house records a hash of the final result on-chain.
-- **Free devnet SOL.** A player whose wallet is low can get a small top-up from the house wallet with one click, so nobody needs to find a faucet first.
+- **Free devnet SOL.** A player whose wallet is low can get 0.25 devnet SOL from the house wallet with one click, so nobody needs to find a faucet first. The Run page offers it before asking to pay.
+- **If Solana can't be reached**, nobody is blocked: no paid Lobby is offered that half hour, the Daily opens free with house bots, and free play carries on.
 
 **What is not on-chain, and why.** Scores are calculated off-chain from CoinGecko prices, which a Solana program cannot read, so the house key reports who won. This is **not trustless**. What the chain guarantees is custody of the fees, the 80/20 split, that squads were fixed before the bell, that boards were fixed when the Run opened, refunds, and a result that cannot be quietly changed afterwards. It runs on devnet only; devnet SOL has no value.
 
@@ -81,7 +81,8 @@ Responses are cached on the server (board inputs for 5 minutes, candles per pool
 
 - **House bots.** Empty seats are filled with house squads so a Run always has opponents (a Lobby is topped up to 6 squads, a Time Machine replay has 9). They pick five random tokens that fit the budget, with a random Captain and Short, and are labelled **BOT** on the leaderboard. They are not real players, and they never join a paid Run.
 - **Simulated mode.** Setting `MARKET_DATA_SOURCE=simulated` plays Runs on made-up prices so the app can be developed without an API key. Those Runs show a "Simulated prices" banner. The deployed app and the demo video use `MARKET_DATA_SOURCE=coingecko`, which is also the default.
-- **Not built:** a mainnet deployment or any real-money play, trustless scoring (see above), a mobile app, and a season-long leaderboard.
+- **Not built:** a mainnet deployment or any real-money play, trustless scoring (see above), and a mobile app.
+- **What was tested where.** The full paid flow (three players pay and seal a paid Lobby, the Run is settled on-chain with 20% to the treasury and 50/30/20 of the rest to the winners, and a one-player paid Lobby is cancelled and refunded) was run on devnet with real transactions through the game server; see [`onchain/README.md`](onchain/README.md). The wallet pop-ups themselves are exercised by hand in a browser.
 - **Older pages.** The repository still contains pages from an earlier version of the product (`/markets`, `/contests`, `/teams`, `/create-team`), which are no longer linked from the navigation, including a devnet-only SOL fee for creating a team. They are not part of this entry. The `TREASURY_WALLET_ADDRESS` and `PAYMENT_QUOTE_SECRET` settings exist only for them.
 - **Timeline.** The first commit in this repository is dated 10 December 2026; everything was built during the hackathon.
 
@@ -137,7 +138,7 @@ All of them live in `apps/web/.env` and are checked at startup by [`apps/web/src
 
 ### Deploying to Vercel
 
-Import the repository in Vercel with the root directory set to `apps/web`, attach a Postgres database (for example Neon from Vercel's Storage tab), and enter the environment variables from the table above in the project settings, with `MARKET_DATA_SOURCE=coingecko`. [`apps/web/vercel.json`](apps/web/vercel.json) runs the database migrations before each build, so a new database gets its tables on the first deploy. Add the deployed domain to the allowed origins of your Privy app, or wallet login will not work there.
+Import the repository in Vercel with the root directory set to `apps/web`, attach a Postgres database (for example Neon from Vercel's Storage tab), and enter the environment variables from the table above in the project settings, with `MARKET_DATA_SOURCE=coingecko`. For paid Runs, also set `ONCHAIN_PROGRAM_ID` and `ONCHAIN_HOUSE_SECRET`; the house key must be the program's admin, and the house wallet needs devnet SOL (see [`onchain/README.md`](onchain/README.md)). [`apps/web/vercel.json`](apps/web/vercel.json) runs the database migrations before each build, so a new database gets its tables on the first deploy. Add the deployed domain to the allowed origins of your Privy app, or wallet login will not work there.
 
 ### Tests and checks
 
@@ -147,12 +148,16 @@ cd apps/web && SKIP_ENV_VALIDATION=1 bunx tsc --noEmit    # types
 cd apps/web && bunx biome check .                         # lint and format
 ```
 
+The Solana program has its own build, its 41 program tests and end-to-end scripts; see [`onchain/README.md`](onchain/README.md).
+
 ## Project layout
 
 | Path | What is there |
 |---|---|
 | `packages/runs/` | The game rules, with no framework code: board builder, heat pricing, scoring, squad validation, house bots, match-centre events. |
-| `packages/constants/` | Formats, rules and board themes. |
+| `packages/constants/` | Formats, rules, board themes and entry fees. |
+| `onchain/` | The `trade_run` Solana program (Anchor), its tests, and deploy and test scripts. |
+| `apps/web/src/server/onchain/` | The game server's side of the program: opening, settling and cancelling Runs, payouts and refunds. |
 | `apps/web/src/server/market/` | CoinGecko client, cache, and the simulated source. |
 | `apps/web/src/server/api/services/run.service.ts` | Creates Runs, takes entries and moves, scores live and final results. |
 | `apps/web/src/app/runs/` and `apps/web/src/app/_components/Runs/` | The screens. |
