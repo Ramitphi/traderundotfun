@@ -1,5 +1,5 @@
 /**
- * The hashes trade.run records on Solana, and the prize split.
+ * The hashes traderun.fun records on Solana (the "trade.run … v1" labels below are fixed: changing them would break checking past Runs), and the prize split.
  *
  * Every hash is sha256 over a plain text "preimage" whose format is fixed here,
  * so anyone holding the same data can rebuild the text and check the hash.

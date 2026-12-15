@@ -147,10 +147,10 @@ export const Navbar = () => {
 		<header className="border-line bg-panel sticky top-0 z-50 border-b">
 			<nav className="flex h-11 items-center gap-4 px-4">
 				<Link
-					className="text-ink font-mono text-base font-bold tracking-tight"
+					className="text-ink shrink-0 font-mono text-base font-bold tracking-tight whitespace-nowrap"
 					href="/runs"
 				>
-					trade<span className="text-accent">.run</span>
+					traderun<span className="text-accent">.fun</span>
 				</Link>
 
 				<div className="flex h-full min-w-0 [scrollbar-width:none] overflow-x-auto">

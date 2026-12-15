@@ -1,5 +1,5 @@
 /**
- * trade.run runs on Solana devnet only, so the network is fixed here rather than
+ * traderun.fun runs on Solana devnet only, so the network is fixed here rather than
  * configured. The browser (Privy) and the server both use these.
  */
 export const SOLANA_DEVNET_RPC_URL = "https://api.devnet.solana.com";

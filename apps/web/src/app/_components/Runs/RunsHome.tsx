@@ -525,8 +525,8 @@ const RunsHome = () => {
 										{stakeSol !== "0" ? (
 											<span className="text-mute block w-full text-[11px]">
 												Devnet SOL is test money with no real value. Winner gets
-												80% of the pot, paid by the trade.run program on Solana;
-												20% goes to the house.
+												80% of the pot, paid by the traderun.fun program on
+												Solana; 20% goes to the house.
 											</span>
 										) : null}
 									</span>
