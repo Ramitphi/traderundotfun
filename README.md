@@ -4,6 +4,8 @@
 
 **Live app: <https://traderun.fun>**
 
+**Demo video: <https://youtu.be/EJU_vqk9POA>**
+
 Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room: in a 10-minute **Sprint** you can start any time, or a 30-minute **Lobby** that opens every half hour. The Time Machine and the free Lobbies are played for points. Sprints and paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
 
 Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the CoinGecko API x Superteam hackathon (Consumer Apps track).

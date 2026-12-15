@@ -32,7 +32,7 @@ github.com/Ramitphi/traderundotfun
 ### Demo video (3 minutes maximum; YouTube, Loom or X; viewable by anyone with the link)
 
 ```
-TODO: paste the link after uploading. Open it in a private window first to confirm it plays without signing in.
+https://youtu.be/EJU_vqk9POA
 ```
 
 ### Project name and one-line pitch
@@ -197,7 +197,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 
 - [ ] `main` contains the finished UI and this README (owner approves the merges: UI branch first, then `claude/submission`).
 - [ ] The repo is public and opens in a private window.
-- [ ] README has the live link (done) and the video link (add it once uploaded), and no line containing `TODO`. Four screenshots are in.
+- [x] README has the live link and the video link (https://youtu.be/EJU_vqk9POA). Remaining `TODO`s: X handles only. Four screenshots are in.
 - [ ] `apps/web/.env.example` has empty values only, apart from the public program address.
 - [ ] Secrets scan of the full history of `main` is clean (re-run after the last merge).
 - [ ] `cd packages && bun test` passes; `apps/web` type check and lint pass.
