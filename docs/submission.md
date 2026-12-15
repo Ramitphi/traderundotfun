@@ -5,7 +5,7 @@ Form: <https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko
 Deadline: **15 December 2026, 23:59:59 UTC** (16 December, 05:29 IST). Results: 22 December.
 The form is human-only: the repo owner submits it.
 
-Everything below is a draft for the owner to check and paste. Nothing here should be claimed that the app does not do: Runs are points-only, with no prizes, payouts or on-chain program, and house bots are house squads, not players.
+Everything below is a draft for the owner to check and paste. Nothing here should be claimed that the app does not do. Everything below matches `main` as of 15 December, 16:00 UTC: free Runs for points, and paid Runs whose entry fees are held and paid out by a Solana program **on devnet** (devnet SOL is test money with no value). Scoring is off-chain, so the house reports the winners: never call it trustless. House bots are house squads, not players, and never join paid Runs.
 
 ---
 
@@ -26,14 +26,10 @@ TODO: paste the link after uploading. Open it in a private window first to confi
 ### Project name and one-line pitch
 
 ```
-trade.run — a fantasy league for long-tail Solana tokens: draft five small tokens, name a Captain and a Short, and outscore the room in 30 minutes, scored minute by minute on CoinGecko on-chain data.
+trade.run — a fantasy league for long-tail Solana tokens: draft five small tokens, name a Captain and a Short, and outscore the room, scored minute by minute on CoinGecko on-chain data, with paid Runs sealed and paid out by a Solana program on devnet.
 ```
 
-Live app (add it to the pitch field, since the form has no separate field for it):
-
-```
-Live: TODO
-```
+Live app: once it exists, add `Live: <url>` on a second line of the pitch field, since the form has no separate field for it.
 
 ### What role does Coingecko API play in your project?
 
@@ -48,26 +44,36 @@ CoinGecko API is the game engine: it decides which tokens are on the board, what
 
 4. Time Machine. The same candle endpoint lets a new player replay a real hidden hour from the last two days in 60 seconds, with no wallet, so the first game takes a minute.
 
+5. Entry fees. A paid Run's fee is set in dollars and converted to devnet SOL with /simple/price when the Run opens.
+
 All calls are server-side with caching (one request per pool per minute however many people watch), and "Data by CoinGecko API" is shown on every page.
 ```
 
 ### How does your project use Solana?
 
 ```
-Two ways.
+Three ways. Everything on-chain runs on Solana devnet.
 
-1. Solana on-chain data is the whole playing field. Every token in the game is a Solana token, and every price comes from that token's Solana DEX pool (PumpSwap, Raydium, Meteora, Orca), read through CoinGecko's on-chain endpoints. Boards, heat prices and minute-by-minute scores are all derived from Solana pool activity.
+1. Solana on-chain data is the whole playing field. Every token in the game is a Solana token, and every price comes from that token's Solana DEX pool (PumpSwap, Raydium, Meteora, Orca), read through CoinGecko's on-chain endpoints.
 
-2. Players sign in by connecting a Solana wallet (Phantom, Solflare or an embedded wallet, through Privy). The wallet address is the player's identity for joining Lobbies, the Daily and 1v1 Duels and for making moves.
+2. Players sign in with a Solana wallet (Phantom, Solflare or an embedded wallet, through Privy). The Time Machine needs no wallet.
 
-To be clear about scope: Runs are played for points only. There are no entry fees or payouts, no transaction is signed to play, and there is no on-chain program.
+3. A Solana program we wrote (Anchor, "trade_run", 7zfnrxrxjBmXk2jTTprdmVdtMjuewbqgUMar8KQzPix on devnet) runs the paid games. Every half hour there is a free Lobby for points and a paid Lobby; the Daily is paid, and Duels can be free or staked.
+- When a Run opens, the house records a hash of its board on-chain, so the board cannot be changed later.
+- Locking in a squad on a paid Run is one wallet transaction: it pays the entry fee into the Run's own account and seals a hash of the squad before the bell. After the bell the picks are revealed, and a "Verify on Solana" panel re-checks every hash.
+- The program enforces the payout: at most 80% of the pool to the winners and the rest to the treasury. Prizes and refunds can only go to the wallet that joined, and are sent automatically.
+- With fewer than two paying players at the bell the Run is cancelled and every fee refunded; if a Run is never settled, anyone can cancel it a day later and everyone gets their fee back.
+- A hash of the final result is recorded on-chain.
+- New players can get free devnet SOL with one click, so nobody has to find a faucet.
+
+Limits, stated plainly: it is devnet, so the SOL has no value; and it is not trustless. Scores come from CoinGecko prices off-chain, so the house reports the winners. The chain guarantees custody of the fees, the 80/20 split, squads fixed before the bell, boards fixed at the start, refunds, and a result that cannot be quietly changed.
 ```
 
 ### Team members' X handles
 
 ```
 TODO (owner): @________
-TODO (owner): is harry-sketch on the team? If yes, add his handle: @________
+TODO (owner): harry-sketch is on the team; add his handle: @________
 ```
 
 ### Any feedback on building with Coingecko API? (optional)
@@ -90,21 +96,23 @@ The on-chain megafilter endpoint made themed boards possible: each theme is one 
 - Start recording about 3 to 5 minutes before a half hour (:25 or :55), so a Lobby bell rings during the take. Check the theme list on the Runs page and pick a slot with a theme that is easy to explain (Hot Hands, Comeback or Pump Grads).
 - Keep the footer "Data by CoinGecko API" in at least one shot.
 - Say "house bots" when the leaderboard is on screen. Do not say "players" for them.
-- Do not mention prizes, winnings, money or payouts. Runs are for points.
+- Say "devnet SOL" or "test SOL" every time money is on screen or mentioned. Never say "win money", "earn" or "real rewards", and never mention mainnet.
+- Say once that scoring is off-chain (it needs CoinGecko prices), so the house reports the winners.
+- To show a paid Run finishing you need **two browsers signed in with two different wallets**, both topped up with devnet SOL: a paid Run with one player is cancelled and refunded. If that is not possible, show the free Lobby live and the paid lock-in only, and say the payout happens at the end.
+- Do your own wallet click-test first (the list is in `onchain/README.md`). Do not record a paid flow you have not seen work.
 
 | Time | On screen | Say (roughly) |
 |---|---|---|
-| 0:00–0:15 | Runs home page. Slow scroll: open Lobby card, theme list. | "This is trade.run. It's fantasy football, but for the long tail of Solana tokens. You draft five small tokens, and you're scored every minute on real CoinGecko data. It's for points, not money." |
-| 0:15–0:25 | Click **Time Machine**. Board appears. | "The quickest way to learn it is the Time Machine. No wallet. It takes a real hour from the last two days and replays it in sixty seconds." |
-| 0:25–0:50 | Point at the heat column, then add 5 tokens (or Quick pick and change one). Budget bar fills. Set Captain (C) and Short (S). | "Every token here came from CoinGecko's on-chain pool filter, after our safety checks. Heat is the risk price: wilder tokens cost more, and I have a hundred to spend. My Captain scores double. My Short scores in reverse, so I want that one to fall." |
-| 0:50–1:25 | Click **Start the Time Machine**. Leaderboard moves, match-centre feed fills. Let it run; click **Skip to the end** at about 1:20 if needed. | "Each tick is one real minute of that hour, straight from CoinGecko's minute candles. I'm scored against the board average, so I win by picking better, not because the market went up. These opponents are house bots, and they're labelled." |
-| 1:25–1:40 | Result screen: "You replayed [date and time]" and final rank. | "And that's the reveal: the actual hour I just played, and where I finished. One minute, and I know the rules." |
-| 1:40–1:55 | Back to Runs. Point at the Lobby card and the theme rota. | "The main game is the Lobby. A new one every thirty minutes, each on a different board. This one is [theme], which is one CoinGecko filter: [one line, for example 'the biggest 24-hour gainers on Solana']." |
-| 1:55–2:15 | Click **Connect wallet**, sign in with a Solana wallet, open the Lobby, draft 5, Captain and Short, confirm. | "To play live I connect a Solana wallet. That's my identity here. Same draft: five tokens, a hundred heat, a Captain and a Short." |
-| 2:15–2:40 | Cut to the Lobby after the bell (cut the wait out). Live leaderboard, then use **Take Profit** on one token. Show the Swap control. | "The bell's gone. Scores update every minute from live Solana pool prices. I get two moves: Take Profit locks in one token's points, and Swap replaces one token." |
-| 2:40–2:50 | Scroll to footer, then back to the Runs page. | "Every board, every price and every point is CoinGecko API data on Solana tokens. trade.run. Try the Time Machine: it takes a minute." |
+| 0:00–0:12 | Runs home page. | "This is trade.run: a fantasy league for small Solana tokens, scored every minute on real CoinGecko data." |
+| 0:12–0:55 | **Time Machine**: point at the heat column, Quick pick, set Captain (C) and Short (S), start, then **Skip to the end** and the result. | "The Time Machine teaches it in a minute, with no wallet. Every token came from CoinGecko's on-chain pool filter. Heat is the risk price, and I have a hundred to spend. My Captain scores double, my Short scores in reverse. I'm scored against the board average on real minute candles from a hidden past hour. The opponents here are house bots." |
+| 0:55–1:10 | Back to Runs: the free and the paid Lobby cards side by side, the theme list. | "The live game is the Lobby: a new themed board every thirty minutes, each one a different CoinGecko filter. There's a free one for points, and a paid one on Solana devnet." |
+| 1:10–1:40 | Connect wallet, open the paid Lobby, draft, click the pay-and-lock button, approve in the wallet, "Sealed on Solana" appears. | "To play for stakes I connect a Solana wallet. Locking in pays a small entry fee in devnet SOL, which is test money, into a Solana program, and seals a hash of my squad on-chain before the bell." |
+| 1:40–1:55 | Second browser locks into the same Run (cut fast). | "A second player does the same." |
+| 1:55–2:20 | After the bell (cut the wait): live leaderboard, one **Take Profit**. | "The bell's gone. Scores update every minute from live Solana pool prices through CoinGecko. I get two moves: Take Profit and one Swap." |
+| 2:20–2:40 | Ended Run: payout banner, the **Verify on Solana** panel with its "matches" ticks, one explorer link. | "At the end the program pays out eighty percent of the pool to the winners, automatically. And anyone can check it: the board, my sealed squad and the result all match what's on Solana." |
+| 2:40–2:50 | Footer "Data by CoinGecko API", then the Runs page. | "It runs on devnet, and scoring is off-chain because it needs CoinGecko prices. Every board, price and point is CoinGecko API data on Solana tokens. trade.run." |
 
-If the take runs long, cut the Swap line first, then shorten the draft in the Time Machine by using Quick pick.
+If the take runs long, cut the Swap line first. A paid Lobby takes 30 minutes; for a shorter paid game, use a staked Duel between the two browsers instead (5 minutes to the bell, 15 minutes long), started before you record the rest.
 
 **After recording:** check the length is under 3:00, upload as **Public or Unlisted** (not Private), and open the link in a private window.
 
@@ -144,7 +152,7 @@ trade.run is live.
 
 A new Lobby every 30 minutes, each on a different board: Micro Caps, Hot Hands, Pump Grads, Comeback, Survivors, Fresh Launches.
 
-Points only, no money. Every board and every score comes from @coingecko_api data on Solana tokens.
+Play free for points, or join a paid Lobby with devnet SOL, held and paid out by our Solana program. Every board and every score comes from @coingecko_api data on Solana tokens.
 
 [live link] @superteam
 
@@ -162,7 +170,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 - [ ] `main` contains the finished UI and this README (owner approves the merges: UI branch first, then `claude/submission`).
 - [ ] The repo is public and opens in a private window.
 - [ ] README has the live link and the video link, and no line containing `TODO`. (Four screenshots are in; retake them from the live site if token logos and the wallet button look better there.)
-- [ ] `apps/web/.env.example` has empty values only.
+- [ ] `apps/web/.env.example` has empty values only, apart from the public program address.
 - [ ] Secrets scan of the full history of `main` is clean (re-run after the last merge).
 - [ ] `cd packages && bun test` passes; `apps/web` type check and lint pass.
 
@@ -171,7 +179,9 @@ Go through this on the day, top to bottom. Each line names who checks it.
 - [ ] `/runs` loads and shows an open Lobby and the Daily with real token names.
 - [ ] No "Simulated prices" banner anywhere. Vercel has `MARKET_DATA_SOURCE=coingecko`.
 - [ ] Time Machine plays start to finish without a wallet and ends on "You replayed [date]".
-- [ ] Wallet sign-in works and a signed-in player can join a Lobby.
+- [ ] Wallet sign-in works and a signed-in player can join a free Lobby.
+- [ ] Vercel has `ONCHAIN_PROGRAM_ID` and `ONCHAIN_HOUSE_SECRET`, and a paid Lobby appears next to the free one.
+- [ ] Your wallet click-test passes (list in `onchain/README.md`): pay and lock in, Verify on Solana shows matches, a one-player paid Run is refunded.
 - [ ] "Data by CoinGecko API" is visible in the footer on `/runs` and on a Run page.
 - [ ] House squads show the BOT label.
 - [ ] Old pages (`/contests`, `/teams`, `/create-team`) are not in the navigation.
@@ -180,21 +190,21 @@ Go through this on the day, top to bottom. Each line names who checks it.
 
 - [ ] 3:00 or shorter.
 - [ ] Recorded on the live app (or locally) with real CoinGecko data; no simulated banner; attribution visible in at least one shot.
-- [ ] Does not mention prizes or payouts; bots are called house bots.
+- [ ] Money is always called devnet SOL; says scoring is off-chain; bots are called house bots.
 - [ ] Public or unlisted, plays in a private window.
 
 **Owner-only**
 
 - [ ] Read the attribution guide and confirm the footer meets it: <https://brand.coingecko.com/resources/attribution-guide>
 - [ ] Check CoinGecko's excluded-countries list: <https://support.coingecko.com/hc/en-us/articles/51759637961881-Excluded-Countries-List>
-- [ ] Decide whether harry-sketch is on the team; collect every team member's X handle.
+- [ ] Collect every team member's X handle, including harry-sketch's.
 - [ ] At least one X post tagging @coingecko_api and @superteam is live.
 - [ ] The CoinGecko key exists only in Vercel's settings and your local `.env`: not in the repo, the video, a screenshot or a post.
 - [ ] This project is entered in this one track only.
 
 **Submit**
 
-- [ ] Paste the answers from section 1 into the form and submit. Target: 15 December, 16:00 UTC (21:30 IST), eight hours before the deadline.
+- [ ] Paste the answers from section 1 into the form and submit. Target: 15 December, 22:00 UTC (16 December, 03:30 IST), two hours before the deadline.
 - [ ] After submitting, open the submission and click each link once.
 
 Note for after the hackathon: the complimentary CoinGecko key stops working on 31 December 2026. The live app needs a paid plan that includes the megafilter endpoint to keep running after that.
