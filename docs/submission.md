@@ -11,10 +11,22 @@ Everything below is a draft for the owner to check and paste. Nothing here shoul
 
 ## 1. Form answers
 
+In the order the form asks for them. Fields with a `https://` box already show `https://`, so paste the links **without** it.
+
+### Link to Your Submission (required: your most useful link)
+
+```
+traderun.fun
+```
+
+### Tweet Link (optional)
+
+The link to your X post from section 3, without `https://` (for example `x.com/...`).
+
 ### Public GitHub repository
 
 ```
-https://github.com/Ramitphi/traderundotfun
+github.com/Ramitphi/traderundotfun
 ```
 
 ### Demo video (3 minutes maximum; YouTube, Loom or X; viewable by anyone with the link)
@@ -124,7 +136,19 @@ If the take runs long, cut the Swap line first. A paid Lobby takes 30 minutes; f
 
 ## 3. X posts (tag @coingecko_api and @superteam)
 
-Post at least one before submitting. Attach a screenshot or a short clip; replace the bracketed parts.
+Post at least one before submitting, and put its link in the form's Tweet Link field. Attach the demo video or a screenshot; replace the bracketed parts. Without X Premium a post is limited to 280 characters, and a link counts as 23.
+
+**Post 0 — submission post (272 characters as X counts them)**
+
+```
+What if picking coins worked like a fantasy team?
+
+Draft 5 small Solana tokens, pick a Captain and a Short, and get scored every minute against the board on @coingecko_api data.
+
+Try it in 60 seconds, no wallet: traderun.fun
+
+Built for Long Tail with @superteam
+```
 
 **Post 1 — build in public**
 
@@ -173,7 +197,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 
 - [ ] `main` contains the finished UI and this README (owner approves the merges: UI branch first, then `claude/submission`).
 - [ ] The repo is public and opens in a private window.
-- [ ] README has the live link and the video link, and no line containing `TODO`. (Four screenshots are in; retake them from the live site if token logos and the wallet button look better there.)
+- [ ] README has the live link (done) and the video link (add it once uploaded), and no line containing `TODO`. Four screenshots are in.
 - [ ] `apps/web/.env.example` has empty values only, apart from the public program address.
 - [ ] Secrets scan of the full history of `main` is clean (re-run after the last merge).
 - [ ] `cd packages && bun test` passes; `apps/web` type check and lint pass.
@@ -208,7 +232,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 
 **Submit**
 
-- [ ] Paste the answers from section 1 into the form and submit. Target: 15 December, 22:00 UTC (16 December, 03:30 IST), two hours before the deadline.
+- [ ] Paste the answers from section 1 into the form, tick the confirmation box ("I confirm that I have reviewed the scope of this track…"), and submit. Target: 15 December, 22:00 UTC (16 December, 03:30 IST), two hours before the deadline.
 - [ ] After submitting, open the submission and click each link once.
 
 Note for after the hackathon: the complimentary CoinGecko key stops working on 31 December 2026. The live app needs a paid plan that includes the megafilter endpoint to keep running after that.
