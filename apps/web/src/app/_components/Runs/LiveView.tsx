@@ -2,7 +2,13 @@
 
 import { pickPointsAt, type TRunEvent } from "@coinclash/packages";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import {
@@ -22,6 +28,8 @@ interface Props {
 	board: TRunBoard;
 	live: TLiveState;
 	status: "LIVE" | "ENDED";
+	/** Shown under "You finished #x": claim a prize or refund, or where to win one. */
+	claim?: ReactNode;
 }
 
 const EVENT_STYLES: Record<
@@ -82,7 +90,7 @@ const NextScores = ({ at, onDue }: { at: number; onDue: () => void }) => {
 	);
 };
 
-const LiveView = ({ board, live, status }: Props) => {
+const LiveView = ({ board, live, status, claim }: Props) => {
 	const utils = api.useUtils();
 
 	const isPractice = board.format === "PRACTICE";
@@ -380,6 +388,8 @@ const LiveView = ({ board, live, status }: Props) => {
 								Play another
 							</Link>
 						</div>
+
+						{claim ? <div className="basis-full">{claim}</div> : null}
 					</div>
 				) : null}
 			</section>

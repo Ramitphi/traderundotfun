@@ -43,6 +43,12 @@ SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" \
 ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
 bun --conditions=react-server src/onchain/sweep.e2e.ts
 
+# The claim button: the house sends a prize or refund now; never twice.
+SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
+SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" \
+ONCHAIN_PROGRAM_ID="$PROGRAM_ID" ONCHAIN_HOUSE_SECRET="$(cat "$WORK/house.json")" \
+bun --conditions=react-server src/onchain/claim.e2e.ts
+
 # The safety rule: no settings, then settings with Solana unreachable.
 SKIP_ENV_VALIDATION=1 MARKET_DATA_SOURCE=simulated NODE_ENV=test \
 SOLANA_TEST_RPC_URL="http://127.0.0.1:$PORT" FALLBACK_MODE="no on-chain settings" \

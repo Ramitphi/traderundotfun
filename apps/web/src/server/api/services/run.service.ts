@@ -1500,6 +1500,98 @@ export const startSprint = async () => {
 /** Whether staked Duels can be offered: on-chain features are configured. */
 export const onchainAvailable = async () => (await onchainInfo()) !== null;
 
+export type TClaimResult = {
+	state: "PAID" | "REFUNDED" | "NO_PRIZE" | "PENDING";
+	/** The house's payout or refund transaction; null when the player claimed it themselves. */
+	signature: string | null;
+	lamports: string | null;
+};
+
+const CLAIM_WAIT_MS = 25_000;
+
+/**
+ * Sends the viewer's prize or refund now, instead of waiting for the sweep:
+ * scores, settles and pays exactly as the sweep and the Run page do, under
+ * the same database lock. The house signs and pays the fee; the player signs
+ * nothing. Safe to call twice or while the sweep runs: the program refuses a
+ * second claim or refund, and an entry already paid is reported as paid.
+ */
+export const claimPayout = async (
+	user: TDbUser,
+	runId: string,
+): Promise<TClaimResult> => {
+	const run = await loadRun(runId);
+	const mine = run.entries.find(({ userId }) => userId === user.id);
+
+	if (!run.onchainAddress || run.entryFeeLamports === 0n) {
+		throw new RunError("This is a free Run: points only, nothing to claim.");
+	}
+
+	if (!mine?.onchainEntry) {
+		throw new RunError("You did not pay into this Run.", "FORBIDDEN");
+	}
+
+	// Before the end, only a Run due to be cancelled (or already cancelled) has
+	// anything to send.
+	if (
+		Date.now() < run.endsAt.getTime() &&
+		run.onchainStatus !== "CANCELLED" &&
+		!needsOnchainSync(run, Date.now())
+	) {
+		throw new RunError("The Run is not over yet.");
+	}
+
+	const deadline = Date.now() + CLAIM_WAIT_MS;
+
+	for (;;) {
+		try {
+			// Moves the Run on Solana (settle, then pay or refund) when it needs it.
+			await getRunState(runId, { userId: user.id });
+		} catch (error) {
+			if (!(error instanceof RunError)) throw error;
+		}
+
+		const [now, entry] = await Promise.all([
+			db.run.findUniqueOrThrow({
+				where: { id: runId },
+				select: { onchainStatus: true },
+			}),
+			db.runEntry.findUniqueOrThrow({
+				where: { id: mine.id },
+				select: { payoutSig: true, prizeLamports: true },
+			}),
+		]);
+
+		const refund = now.onchainStatus === "CANCELLED";
+		const lamports = refund
+			? run.entryFeeLamports.toString()
+			: (entry.prizeLamports?.toString() ?? null);
+
+		if (entry.payoutSig) {
+			return {
+				state: refund ? "REFUNDED" : "PAID",
+				signature:
+					entry.payoutSig === "claimed-by-player" ? null : entry.payoutSig,
+				lamports,
+			};
+		}
+
+		if (
+			now.onchainStatus === "SETTLED" &&
+			!((entry.prizeLamports ?? 0n) > 0n)
+		) {
+			return { state: "NO_PRIZE", signature: null, lamports: null };
+		}
+
+		// Not settled on chain yet, or the sweep holds the lock: look again shortly.
+		if (Date.now() >= deadline) {
+			return { state: "PENDING", signature: null, lamports };
+		}
+
+		await new Promise((resolve) => setTimeout(resolve, 2000));
+	}
+};
+
 /**
  * Everything needed to check a Run against Solana by hand: the hashes, the
  * exact text each one covers, and the transactions. Salts stay hidden until

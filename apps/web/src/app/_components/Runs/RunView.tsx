@@ -8,6 +8,7 @@ import { api } from "~/trpc/react";
 import DraftView from "./DraftView";
 import LiveView from "./LiveView";
 import {
+	ClaimBox,
 	HouseSquadsBanner,
 	PayoutBanner,
 	SprintJourney,
@@ -171,10 +172,12 @@ const RunView = ({ runId }: { runId: string }) => {
 
 			{board.data.format === "SPRINT" ? (
 				<SprintJourney
+					endsAt={board.data.endsAt}
 					onchain={board.data.onchain}
 					runId={runId}
 					startsAt={board.data.startsAt}
 					state={state.data}
+					tickSeconds={board.data.tickSeconds}
 				/>
 			) : null}
 
@@ -191,6 +194,17 @@ const RunView = ({ runId }: { runId: string }) => {
 			) : (
 				<LiveView
 					board={board.data}
+					claim={
+						isPractice ? null : (
+							<ClaimBox
+								endsAt={board.data.endsAt}
+								myOnchain={state.data.myOnchain}
+								onchain={board.data.onchain}
+								runId={runId}
+								tickSeconds={board.data.tickSeconds}
+							/>
+						)
+					}
 					key={`${runId}-${entryId ?? ""}`}
 					live={state.data.live}
 					status={state.data.status === "LIVE" ? "LIVE" : "ENDED"}
