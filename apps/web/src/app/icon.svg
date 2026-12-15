@@ -1,0 +1,10 @@
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+	<title>trade.run</title>
+	<rect fill="#b6f23c" height="32" rx="7" width="32" />
+	<g fill="#090b0e">
+		<rect height="23" rx="1" width="5" x="9" y="4" />
+		<rect height="4.5" rx="1" width="14" x="5" y="10" />
+		<rect height="4.5" rx="1" width="10" x="9" y="22.5" />
+		<rect height="5.5" rx="1" width="5.5" x="21.5" y="21.5" />
+	</g>
+</svg>
