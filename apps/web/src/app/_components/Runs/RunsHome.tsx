@@ -140,7 +140,9 @@ const RunRow = ({ run }: { run: TRunSummary }) => {
 						>
 							{drafting
 								? run.joined
-									? "Edit your squad"
+									? run.entryFeeUsd > 0
+										? "View your squad"
+										: "Edit your squad"
 									: "Draft your squad"
 								: run.status === "LIVE"
 									? "Watch live"

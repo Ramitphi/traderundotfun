@@ -16,6 +16,47 @@ import { getTransferSolInstruction } from "@solana-program/system";
 import { api } from "../../trpc/react";
 import { useTradeWallet } from "./useTradeWallet";
 
+/**
+ * The user cancelled or rejected the transaction in their wallet, so nothing
+ * was signed or sent and the payment can safely be retried.
+ */
+export class PaymentCancelledError extends Error {
+	constructor() {
+		super("Payment cancelled in your wallet. You have not been charged.");
+		this.name = "PaymentCancelledError";
+	}
+}
+
+const USER_REJECTED_CODE = 4001;
+
+const USER_REJECTED_MESSAGE =
+	/user rejected|rejected the request|user denied|user cancel/i;
+
+/** Wallets wrap rejections differently, so check the error and its causes. */
+const isUserRejection = (error: unknown): boolean => {
+	let current: unknown = error;
+
+	for (let depth = 0; depth < 5 && current; depth++) {
+		if (typeof current !== "object") return false;
+
+		const { code, message, cause } = current as {
+			code?: unknown;
+			message?: unknown;
+			cause?: unknown;
+		};
+
+		if (code === USER_REJECTED_CODE) return true;
+
+		if (typeof message === "string" && USER_REJECTED_MESSAGE.test(message)) {
+			return true;
+		}
+
+		current = cause;
+	}
+
+	return false;
+};
+
 export const useTeamPayment = () => {
 	const { signAndSendTransaction } = useSignAndSendTransaction();
 
@@ -94,17 +135,34 @@ export const useTeamPayment = () => {
 
 			const serializedTransaction = new Uint8Array(encoder);
 
-			const { signature } = await signAndSendTransaction({
-				transaction: serializedTransaction,
-				chain: "solana:devnet",
-				wallet,
-			});
+			let signature: Uint8Array;
+
+			try {
+				({ signature } = await signAndSendTransaction({
+					transaction: serializedTransaction,
+					chain: "solana:devnet",
+					wallet,
+				}));
+			} catch (error) {
+				// Only an explicit rejection proves nothing was sent. Any other
+				// failure here may have happened after broadcast.
+				if (isUserRejection(error)) {
+					throw new PaymentCancelledError();
+				}
+
+				throw error;
+			}
 
 			const base58Sign = getBase58Decoder().decode(signature);
 
 			return base58Sign;
 		} catch (error) {
 			console.log(error);
+
+			if (error instanceof PaymentCancelledError) {
+				throw error;
+			}
+
 			throw new Error("Error in executing payment");
 		}
 	};

@@ -13,6 +13,7 @@ import { api } from "~/trpc/react";
 import { useGenerateRunEntryQuote } from "../../_hooks/useGenerateRunEntryQuote";
 import { useRunEntryFee } from "../../_hooks/useRunEntryFee";
 import { useRunPayment } from "../../_hooks/useRunPayment";
+import { PaymentCancelledError } from "../../_hooks/useTeamPayment";
 import {
 	ageLabel,
 	clock,
@@ -281,6 +282,11 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 					: "Something went wrong. Please try again.";
 
 			setPaymentError(message);
+
+			// Cancelled in the wallet before anything was sent: safe to try again.
+			if (error instanceof PaymentCancelledError) {
+				paymentAttemptRef.current = false;
+			}
 
 			if (paymentAttemptRef.current) {
 				setPaymentNeedsReview(true);
@@ -597,7 +603,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						</div>
 					) : null}
 
-					{!isPractice && (
+					{!isPractice && !isLocked && (
 						<div className="border-accent bg-accent/2 mb-3 rounded-md border px-3 py-3">
 							<div className="flex items-center justify-between">
 								<span className="desk-label">Entry fee</span>
