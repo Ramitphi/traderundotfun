@@ -131,3 +131,84 @@
 		white-space: nowrap;
 	}
 }
+
+/* Onboarding: the welcome cards and the floating Sprint tip. */
+@keyframes cue-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes cue-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes tour-pop {
+	from {
+		opacity: 0;
+		transform: translateX(-8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes tour-fill {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@keyframes tour-blink {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+.cue-float {
+	animation:
+		cue-in 500ms ease-out both,
+		cue-float 3.2s ease-in-out 500ms infinite;
+}
+
+.tour-card {
+	animation: cue-in 260ms ease-out both;
+}
+
+.tour-pop {
+	animation: tour-pop 320ms ease-out both;
+}
+
+.tour-fill {
+	transform-origin: left;
+	animation: tour-fill 700ms ease-out 250ms both;
+}
+
+.tour-blink {
+	animation: tour-blink 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cue-float,
+	.tour-card,
+	.tour-pop,
+	.tour-fill,
+	.tour-blink {
+		animation: none;
+	}
+}
