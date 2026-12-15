@@ -41,6 +41,10 @@ const main = async () => {
 		`${mode}: a Lobby and a Daily still open`,
 	);
 	check(
+		!runs.some(({ slotKey }) => slotKey?.startsWith("LOBBY-PAID:")),
+		`${mode}: no paid Lobby is offered`,
+	);
+	check(
 		runs.every(
 			({ entryFeeLamports, onchainAddress }) =>
 				entryFeeLamports === 0n && onchainAddress === null,

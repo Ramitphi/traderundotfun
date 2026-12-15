@@ -11,7 +11,7 @@ const SOL = 1_000_000_000n;
 export const TOP_UP_LAMPORTS = SOL / 4n;
 const TOP_UP_BELOW = (SOL * 15n) / 100n;
 /** The house keeps this much for creating and settling Runs. */
-const HOUSE_RESERVE = 2n * SOL;
+const HOUSE_RESERVE = SOL / 2n;
 const COOLDOWN_MS = 10 * 60_000;
 
 const recent = new Map<string, number>();

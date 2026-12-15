@@ -26,13 +26,14 @@ The `trade_run` program (`programs/trade_run/src/lib.rs`, Anchor 0.32) holds:
 
 ### Product rules
 
-- **Every Lobby, the Daily and Duels take an entry fee** when on-chain Runs are switched on. Lobbies and the Daily cost $5 (`entryFeeUsd` in `packages/constants`, per theme and per format), converted to devnet SOL once, at the SOL price when the Run is created, and fixed on chain for that Run. The fee shows as "0.025 devnet SOL, about $5". A Duel's creator picks Free, 0.05 or 0.1 devnet SOL.
+- **Each 30-minute Lobby slot has two Lobbies on the same theme and board:** a **free** one (points only, house squads fill the room, exactly as before) and a **paid** one (entry fee into the program, no bots). The free one is listed first. **The Daily and Duels are paid.** The Time Machine stays free and wallet-free.
+- Paid Lobbies and the Daily cost $5 (`entryFeeUsd` in `packages/constants`, per theme and per format), converted to devnet SOL once, at the SOL price when the Run is created, and fixed on chain for that Run. The fee shows as "0.025 devnet SOL, about $5" (the amount depends on the SOL price). A Duel's creator picks Free, 0.05 or 0.1 devnet SOL.
 - Paying is the lock-in: the wallet's `join_run` transaction pays the fee and seals the squad in one step. A paid player can change their squad until the bell with `update_squad`, which needs one wallet approval and costs no extra fee.
 - **No house bots in a paid Run.** With fewer than 2 paying players at the bell, the Run is cancelled on chain and every fee comes back automatically. The Run page says so before anyone pays, with the number who have paid so far.
 - Of the pool, 80% goes to the winners: everything to the winner with 2 players, otherwise 50/30/20 to the top three. 20% goes to the treasury. The Prize pool box reads the pool from the Run account on Solana.
 - The house sends prizes and refunds itself, so a winner does not need to sign anything.
 - A new player can get 0.25 free devnet SOL from the house with one click when their wallet is low. This is a transfer from the house wallet, because the devnet RPC faucet is closed.
-- **Safety rule:** when the on-chain settings are missing, the SOL price cannot be read, or Solana cannot be reached when a Lobby or Daily is created, that Run opens free, off-chain and with house bots, exactly as before, and is labelled Free. The Runs page is never empty because of Solana. A staked Duel that cannot reach Solana is refused instead, with a message.
+- **Safety rule:** when the on-chain settings are missing, the SOL price cannot be read, or Solana cannot be reached, no paid Lobby is offered (only the free one, as before; a failed paid Lobby is retried after 5 minutes), and the Daily opens free with house bots. The Runs page is never empty because of Solana. A staked Duel that cannot reach Solana is refused instead, with a message.
 - The Time Machine stays off-chain and needs no wallet.
 - If a payment lands on chain but the app fails to save the squad, locking in again sees the Entry on chain and sends a free `update_squad`, so the player is never charged twice.
 
@@ -40,13 +41,15 @@ The `trade_run` program (`programs/trade_run/src/lib.rs`, Anchor 0.32) holds:
 
 | Name | Value | Secret? |
 |---|---|---|
-| `ONCHAIN_PROGRAM_ID` | the deployed program's address | no |
+| `ONCHAIN_PROGRAM_ID` | `7zfnrxrxjBmXk2jTTprdmVdtMjuewbqgUMar8KQzPix` (devnet) | no |
 | `ONCHAIN_HOUSE_SECRET` | contents of the house keypair file (a JSON array of 64 numbers) | **yes** |
 | `ONCHAIN_RPC_URL` | optional; defaults to `SOLANA_RPC_URL`. Must be a devnet RPC. | no |
 
 `SOLANA_RPC_URL` must also be devnet (`https://api.devnet.solana.com` works).
 
-The house wallet needs devnet SOL: about 0.002 SOL of rent per Run (Lobbies open every 30 minutes, so about 0.1 SOL a day), network fees, and 0.25 SOL per new-player top-up. Fund it at https://faucet.solana.com. Top-ups stop when the house drops below 2 SOL.
+The house wallet needs devnet SOL: about 0.002 SOL of rent per Run (about 150 Runs a day with two Lobbies per slot, so about 0.3 SOL a day), network fees, and 0.25 SOL per new-player top-up. Fund it at https://faucet.solana.com. Top-ups stop when the house drops below 0.5 SOL, so Runs can still open.
+
+The public devnet RPC rate-limits busy apps (HTTP 429). The app retries with backoff, but a free devnet RPC from a provider (set as `SOLANA_RPC_URL`) is smoother for a demo.
 
 ## Make the house wallet (on your own computer)
 
@@ -86,7 +89,19 @@ solana program set-upgrade-authority <program-id> --new-upgrade-authority <owner
 
 The program id is fixed in `declare_id!` in `lib.rs`; a new program keypair means updating it and rebuilding.
 
-## Click-by-click test (wallet flows, on your Mac)
+## Before recording: the wallet test (on your Mac, about 25 minutes)
+
+Use two browsers (or one normal and one private window), logged in as two different accounts, A and B. The fastest paid Run is a Duel: its bell rings 5 minutes after creation and it lasts 15 minutes.
+
+1. **Runs page.** Each slot shows the free Lobby first, then the same board tagged **Paid · devnet SOL** with an Entry of about $5 in devnet SOL. If there is no paid Lobby, the Vercel settings are missing or wrong.
+2. **Money for both accounts.** On any paid Run, **Your wallet** sits under the lock-in button. Click **Get free devnet SOL** in both browsers. It should say "Sent 0.25 devnet SOL".
+3. **A pays.** As A, on the Duel row pick **0.05 devnet SOL** and click **Challenge a friend to a Duel**. Quick pick, click **Pay 0.05 devnet SOL & lock in**, and approve in the Privy popup. Expect "✓ Sealed on Solana", "Paid · you're in", and a **Prize pool** of 0.04 devnet SOL "on Solana". Copy the invite link.
+4. **B pays.** As B, open the link and pay the same way. The prize pool becomes 0.08 devnet SOL.
+5. **Bell and result.** At the bell both squads go live. About 16 minutes later the Duel ends. The winner sees a green **"You won 0.08 devnet SOL… Payout"** banner without clicking anything; the Payout link opens the explorer. **Verify on Solana** shows board, squads and result, each **✓ matches**.
+6. **Cancelled and refunded.** As A, pay into the next **paid Lobby** (or another staked Duel) and let nobody else join. After the bell, expect **"Fewer than 2 players paid before the bell… Your … devnet SOL is back"** with a Refund link.
+7. **Free still works.** The free Lobby and the Time Machine work with no payment and no popups.
+
+## Click-by-click test (full)
 
 Do this after the program is on devnet and the Vercel settings are in (or locally with the same settings in `.env`). Use two browsers, or one normal and one private window, each logged in with a different account.
 

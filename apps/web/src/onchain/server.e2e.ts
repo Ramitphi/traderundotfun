@@ -22,6 +22,7 @@ import {
 	getRunState,
 	getRunVerify,
 	joinRun,
+	listRuns,
 	RunError,
 } from "~/server/api/services/run.service";
 import { db } from "~/server/db";
@@ -172,13 +173,41 @@ const paidLobbies = async (template: string, treasury: string) => {
 	await ensureScheduledRuns();
 	const scheduled = await db.run.findMany({
 		where: { slotKey: { not: null }, endsAt: { gt: new Date() } },
+		include: { tokens: true },
 	});
-	check(
-		scheduled.some(({ format }) => format === "LOBBY") &&
-			scheduled.some(({ format }) => format === "DAILY"),
-		"a Lobby and a Daily were opened",
+	const freeLobbies = scheduled.filter(({ slotKey }) =>
+		slotKey?.startsWith("LOBBY:"),
 	);
-	for (const run of scheduled) {
+	const paidLobbies = scheduled.filter(({ slotKey }) =>
+		slotKey?.startsWith("LOBBY-PAID:"),
+	);
+	const daily = scheduled.find(({ format }) => format === "DAILY");
+	check(
+		freeLobbies.length > 0 &&
+			paidLobbies.length === freeLobbies.length &&
+			daily,
+		"each Lobby slot has a free and a paid Lobby, plus the Daily",
+	);
+	for (const free of freeLobbies) {
+		check(
+			free.entryFeeLamports === 0n,
+			`${free.name}: free, so house bots fill it at the bell`,
+		);
+		const paid = paidLobbies.find(
+			({ startsAt }) => startsAt.getTime() === free.startsAt.getTime(),
+		);
+		const addresses = (run: typeof free) =>
+			run.tokens
+				.map(({ tokenAddress, heat }) => `${tokenAddress}:${heat}`)
+				.sort()
+				.join();
+		check(
+			paid && paid.theme === free.theme && addresses(paid) === addresses(free),
+			`${paid?.name}: same theme and board as its free twin`,
+		);
+	}
+	for (const run of [...paidLobbies, daily]) {
+		if (!run) continue;
 		const chain = await fetchRun(rpc, programId, run.id);
 		check(
 			run.entryFeeLamports === 25_000_000n &&
@@ -187,11 +216,15 @@ const paidLobbies = async (template: string, treasury: string) => {
 			`${run.name}: entry fee 0.025 devnet SOL ($5 at the simulated $200 SOL), on chain`,
 		);
 	}
-	const lobbyRow = (await getRunPool(scheduled[0]?.id ?? "")) ?? null;
+	const lobbyRow = (await getRunPool(paidLobbies[0]?.id ?? "")) ?? null;
 	check(
 		lobbyRow?.source === "chain" && lobbyRow.poolLamports === "0",
 		"the prize pool is read from Solana (empty before anyone pays)",
 	);
+	const order = (await listRuns(null)).filter(
+		({ format }) => format === "LOBBY",
+	);
+	check(order[0]?.entryFeeLamports === "0", "the free Lobby is listed first");
 
 	const FEE = 25_000_000n;
 	const cases = [

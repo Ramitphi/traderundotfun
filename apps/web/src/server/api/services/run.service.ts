@@ -99,7 +99,29 @@ const displayNameOf = (user: {
 	user.userName ??
 	`${user.walletAddress.slice(0, 4)}…${user.walletAddress.slice(-4)}`;
 
-/** Creates a Run with a freshly built board. */
+/** The fields of a board token that a Run stores. */
+type TBoardRow = Pick<
+	Prisma.RunTokenCreateWithoutRunInput,
+	| "tokenAddress"
+	| "poolAddress"
+	| "symbol"
+	| "name"
+	| "imageUrl"
+	| "coinGeckoId"
+	| "dex"
+	| "source"
+	| "heat"
+	| "priceUsd"
+	| "liquidityUsd"
+	| "fdvUsd"
+	| "volume24hUsd"
+	| "change1hPct"
+	| "change24hPct"
+	| "uniqueTraders1h"
+	| "poolCreatedAt"
+>;
+
+/** Creates a Run with a freshly built board, or a copy of another Run's. */
 const createRun = async ({
 	format,
 	theme = "CLASSIC",
@@ -111,6 +133,7 @@ const createRun = async ({
 	entryFeeLamports = 0n,
 	entryFeeUsd = null,
 	ifStakeFails = "fail",
+	boardFrom,
 }: {
 	format: TRunFormat;
 	theme?: TRunTheme;
@@ -129,7 +152,9 @@ const createRun = async ({
 	 * it (a Duel someone asked for), "free" opens it free with house bots
 	 * instead (a scheduled Lobby or Daily, so the Runs page is never empty).
 	 */
-	ifStakeFails?: "fail" | "free";
+	ifStakeFails?: "fail" | "free" | "drop";
+	/** Copy the theme and board of this Run (a paid Lobby beside its free twin). */
+	boardFrom?: string;
 }) => {
 	const source = defaultMarketSource();
 	const now = new Date();
@@ -153,10 +178,19 @@ const createRun = async ({
 		});
 	};
 
-	let board = await buildFor(theme);
+	const twin = boardFrom
+		? await db.run.findUnique({
+				where: { id: boardFrom },
+				include: { tokens: true },
+			})
+		: null;
+
+	if (twin) theme = twin.theme;
+
+	let board: TBoardRow[] = twin ? twin.tokens : await buildFor(theme);
 
 	// Too few tokens match the theme right now: play this slot on a Classic board.
-	if (board.length < BOARD_RULES.minSize && theme !== "CLASSIC") {
+	if (!twin && board.length < BOARD_RULES.minSize && theme !== "CLASSIC") {
 		console.warn(
 			`[runs] ${theme} board has ${board.length} tokens; using CLASSIC`,
 		);
@@ -252,13 +286,13 @@ const syncOnchain = async (runId: string) => {
 const anchorOnchain = async (
 	runId: string,
 	staked: boolean,
-	ifStakeFails: "fail" | "free",
+	ifStakeFails: "fail" | "free" | "drop",
 ) => {
 	try {
 		const anchored = await withTimeout(
 			anchorRun(runId),
 			ANCHOR_TIMEOUT_MS[
-				!staked ? "free" : ifStakeFails === "free" ? "stakedOrFree" : "staked"
+				!staked ? "free" : ifStakeFails === "fail" ? "staked" : "stakedOrFree"
 			],
 		);
 
@@ -274,6 +308,11 @@ const anchorOnchain = async (
 				where: { id: runId },
 				data: { entryFeeLamports: 0n, entryFeeUsd: null },
 			});
+		} else if (staked && ifStakeFails === "drop") {
+			// A paid Lobby next to a free one: without Solana it is simply not offered.
+			await db.run.delete({ where: { id: runId } });
+
+			throw new RunError("Solana is unavailable", "UNAVAILABLE");
 		} else if (staked) {
 			await db.run.delete({ where: { id: runId } });
 
@@ -304,19 +343,38 @@ const scheduledSlots = (now: number) => {
 
 	if (dailyBell <= now) dailyBell += day;
 
+	// Each Lobby slot has a free Lobby (points, house bots) and a paid one
+	// beside it on the same board (entry fee into the program, no bots).
 	return [
-		...lobbyBells.map((bell) => ({
-			format: "LOBBY" as const,
-			theme: lobbyThemeAt(bell),
-			name: (theme: TRunTheme) => `${RUN_THEME_CONFIG[theme].label} Lobby`,
-			startsAt: new Date(bell),
-			slotKey: `LOBBY:${slotLabel(new Date(bell))}`,
-		})),
+		...lobbyBells.flatMap((bell) => {
+			const free = {
+				format: "LOBBY" as const,
+				theme: lobbyThemeAt(bell),
+				name: (theme: TRunTheme) => `${RUN_THEME_CONFIG[theme].label} Lobby`,
+				startsAt: new Date(bell),
+				slotKey: `LOBBY:${slotLabel(new Date(bell))}`,
+				paid: false,
+			};
+
+			return [
+				free,
+				{
+					...free,
+					name: (theme: TRunTheme) =>
+						`${RUN_THEME_CONFIG[theme].label} Lobby · Paid`,
+					slotKey: `LOBBY-PAID:${slotLabel(new Date(bell))}`,
+					paid: true,
+					twinSlotKey: free.slotKey,
+				},
+			];
+		}),
 		{
 			format: "DAILY" as const,
+			theme: undefined,
 			name: "Daily",
 			startsAt: new Date(dailyBell),
 			slotKey: `DAILY:${slotLabel(new Date(dailyBell))}`,
+			paid: true,
 		},
 	];
 };
@@ -355,6 +413,8 @@ const scheduledEntryFee = async (
 
 let ensuring: Promise<void> | null = null;
 
+const paidLobbyRetryAt = new Map<string, number>();
+
 /**
  * Creates any scheduled Run that does not exist yet. Called when someone opens
  * the Runs page, so no background job is needed; the unique slot key means two
@@ -366,24 +426,55 @@ export const ensureScheduledRuns = () => {
 
 		const existing = await db.run.findMany({
 			where: { slotKey: { in: slots.map(({ slotKey }) => slotKey) } },
-			select: { slotKey: true },
+			select: { slotKey: true, id: true },
 		});
 
-		const have = new Set(existing.map(({ slotKey }) => slotKey));
+		const idBySlot = new Map(
+			existing.map(({ slotKey, id }) => [slotKey ?? "", id]),
+		);
+
+		const now = Date.now();
 
 		for (const slot of slots) {
-			if (have.has(slot.slotKey)) continue;
+			if (idBySlot.has(slot.slotKey)) continue;
+
+			const isPaidLobby = "twinSlotKey" in slot;
+
+			// A paid Lobby that just failed to reach Solana is retried later,
+			// not on every page view.
+			if (isPaidLobby && (paidLobbyRetryAt.get(slot.slotKey) ?? 0) > now) {
+				continue;
+			}
+
+			const fee = slot.paid
+				? await scheduledEntryFee(slot.format, slot.theme)
+				: { entryFeeLamports: 0n, entryFeeUsd: null };
+
+			// Without on-chain Runs (or a SOL price) there is no paid Lobby,
+			// only the free one, exactly as before.
+			if (isPaidLobby && fee.entryFeeLamports === 0n) continue;
 
 			try {
-				await createRun({
-					...slot,
-					...(await scheduledEntryFee(
-						slot.format,
-						slot.format === "LOBBY" ? slot.theme : undefined,
-					)),
-					ifStakeFails: "free",
+				const run = await createRun({
+					format: slot.format,
+					theme: slot.theme,
+					name: slot.name,
+					startsAt: slot.startsAt,
+					slotKey: slot.slotKey,
+					...fee,
+					ifStakeFails: isPaidLobby ? "drop" : "free",
+					boardFrom:
+						"twinSlotKey" in slot
+							? idBySlot.get(slot.twinSlotKey as string)
+							: undefined,
 				});
+
+				idBySlot.set(slot.slotKey, run.id);
 			} catch (error) {
+				if (isPaidLobby) {
+					paidLobbyRetryAt.set(slot.slotKey, now + 5 * MINUTE_MS);
+				}
+
 				const alreadyCreated =
 					error instanceof Prisma.PrismaClientKnownRequestError &&
 					error.code === "P2002";
@@ -424,7 +515,8 @@ export const listRuns = async (viewerUserId: string | null) => {
 					: []),
 			],
 		},
-		orderBy: { startsAt: "asc" },
+		// The free Lobby of a slot comes before the paid one.
+		orderBy: [{ startsAt: "asc" }, { entryFeeLamports: "asc" }],
 		include: {
 			_count: {
 				select: { entries: { where: { isBot: false } }, tokens: true },

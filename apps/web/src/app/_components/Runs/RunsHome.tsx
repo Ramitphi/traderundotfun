@@ -72,8 +72,15 @@ const RunRow = ({ run }: { run: TRunSummary }) => {
 							<ThemeFacts theme={run.theme} />
 						</div>
 
-						<h3 className="text-ink truncate text-[17px] leading-tight font-semibold">
-							{isLobby ? theme.label : run.name}
+						<h3 className="text-ink flex items-center gap-2 truncate text-[17px] leading-tight font-semibold">
+							{isLobby ? theme.label : run.name.replace(" · Paid", "")}
+							{run.entryFeeLamports !== "0" ? (
+								<span className="desk-tag border-warn/60 text-warn text-[10px]">
+									Paid · devnet SOL
+								</span>
+							) : isLobby ? (
+								<span className="desk-tag text-dim text-[10px]">Free</span>
+							) : null}
 						</h3>
 
 						<p className="text-dim text-xs">
