@@ -221,9 +221,9 @@ const paidLobbies = async (template: string, treasury: string) => {
 		lobbyRow?.source === "chain" && lobbyRow.poolLamports === "0",
 		"the prize pool is read from Solana (empty before anyone pays)",
 	);
-	const order = (await listRuns(null)).filter(
-		({ format }) => format === "LOBBY",
-	);
+	// Only the scheduled pair: paid test Lobbies from earlier sections may be listed too.
+	const pairIds = new Set([...freeLobbies, ...paidLobbies].map(({ id }) => id));
+	const order = (await listRuns(null)).filter(({ id }) => pairIds.has(id));
 	check(order[0]?.entryFeeLamports === "0", "the free Lobby is listed first");
 
 	const FEE = 25_000_000n;
