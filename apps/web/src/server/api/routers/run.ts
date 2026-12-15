@@ -1,6 +1,7 @@
 import {
 	createDuelInputSchema,
 	joinRunInputSchema,
+	leaderboardInputSchema,
 	runMoveInputSchema,
 	runSwapInputSchema,
 } from "@coinclash/packages";
@@ -17,6 +18,7 @@ import {
 } from "~/server/onchain/faucet";
 import { getHouse } from "~/server/onchain/house";
 import { hasOnchainEntry } from "~/server/onchain/runs";
+import { getLeaderboard } from "../services/leaderboard.service";
 import {
 	createDuel,
 	createPractice,
@@ -82,6 +84,12 @@ export const runRouter = createTRPCRouter({
 	list: publicProcedure.query(async ({ ctx }) =>
 		guard(async () => listRuns(await viewerId(ctx.user?.user_id))),
 	),
+
+	leaderboard: publicProcedure
+		.input(leaderboardInputSchema)
+		.query(async ({ ctx, input }) =>
+			getLeaderboard(input.period, await viewerId(ctx.user?.user_id)),
+		),
 
 	board: publicProcedure
 		.input(runIdSchema)

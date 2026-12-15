@@ -70,3 +70,11 @@ export const runMoveInputSchema = z.object({
 export const runSwapInputSchema = runMoveInputSchema.extend({
   runTokenId: z.uuid(),
 });
+
+/** The time windows the leaderboard can show. */
+export const LEADERBOARD_PERIODS = ["DAY", "WEEK", "ALL"] as const;
+export type TLeaderboardPeriod = (typeof LEADERBOARD_PERIODS)[number];
+
+export const leaderboardInputSchema = z.object({
+  period: z.enum(LEADERBOARD_PERIODS),
+});
