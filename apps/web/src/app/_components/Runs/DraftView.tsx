@@ -12,7 +12,12 @@ import { sealErrorMessage, useSealSquad } from "~/app/_hooks/useSealSquad";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { solLabel } from "~/onchain/seal";
 import { api } from "~/trpc/react";
-import { DevnetWallet, SealStatus, StakeNotice } from "./OnchainPanels";
+import {
+	DevnetWallet,
+	EntryFeeBox,
+	PrizePoolBox,
+	SealStatus,
+} from "./OnchainPanels";
 import {
 	ageLabel,
 	clock,
@@ -482,7 +487,15 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 						</div>
 					) : null}
 
-					{onchain ? <StakeNotice onchain={onchain} /> : null}
+					{isPractice ? null : (
+						<EntryFeeBox
+							joined={state.myOnchain?.joined ?? false}
+							onchain={onchain}
+							players={state.players}
+						/>
+					)}
+
+					{staked ? <PrizePoolBox runId={board.id} /> : null}
 
 					<button
 						className="desk-btn desk-btn-primary min-h-10 w-full text-xs"
@@ -524,7 +537,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 							{isPractice
 								? "You play against nine house squads. No wallet needed."
 								: staked
-									? `${state.players} ${state.players === 1 ? "player" : "players"} in so far. No house bots in a staked Run.`
+									? "Changes until the bell need one wallet approval and no extra fee."
 									: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
 						</p>
 					)}

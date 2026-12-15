@@ -8,6 +8,7 @@ import {
 	LOBBY_SLOT_MS,
 	lobbyThemeAt,
 	RUN_FORMAT_CONFIG,
+	RUN_REWARD_CONFIG,
 	RUN_RULES,
 	RUN_THEME_CONFIG,
 	rankAt,
@@ -32,11 +33,13 @@ import { SOLANA_CLUSTER } from "~/server/onchain/house";
 import {
 	anchorRun,
 	onchainInfo,
+	readOnchainRun,
 	SealError,
 	syncRun,
 	verifySeal,
 } from "~/server/onchain/runs";
 import { Prisma } from "../../../../generated/prisma";
+import { calculateSolFee } from "./token.service";
 
 export type TRunErrorCode =
 	| "BAD_REQUEST"
@@ -106,6 +109,8 @@ const createRun = async ({
 	createdById,
 	minPoolAgeHours,
 	entryFeeLamports = 0n,
+	entryFeeUsd = null,
+	ifStakeFails = "fail",
 }: {
 	format: TRunFormat;
 	theme?: TRunTheme;
@@ -115,8 +120,16 @@ const createRun = async ({
 	slotKey?: string;
 	createdById?: string;
 	minPoolAgeHours?: number;
-	/** Above 0, a staked Run: it must exist on Solana or it is not created. */
+	/** Above 0, a staked Run: it must exist on Solana to take entry fees. */
 	entryFeeLamports?: bigint;
+	/** The dollar amount the fee was converted from, for display. */
+	entryFeeUsd?: number | null;
+	/**
+	 * When a staked Run cannot be recorded on Solana: "fail" refuses to create
+	 * it (a Duel someone asked for), "free" opens it free with house bots
+	 * instead (a scheduled Lobby or Daily, so the Runs page is never empty).
+	 */
+	ifStakeFails?: "fail" | "free";
 }) => {
 	const source = defaultMarketSource();
 	const now = new Date();
@@ -197,17 +210,20 @@ const createRun = async ({
 				})),
 			},
 			entryFeeLamports,
+			entryFeeUsd: entryFeeLamports > 0n ? entryFeeUsd : null,
 		},
 	});
 
 	// The Time Machine replays the past and stays off-chain.
-	if (format !== "PRACTICE") await anchorOnchain(run.id, entryFeeLamports > 0n);
+	if (format !== "PRACTICE") {
+		await anchorOnchain(run.id, entryFeeLamports > 0n, ifStakeFails);
+	}
 
 	return run;
 };
 
 /** A staked Run must reach Solana; a free one gives up quickly so a slow network never holds up the game. */
-const ANCHOR_TIMEOUT_MS = { staked: 25_000, free: 8_000 };
+const ANCHOR_TIMEOUT_MS = { staked: 25_000, stakedOrFree: 10_000, free: 8_000 };
 const SYNC_TIMEOUT_MS = 15_000;
 
 const withTimeout = <T>(promise: Promise<T>, ms: number) =>
@@ -233,11 +249,17 @@ const syncOnchain = async (runId: string) => {
  * Records the Run and its board hash on Solana. A free Run plays on if this
  * fails; a staked Run cannot exist without its on-chain account.
  */
-const anchorOnchain = async (runId: string, staked: boolean) => {
+const anchorOnchain = async (
+	runId: string,
+	staked: boolean,
+	ifStakeFails: "fail" | "free",
+) => {
 	try {
 		const anchored = await withTimeout(
 			anchorRun(runId),
-			ANCHOR_TIMEOUT_MS[staked ? "staked" : "free"],
+			ANCHOR_TIMEOUT_MS[
+				!staked ? "free" : ifStakeFails === "free" ? "stakedOrFree" : "staked"
+			],
 		);
 
 		if (!anchored && staked) throw new Error("on-chain features are off");
@@ -246,7 +268,13 @@ const anchorOnchain = async (runId: string, staked: boolean) => {
 			message: error instanceof Error ? error.message : "unknown",
 		});
 
-		if (staked) {
+		if (staked && ifStakeFails === "free") {
+			// Nobody has paid yet, so the Run simply opens free, with house bots.
+			await db.run.update({
+				where: { id: runId },
+				data: { entryFeeLamports: 0n, entryFeeUsd: null },
+			});
+		} else if (staked) {
 			await db.run.delete({ where: { id: runId } });
 
 			throw new RunError(
@@ -293,6 +321,38 @@ const scheduledSlots = (now: number) => {
 	];
 };
 
+/**
+ * The entry fee of a scheduled Lobby or Daily, in lamports, converted from its
+ * dollar fee at today's SOL price. Free when on-chain Runs are off or the price
+ * cannot be read, so a scheduled Run always opens.
+ */
+const scheduledEntryFee = async (
+	format: TRunFormat,
+	theme: TRunTheme | undefined,
+): Promise<{ entryFeeLamports: bigint; entryFeeUsd: number | null }> => {
+	const usd = theme
+		? RUN_THEME_CONFIG[theme].entryFeeUsd
+		: RUN_FORMAT_CONFIG[format].entryFeeUsd;
+
+	if (usd <= 0 || !(await onchainInfo())) {
+		return { entryFeeLamports: 0n, entryFeeUsd: null };
+	}
+
+	try {
+		const { lamports } = await calculateSolFee(usd, {
+			simulated: defaultMarketSource() === "simulated",
+		});
+
+		return { entryFeeLamports: BigInt(lamports), entryFeeUsd: usd };
+	} catch (error) {
+		console.error("[onchain] no SOL price; opening the Run free", {
+			message: error instanceof Error ? error.message : "unknown",
+		});
+
+		return { entryFeeLamports: 0n, entryFeeUsd: null };
+	}
+};
+
 let ensuring: Promise<void> | null = null;
 
 /**
@@ -315,7 +375,14 @@ export const ensureScheduledRuns = () => {
 			if (have.has(slot.slotKey)) continue;
 
 			try {
-				await createRun(slot);
+				await createRun({
+					...slot,
+					...(await scheduledEntryFee(
+						slot.format,
+						slot.format === "LOBBY" ? slot.theme : undefined,
+					)),
+					ifStakeFails: "free",
+				});
 			} catch (error) {
 				const alreadyCreated =
 					error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -381,6 +448,9 @@ export const listRuns = async (viewerUserId: string | null) => {
 		maxPlayers: run.maxPlayers,
 		tokenCount: run._count.tokens,
 		joined: run.entries.length > 0,
+		/** Lamports as a string; "0" for a free Run. */
+		entryFeeLamports: run.entryFeeLamports.toString(),
+		entryFeeUsd: run.entryFeeUsd,
 	}));
 };
 
@@ -409,6 +479,7 @@ const hasHuman = (run: TLoadedRun) => run.entries.some(({ isBot }) => !isBot);
 const onchainSummary = async (run: {
 	onchainAddress: string | null;
 	entryFeeLamports: bigint;
+	entryFeeUsd: number | null;
 	boardHash: string | null;
 	onchainCreateSig: string | null;
 }) => {
@@ -423,6 +494,7 @@ const onchainSummary = async (run: {
 		/** Lamports as a string; "0" for a free Run. */
 		entryFeeLamports: run.entryFeeLamports.toString(),
 		staked: run.entryFeeLamports > 0n,
+		entryFeeUsd: run.entryFeeUsd,
 		boardHash: run.boardHash,
 		createSig: run.onchainCreateSig,
 	};
@@ -1292,4 +1364,48 @@ export const playPractice = async (runId: string, picks: TRunPickInput[]) => {
 	await addBots(run, PRACTICE_BOTS);
 
 	return { entryId: entry.id };
+};
+
+/**
+ * A paid Run's pool: read from the Run account on Solana, or counted from the
+ * database when the chain cannot be reached. Null for a free Run.
+ */
+export const getRunPool = async (runId: string) => {
+	const run = await db.run.findUnique({
+		where: { id: runId },
+		select: {
+			entryFeeLamports: true,
+			onchainAddress: true,
+			_count: { select: { entries: { where: { onchainEntry: true } } } },
+		},
+	});
+
+	if (!run) throw new RunError("Run not found", "NOT_FOUND");
+	if (run.entryFeeLamports <= 0n || !run.onchainAddress) return null;
+
+	let pool = run.entryFeeLamports * BigInt(run._count.entries);
+	let paidPlayers = run._count.entries;
+	let source: "chain" | "database" = "database";
+
+	try {
+		const chain = await withTimeout(readOnchainRun(runId), 5_000);
+
+		if (chain) {
+			pool = chain.pool;
+			paidPlayers = chain.playerCount;
+			source = "chain";
+		}
+	} catch {
+		// The database count is a fine stand-in for a moment.
+	}
+
+	const prizePool =
+		(pool * BigInt(RUN_REWARD_CONFIG.prizePoolPercentage)) / 100n;
+
+	return {
+		poolLamports: pool.toString(),
+		prizePoolLamports: prizePool.toString(),
+		paidPlayers,
+		source,
+	};
 };

@@ -208,6 +208,8 @@ model Run {
   finalState   Json?
   /// Entry fee in lamports (devnet SOL). 0 is a free Run. Only Runs on Solana can be staked.
   entryFeeLamports BigInt  @default(0)
+  /// The entry fee in US dollars the lamports were converted from, for display.
+  entryFeeUsd      Float?
   /// The Run's account on Solana, when on-chain features are configured.
   onchainAddress   String?
   /// "OPEN", "SETTLED" or "CANCELLED" on chain.

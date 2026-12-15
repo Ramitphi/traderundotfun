@@ -16,7 +16,9 @@ import {
 } from "@solana/kit";
 import {
 	createDuel,
+	ensureScheduledRuns,
 	getRunBoard,
+	getRunPool,
 	getRunState,
 	getRunVerify,
 	joinRun,
@@ -121,21 +123,26 @@ const sealAndJoin = async (
 };
 
 /** A Run whose bell is seconds away, so the test does not wait 20 minutes. */
-const quickRun = async (feeLamports: bigint, source: string) => {
+const quickRun = async (
+	feeLamports: bigint,
+	source: string,
+	format: "DUEL" | "LOBBY" | "DAILY" = "DUEL",
+	leadMs = 25_000,
+) => {
 	const template = await db.run.findUniqueOrThrow({
 		where: { id: source },
 		include: { tokens: true },
 	});
-	const startsAt = new Date(Math.ceil((Date.now() + 25_000) / 1000) * 1000);
+	const startsAt = new Date(Math.ceil((Date.now() + leadMs) / 1000) * 1000);
 	const run = await db.run.create({
 		data: {
-			format: "DUEL",
-			name: "Quick test Run",
+			format,
+			name: `Quick test ${format}`,
 			draftOpensAt: new Date(),
 			startsAt,
 			endsAt: new Date(startsAt.getTime() + 60_000),
 			tickSeconds: 60,
-			maxPlayers: 10,
+			maxPlayers: format === "DUEL" ? 2 : 50,
 			dataSource: template.dataSource,
 			entryFeeLamports: feeLamports,
 			tokens: {
@@ -151,6 +158,152 @@ const waitUntil = async (date: Date, marginMs = 2000) => {
 	const ms = date.getTime() - Date.now() + marginMs;
 	if (ms > 0) await sleep(ms);
 };
+
+/** Lobbies and the Daily take entry fees too: every payout case, side by side. */
+const paidLobbies = async (template: string, treasury: string) => {
+	console.log("Scheduled Lobby and Daily are priced from $5");
+	if (!process.env.DATABASE_URL?.includes("localhost")) {
+		throw new Error("Refusing to run against a non-local database");
+	}
+	// Leftovers from an earlier run of this database would already hold the slots.
+	await db.run.deleteMany({
+		where: { slotKey: { not: null }, endsAt: { gt: new Date() } },
+	});
+	await ensureScheduledRuns();
+	const scheduled = await db.run.findMany({
+		where: { slotKey: { not: null }, endsAt: { gt: new Date() } },
+	});
+	check(
+		scheduled.some(({ format }) => format === "LOBBY") &&
+			scheduled.some(({ format }) => format === "DAILY"),
+		"a Lobby and a Daily were opened",
+	);
+	for (const run of scheduled) {
+		const chain = await fetchRun(rpc, programId, run.id);
+		check(
+			run.entryFeeLamports === 25_000_000n &&
+				run.entryFeeUsd === 5 &&
+				chain?.entryFee === 25_000_000n,
+			`${run.name}: entry fee 0.025 devnet SOL ($5 at the simulated $200 SOL), on chain`,
+		);
+	}
+	const lobbyRow = (await getRunPool(scheduled[0]?.id ?? "")) ?? null;
+	check(
+		lobbyRow?.source === "chain" && lobbyRow.poolLamports === "0",
+		"the prize pool is read from Solana (empty before anyone pays)",
+	);
+
+	const FEE = 25_000_000n;
+	const cases = [
+		{ label: "Lobby, 4 paid", format: "LOBBY" as const, players: 4 },
+		{ label: "Lobby, 2 paid", format: "LOBBY" as const, players: 2 },
+		{ label: "Lobby, 1 paid", format: "LOBBY" as const, players: 1 },
+		{ label: "Lobby, nobody paid", format: "LOBBY" as const, players: 0 },
+		{ label: "Daily, 3 paid", format: "DAILY" as const, players: 3 },
+	];
+
+	const runs = [];
+	for (const item of cases) {
+		runs.push({
+			...item,
+			run: await quickRun(FEE, template, item.format, 60_000),
+			members: [] as IPlayer[],
+			before: [] as bigint[],
+		});
+	}
+
+	for (const entry of runs) {
+		for (let index = 0; index < entry.players; index++) {
+			const player = await makePlayer(`p${index}`);
+			await sealAndJoin(
+				player,
+				entry.run.id,
+				await squadFor(entry.run.id, index),
+			);
+			entry.members.push(player);
+		}
+	}
+
+	const pool4 = await getRunPool(runs[0]?.run.id ?? "");
+	check(
+		pool4?.poolLamports === (4n * FEE).toString() &&
+			pool4.prizePoolLamports === ((4n * FEE * 80n) / 100n).toString(),
+		"the prize pool box shows 80% of what 4 players paid",
+	);
+
+	for (const entry of runs) {
+		entry.before = await Promise.all(
+			entry.members.map(({ signer }) => balance(signer.address)),
+		);
+	}
+	const treasuryBefore = await balance(treasury);
+
+	const last = runs.at(-1)?.run;
+	if (!last) throw new Error("no runs");
+	console.log("  (waiting for the bell and the end of five Runs)");
+	await waitUntil(new Date(last.endsAt.getTime() + 75_000));
+
+	let houseShare = 0n;
+
+	for (const entry of runs) {
+		const state = await getRunState(entry.run.id, { userId: null });
+		const chain = await fetchRun(rpc, programId, entry.run.id);
+		const rows = await db.runEntry.findMany({ where: { runId: entry.run.id } });
+
+		check(
+			rows.every(({ isBot }) => !isBot),
+			`${entry.label}: no house bots in a paid Run`,
+		);
+
+		const after = await Promise.all(
+			entry.members.map(({ signer }) => balance(signer.address)),
+		);
+		const gained = after.map(
+			(value, index) => value - (entry.before[index] ?? 0n),
+		);
+
+		if (entry.players < 2) {
+			check(
+				chain?.status === "CANCELLED",
+				`${entry.label}: cancelled on chain at the bell`,
+			);
+			check(
+				gained.every((value) => value > FEE),
+				`${entry.label}: every fee (and the entry's rent) came back automatically`,
+			);
+			check(state.live !== null, `${entry.label}: the Run page still loads`);
+			continue;
+		}
+
+		check(
+			state.live?.settled && chain?.status === "SETTLED",
+			`${entry.label}: settled in the game and on chain`,
+		);
+
+		const pool = FEE * BigInt(entry.players);
+		const prizes = pool - (pool * 2000n) / 10_000n;
+		const expected =
+			entry.players === 2
+				? [prizes]
+				: [(prizes * 50n) / 100n, (prizes * 30n) / 100n, (prizes * 20n) / 100n];
+		const paid = gained
+			.filter((value) => value > 0n)
+			.sort((a, b) => (a > b ? -1 : 1));
+
+		check(
+			paid.join() === expected.join(),
+			`${entry.label}: winners paid ${expected.map((v) => solText(v)).join(" / ")} SOL without signing`,
+		);
+		houseShare += pool - expected.reduce((sum, value) => sum + value, 0n);
+	}
+
+	check(
+		(await balance(treasury)) - treasuryBefore === houseShare,
+		`the treasury received the house's 20% of every settled pool (${solText(houseShare)} SOL)`,
+	);
+};
+
+const solText = (lamports: bigint) => (Number(lamports) / 1e9).toString();
 
 const main = async () => {
 	const deployer = await createKeyPairSignerFromBytes(
@@ -236,7 +389,7 @@ const main = async () => {
 	);
 
 	console.log("Settled Run: three players, prizes delivered automatically");
-	const settledRun = await quickRun(SOL / 10n, duelId);
+	const settledRun = await quickRun(SOL / 10n, duelId, "LOBBY");
 	for (const [index, player] of [a, b, c].entries()) {
 		await sealAndJoin(
 			player,
@@ -321,6 +474,8 @@ const main = async () => {
 			false,
 		"changing the squad without a new seal marks it unsealed",
 	);
+
+	await paidLobbies(duelId, treasury);
 
 	console.log("All server checks passed.");
 	await db.$disconnect();

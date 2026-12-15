@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { solLabel } from "~/onchain/seal";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { THEME_STYLES, ThemeFacts, ThemeIcon, ThemeTile } from "./runThemes";
 import { clock } from "./runUi";
@@ -129,10 +130,17 @@ const RunRow = ({ run }: { run: TRunSummary }) => {
 					</div>
 
 					<div className={CELL}>
-						<span className="desk-label">Board</span>
-						<span className="text-ink font-mono font-semibold tabular-nums">
-							{run.tokenCount} tokens
-						</span>
+						<span className="desk-label">Entry</span>
+						{run.entryFeeLamports !== "0" ? (
+							<span className="text-ink font-mono font-semibold tabular-nums">
+								{solLabel(run.entryFeeLamports)} SOL
+								<span className="text-mute block text-[10px] font-normal">
+									devnet{run.entryFeeUsd ? ` · ≈$${run.entryFeeUsd}` : ""}
+								</span>
+							</span>
+						) : (
+							<span className="text-accent font-mono font-semibold">Free</span>
+						)}
 					</div>
 
 					<div className="border-line col-span-2 flex items-center border-t p-3 sm:col-span-1 sm:border-t-0 sm:border-l">

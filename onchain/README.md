@@ -26,14 +26,15 @@ The `trade_run` program (`programs/trade_run/src/lib.rs`, Anchor 0.32) holds:
 
 ### Product rules
 
-- Free Runs (every Lobby and Daily) join without any transaction. Sealing on Solana is an optional extra step.
-- Staked Runs are Duels with a 0.05 or 0.1 devnet SOL entry fee. Locking in a squad requires the wallet transaction, which pays the fee. House bots never join staked Runs.
-- A staked Run with fewer than 2 players at the bell is cancelled, and the fee comes back automatically.
-- Of the pool, 80% goes to the winners: everything to the winner with 2 players, otherwise 50/30/20 to the top three. 20% goes to the treasury.
+- **Every Lobby, the Daily and Duels take an entry fee** when on-chain Runs are switched on. Lobbies and the Daily cost $5 (`entryFeeUsd` in `packages/constants`, per theme and per format), converted to devnet SOL once, at the SOL price when the Run is created, and fixed on chain for that Run. The fee shows as "0.025 devnet SOL, about $5". A Duel's creator picks Free, 0.05 or 0.1 devnet SOL.
+- Paying is the lock-in: the wallet's `join_run` transaction pays the fee and seals the squad in one step. A paid player can change their squad until the bell with `update_squad`, which needs one wallet approval and costs no extra fee.
+- **No house bots in a paid Run.** With fewer than 2 paying players at the bell, the Run is cancelled on chain and every fee comes back automatically. The Run page says so before anyone pays, with the number who have paid so far.
+- Of the pool, 80% goes to the winners: everything to the winner with 2 players, otherwise 50/30/20 to the top three. 20% goes to the treasury. The Prize pool box reads the pool from the Run account on Solana.
 - The house sends prizes and refunds itself, so a winner does not need to sign anything.
-- A new player can get 0.25 free devnet SOL from the house with one click when their wallet is low.
+- A new player can get 0.25 free devnet SOL from the house with one click when their wallet is low. This is a transfer from the house wallet, because the devnet RPC faucet is closed.
+- **Safety rule:** when the on-chain settings are missing, the SOL price cannot be read, or Solana cannot be reached when a Lobby or Daily is created, that Run opens free, off-chain and with house bots, exactly as before, and is labelled Free. The Runs page is never empty because of Solana. A staked Duel that cannot reach Solana is refused instead, with a message.
 - The Time Machine stays off-chain and needs no wallet.
-- Without `ONCHAIN_PROGRAM_ID` and `ONCHAIN_HOUSE_SECRET`, the app behaves exactly as before. If Solana is slow, a free Run gives up on recording itself after 8 seconds and plays on.
+- If a payment lands on chain but the app fails to save the squad, locking in again sees the Entry on chain and sends a free `update_squad`, so the player is never charged twice.
 
 ## Settings (Vercel environment variables)
 
@@ -81,17 +82,15 @@ The program id is fixed in `declare_id!` in `lib.rs`; a new program keypair mean
 
 ## Click-by-click test (wallet flows, on your Mac)
 
-Do this after the program is on devnet and the three Vercel settings are in (or locally with the same settings in `.env`). Use two browsers, or one normal and one private window, each logged in with a different account.
+Do this after the program is on devnet and the Vercel settings are in (or locally with the same settings in `.env`). Use two browsers, or one normal and one private window, each logged in with a different account.
 
-1. **Runs page.** Under "Also open" → Duel, a **Stake** row shows *Free / 0.05 devnet SOL / 0.1 devnet SOL*. If it is missing, the settings are not picked up.
-2. **Free Lobby, optional seal.** Open a Lobby, Quick pick, **Lock in squad**. No wallet popup should appear. Then:
-   - Below the button, **Your wallet** shows your devnet SOL. If it is low, click **Get free devnet SOL**. It should say "Sent 0.25 devnet SOL", with a View link to the explorer.
-   - Click **Seal my squad on Solana (optional)** and approve in the Privy popup. Expect "✓ Sealed on Solana", with a Proof link that opens the explorer on devnet.
-   - Scroll to **Verify on Solana**. Board hash and "Your sealed squad" both show **✓ matches**.
-   - Change one pick and click **Update squad**. The sealed line disappears and the seal button comes back.
-3. **Staked Duel, player A.** On the Runs page, pick **0.1 devnet SOL**, click **Challenge a friend to a Duel**. On the Duel page, a yellow "Staked · devnet SOL" box explains the fee. Quick pick, click **Pay 0.1 devnet SOL & lock in**, and approve. Expect "✓ Sealed on Solana". Copy the invite link.
-4. **Player B** opens the link, gets free devnet SOL if needed, and pays to lock in the same way.
-5. **Wait for the bell (5 minutes) and the end (15 minutes, plus about a minute).** On the ended Duel the winner sees a green "You won 0.16 devnet SOL… Payout" banner without clicking anything. **Verify on Solana** shows the result hash with **✓ matches**, plus both squads revealed under "Everyone's sealed squads".
-6. **Cancelled Duel.** Create another staked Duel, lock in as A only, and wait for the bell. Expect "Nobody else joined… your entry fee was returned", with a Refund link.
-7. **Cancel in the wallet.** Start a staked lock-in and reject it in the popup. Expect "You cancelled in your wallet. Nothing was charged."
-8. **Time Machine** still starts with no wallet and no popups.
+1. **Runs page.** Each Lobby and the Daily show **Entry: 0.0xx SOL, devnet · ≈$5** instead of the token count. If they say **Free**, the settings are not picked up, or Solana could not be reached when they were created. Under "Also open" → Duel, a **Stake** row shows *Free / 0.05 devnet SOL / 0.1 devnet SOL*.
+2. **Top-up.** Open a Lobby. Below the lock-in button, **Your wallet** shows your devnet SOL. If it is low, click **Get free devnet SOL**. It should say "Sent 0.25 devnet SOL" with a View link.
+3. **Pay into a Lobby, player A.** The **Entry fee** box shows the fee and "Nobody has paid so far. If fewer than 2 players have paid by the bell…". Quick pick, click **Pay 0.0xx devnet SOL & lock in**, and approve in the Privy popup. Expect "✓ Sealed on Solana" with a Proof link, the Entry fee box saying "Paid · you're in", and the **Prize pool** box showing 80% of one entry, "on Solana".
+4. **Change the squad.** Swap one token and click **Update squad (wallet approval)**. Approve. No extra fee is taken; your wallet only pays a tiny network fee.
+5. **Player B** pays into the same Lobby. The Prize pool doubles, and the Entry fee box says "2 players have paid".
+6. **After the end** (30 minutes, plus about a minute), the winner sees a green "You won … devnet SOL. Payout" banner without clicking anything. **Verify on Solana** shows the board hash, both sealed squads and the result hash, each with **✓ matches**.
+7. **Cancelled Run.** Pay into a Lobby nobody else joins and wait for the bell. Expect "Fewer than 2 players paid before the bell… Your 0.0xx devnet SOL is back", with a Refund link.
+8. **Staked Duel.** Pick 0.1 devnet SOL and create a Duel. Both players pay and play; after 15 minutes the winner gets 0.16 devnet SOL.
+9. **Reject in the wallet.** Start a lock-in and reject it in the popup. Expect "You cancelled in your wallet. Nothing was charged."
+10. **Time Machine** still starts with no wallet and no popups.

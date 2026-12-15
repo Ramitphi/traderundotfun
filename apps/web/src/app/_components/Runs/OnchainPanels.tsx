@@ -92,25 +92,88 @@ export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
 	);
 };
 
-/** Shown above the lock-in button of a Run that lives on Solana. */
-export const StakeNotice = ({ onchain }: { onchain: TOnchainBoard }) =>
-	onchain.staked ? (
-		<div className="border-warn/50 bg-warn/5 mb-2.5 border p-2.5 text-xs">
-			<p className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
-				Staked · devnet SOL, no real value
+/**
+ * The entry fee above the lock-in button, in the style of the paid-entry
+ * design: free, or a devnet SOL fee with what happens if too few pay.
+ */
+export const EntryFeeBox = ({
+	onchain,
+	joined,
+	players,
+}: {
+	onchain: TOnchainBoard | null;
+	joined: boolean;
+	players: number;
+}) => {
+	if (!onchain?.staked) {
+		return (
+			<div className="border-line mb-2.5 flex items-center justify-between border px-3 py-2.5">
+				<span className="desk-label">Entry fee</span>
+				<span className="text-accent font-mono text-xs">Free entry</span>
+			</div>
+		);
+	}
+
+	return (
+		<div className="border-accent bg-accent/2 mb-2.5 border px-3 py-2.5 text-xs">
+			<div className="flex items-center justify-between">
+				<span className="desk-label">Entry fee</span>
+				{joined ? (
+					<span className="text-accent font-mono">Paid · you're in</span>
+				) : (
+					<span className="text-right">
+						<span className="text-accent block font-mono text-base font-semibold tabular-nums">
+							{solLabel(onchain.entryFeeLamports)} devnet SOL
+						</span>
+						{onchain.entryFeeUsd ? (
+							<span className="text-mute font-mono">
+								about ${onchain.entryFeeUsd}
+							</span>
+						) : null}
+					</span>
+				)}
+			</div>
+
+			<p className="text-dim mt-2">
+				Devnet SOL is test money with no real value. Fees are held by the
+				trade.run program on Solana; winners get 80% (all of it with two
+				players, otherwise 50/30/20 to the top three) and 20% goes to the house.
+				{joined
+					? " You can change your squad until the bell at no extra fee."
+					: ""}
 			</p>
-			<p className="mt-1">
-				Entry fee{" "}
-				<span className="font-mono font-semibold">
-					{solLabel(onchain.entryFeeLamports)} devnet SOL
-				</span>
-				, held by the trade.run program on Solana. Winners get 80% of the pool
-				(all of it with two players, otherwise 50/30/20 to the top three); 20%
-				goes to the house. If nobody else joins by the bell, your fee comes back
-				automatically.
+
+			<p className="text-warn mt-2">
+				{players < 2
+					? `${players === 0 ? "Nobody has" : "1 player has"} paid so far. If fewer than 2 players have paid by the bell, the Run is cancelled and every fee comes back automatically.`
+					: `${players} players have paid. No house bots in a paid Run.`}
 			</p>
 		</div>
-	) : null;
+	);
+};
+
+/** The pool of a paid Run, read from its account on Solana. */
+export const PrizePoolBox = ({ runId }: { runId: string }) => {
+	const pool = api.run.pool.useQuery({ runId }, { refetchInterval: 15_000 });
+
+	if (!pool.data) return null;
+
+	return (
+		<div className="border-line mb-2.5 flex items-center justify-between border px-3 py-2.5 text-xs">
+			<span className="desk-label">Prize pool</span>
+			<span className="text-right">
+				<span className="text-accent block font-mono text-base font-semibold tabular-nums">
+					{solLabel(pool.data.prizePoolLamports)} devnet SOL
+				</span>
+				<span className="text-mute font-mono">
+					80% of {pool.data.paidPlayers} paid{" "}
+					{pool.data.paidPlayers === 1 ? "entry" : "entries"}
+					{pool.data.source === "chain" ? " · on Solana" : ""}
+				</span>
+			</span>
+		</div>
+	);
+};
 
 /** The seal state of the player's squad, and the optional seal for a free Run. */
 export const SealStatus = ({
@@ -167,22 +230,28 @@ export const PayoutBanner = ({
 	onchain: TOnchainBoard | null;
 	myOnchain: TRunState["myOnchain"];
 }) => {
-	if (!onchain?.staked || !myOnchain?.joined) return null;
+	if (!onchain?.staked || !myOnchain) return null;
 
 	if (myOnchain.status === "CANCELLED") {
 		return (
 			<p className="desk-panel border-warn/50 text-warn mb-3 px-3 py-2 text-xs">
-				Nobody else joined before the bell, so this Run was cancelled on Solana
-				and your {solLabel(onchain.entryFeeLamports)} devnet SOL entry fee was
-				returned.{" "}
-				{myOnchain.payoutSig ? (
-					<TxLink label="Refund" signature={myOnchain.payoutSig} />
-				) : (
-					"Sending it now…"
-				)}
+				Fewer than 2 players paid before the bell, so this Run was cancelled on
+				Solana and every entry fee was returned.{" "}
+				{myOnchain.joined ? (
+					myOnchain.payoutSig ? (
+						<>
+							Your {solLabel(onchain.entryFeeLamports)} devnet SOL is back.{" "}
+							<TxLink label="Refund" signature={myOnchain.payoutSig} />
+						</>
+					) : (
+						"Sending yours now…"
+					)
+				) : null}
 			</p>
 		);
 	}
+
+	if (!myOnchain.joined) return null;
 
 	if (myOnchain.status === "SETTLED" && myOnchain.prizeLamports) {
 		return (

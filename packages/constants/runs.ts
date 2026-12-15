@@ -13,11 +13,17 @@ export interface IRunFormatConfig {
   maxPlayers: number;
   /** House bots top the room up to this many squads at the bell, so a Run always plays out. */
   minSquads: number;
+  /**
+   * Entry fee in US dollars, paid in devnet SOL when on-chain Runs are switched
+   * on (converted once, when the Run is created). The Lobby uses its theme's fee.
+   */
+  entryFeeUsd: number;
 }
 
 export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
   LOBBY: {
     value: "LOBBY",
+    entryFeeUsd: 5,
     label: "Lobby",
     tagline: "The main game. A new one starts every 30 minutes.",
     durationMinutes: 30,
@@ -27,6 +33,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
   },
   DUEL: {
     value: "DUEL",
+    entryFeeUsd: 5,
     label: "Duel",
     tagline: "1v1. Send the link to a friend.",
     durationMinutes: 15,
@@ -36,6 +43,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
   },
   DAILY: {
     value: "DAILY",
+    entryFeeUsd: 5,
     label: "Daily",
     tagline: "One board, 24 hours, everyone plays.",
     durationMinutes: 24 * 60,
@@ -45,6 +53,7 @@ export const RUN_FORMAT_CONFIG: Record<TRunFormat, IRunFormatConfig> = {
   },
   PRACTICE: {
     value: "PRACTICE",
+    entryFeeUsd: 0,
     label: "Time Machine",
     tagline: "Replay a mystery hour from the past in 60 seconds.",
     durationMinutes: 60,
@@ -103,3 +112,9 @@ export type THeatBand = (typeof HEAT_BANDS)[number]["value"];
 
 export const heatBand = (heat: number) =>
   HEAT_BANDS.find((band) => heat <= band.max) ?? HEAT_BANDS[2];
+
+/** Of a paid Run's pool, the winners' share and the house's, in percent. */
+export const RUN_REWARD_CONFIG = {
+  prizePoolPercentage: 80,
+  platformFeePercentage: 20,
+} as const;

@@ -16,10 +16,12 @@ import {
 	topUpDevnetSol,
 } from "~/server/onchain/faucet";
 import { getHouse } from "~/server/onchain/house";
+import { hasOnchainEntry } from "~/server/onchain/runs";
 import {
 	createDuel,
 	createPractice,
 	getRunBoard,
+	getRunPool,
 	getRunState,
 	getRunVerify,
 	joinRun,
@@ -151,6 +153,20 @@ export const runRouter = createTRPCRouter({
 		}),
 	),
 
+	/**
+	 * Whether the signed-in wallet already has an Entry on chain, so a retry
+	 * after a failed save updates the squad instead of paying again.
+	 */
+	myOnchainEntry: protectedProcedure
+		.input(runIdSchema)
+		.query(async ({ ctx, input }) => {
+			const user = await requireUser(ctx.user.user_id);
+
+			return {
+				exists: await hasOnchainEntry(input.runId, user.walletAddress),
+			};
+		}),
+
 	/** The signed-in player's devnet SOL balance, in lamports. */
 	devnetBalance: protectedProcedure.query(async ({ ctx }) => {
 		const user = await requireUser(ctx.user.user_id);
@@ -178,6 +194,11 @@ export const runRouter = createTRPCRouter({
 			throw error;
 		}
 	}),
+
+	/** A paid Run's pool and the 80% that goes to the winners, from Solana. */
+	pool: publicProcedure
+		.input(runIdSchema)
+		.query(({ input }) => guard(() => getRunPool(input.runId))),
 
 	verify: publicProcedure
 		.input(runIdSchema)

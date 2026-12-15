@@ -368,3 +368,22 @@ export const onchainInfo = async () => {
 		? { programId: house.programId, house: house.signer.address }
 		: null;
 };
+
+/** The Run's account on Solana, or null when on-chain features are off. */
+export const readOnchainRun = async (runId: string) => {
+	const house = await getHouse();
+	if (!house) return null;
+
+	return fetchRun(house.rpc, house.programId, runId);
+};
+
+/** Whether a wallet already has an Entry (has paid, for a staked Run) in a Run on Solana. */
+export const hasOnchainEntry = async (runId: string, wallet: string) => {
+	const house = await getHouse();
+	if (!house) return false;
+
+	return (
+		(await fetchEntry(house.rpc, house.programId, runId, address(wallet))) !==
+		null
+	);
+};
