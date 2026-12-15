@@ -51,6 +51,9 @@ const RunView = ({ runId }: { runId: string }) => {
 
 				return 15_000;
 			},
+			// Keep scores moving when the tab is behind a screen share or
+			// another window, not only when it has focus.
+			refetchIntervalInBackground: true,
 			retry: 2,
 		},
 	);
