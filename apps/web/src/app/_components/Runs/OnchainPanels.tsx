@@ -1,0 +1,425 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { sha256, toHex } from "~/onchain/hashes";
+import { explorerAccount, explorerTx, solLabel } from "~/onchain/seal";
+import { api } from "~/trpc/react";
+import type { TRunBoard, TRunState } from "./runUi";
+
+export type TOnchainBoard = NonNullable<TRunBoard["onchain"]>;
+
+const short = (value: string) => `${value.slice(0, 6)}…${value.slice(-6)}`;
+
+const TxLink = ({ signature, label }: { signature: string; label?: string }) =>
+	/^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(signature) ? (
+		<a
+			className="text-accent font-mono underline underline-offset-2"
+			href={explorerTx(signature)}
+			rel="noreferrer"
+			target="_blank"
+		>
+			{label ?? short(signature)} ↗
+		</a>
+	) : (
+		<span className="text-dim font-mono">{label ?? "done"}</span>
+	);
+
+/** Devnet SOL balance and a one-click top-up from the house. */
+export const DevnetWallet = ({ needLamports }: { needLamports: bigint }) => {
+	const { isConnected, address } = useTradeWallet();
+	const utils = api.useUtils();
+
+	const balance = api.run.devnetBalance.useQuery(undefined, {
+		enabled: isConnected,
+		refetchInterval: 20_000,
+	});
+
+	const topUp = api.run.topUp.useMutation({
+		onSuccess: () => utils.run.devnetBalance.invalidate(),
+	});
+
+	if (!isConnected || !balance.data) return null;
+
+	const lamports = BigInt(balance.data.lamports);
+	// Room for the fee, the Entry account's rent and network fees.
+	const low = lamports < needLamports + 5_000_000n;
+
+	return (
+		<div className="border-line mt-2.5 border-t pt-2.5 text-xs">
+			<div className="flex items-center justify-between">
+				<span className="text-dim">Your wallet</span>
+				<span className="font-mono tabular-nums">
+					{solLabel(lamports)} devnet SOL
+				</span>
+			</div>
+
+			{low ? (
+				<button
+					className="desk-btn mt-2 min-h-8 w-full"
+					disabled={topUp.isPending}
+					onClick={() => topUp.mutate()}
+					type="button"
+				>
+					{topUp.isPending
+						? "Sending free devnet SOL…"
+						: "Get free devnet SOL (test money)"}
+				</button>
+			) : null}
+
+			{topUp.error ? (
+				<p className="text-down mt-1.5">
+					{topUp.error.message}{" "}
+					{address ? (
+						<a
+							className="text-accent underline underline-offset-2"
+							href="https://faucet.solana.com"
+							onClick={() => void navigator.clipboard?.writeText(address)}
+							rel="noreferrer"
+							target="_blank"
+						>
+							Open faucet.solana.com (your address is copied) ↗
+						</a>
+					) : null}
+				</p>
+			) : topUp.data ? (
+				<p className="text-accent mt-1.5">
+					Sent {solLabel(topUp.data.lamports)} devnet SOL.{" "}
+					<TxLink label="View" signature={topUp.data.signature} />
+				</p>
+			) : null}
+		</div>
+	);
+};
+
+/**
+ * The entry fee above the lock-in button, in the style of the paid-entry
+ * design: free, or a devnet SOL fee with what happens if too few pay.
+ */
+export const EntryFeeBox = ({
+	onchain,
+	joined,
+	players,
+}: {
+	onchain: TOnchainBoard | null;
+	joined: boolean;
+	players: number;
+}) => {
+	if (!onchain?.staked) {
+		return (
+			<div className="border-line mb-2.5 flex items-center justify-between border px-3 py-2.5">
+				<span className="desk-label">Entry fee</span>
+				<span className="text-accent font-mono text-xs">Free entry</span>
+			</div>
+		);
+	}
+
+	return (
+		<div className="border-accent bg-accent/2 mb-2.5 border px-3 py-2.5 text-xs">
+			<div className="flex items-center justify-between">
+				<span className="desk-label">Entry fee</span>
+				{joined ? (
+					<span className="text-accent font-mono">Paid · you're in</span>
+				) : (
+					<span className="text-right">
+						<span className="text-accent block font-mono text-base font-semibold tabular-nums">
+							{solLabel(onchain.entryFeeLamports)} devnet SOL
+						</span>
+						{onchain.entryFeeUsd ? (
+							<span className="text-mute font-mono">
+								about ${onchain.entryFeeUsd}
+							</span>
+						) : null}
+					</span>
+				)}
+			</div>
+
+			<p className="text-dim mt-2">
+				Devnet SOL is test money with no real value. Fees are held by the
+				trade.run program on Solana; winners get 80% (all of it with two
+				players, otherwise 50/30/20 to the top three) and 20% goes to the house.
+				{joined
+					? " You can change your squad until the bell at no extra fee."
+					: ""}
+			</p>
+
+			<p className="text-warn mt-2">
+				{players < 2
+					? `${players === 0 ? "Nobody has" : "1 player has"} paid so far. If fewer than 2 players have paid by the bell, the Run is cancelled and every fee comes back automatically.`
+					: `${players} players have paid. No house bots in a paid Run.`}
+			</p>
+		</div>
+	);
+};
+
+/** The pool of a paid Run, read from its account on Solana. */
+export const PrizePoolBox = ({ runId }: { runId: string }) => {
+	const pool = api.run.pool.useQuery({ runId }, { refetchInterval: 15_000 });
+
+	if (!pool.data) return null;
+
+	return (
+		<div className="border-line mb-2.5 flex items-center justify-between border px-3 py-2.5 text-xs">
+			<span className="desk-label">Prize pool</span>
+			<span className="text-right">
+				<span className="text-accent block font-mono text-base font-semibold tabular-nums">
+					{solLabel(pool.data.prizePoolLamports)} devnet SOL
+				</span>
+				<span className="text-mute font-mono">
+					80% of {pool.data.paidPlayers} paid{" "}
+					{pool.data.paidPlayers === 1 ? "entry" : "entries"}
+					{pool.data.source === "chain" ? " · on Solana" : ""}
+				</span>
+			</span>
+		</div>
+	);
+};
+
+/** The seal state of the player's squad, and the optional seal for a free Run. */
+export const SealStatus = ({
+	onchain,
+	myOnchain,
+	canSeal,
+	sealing,
+	onSeal,
+}: {
+	onchain: TOnchainBoard;
+	myOnchain: TRunState["myOnchain"];
+	/** The saved squad matches what is on screen. */
+	canSeal: boolean;
+	sealing: boolean;
+	onSeal: () => void;
+}) => {
+	if (myOnchain?.sealed && myOnchain.sealSig) {
+		return (
+			<p className="text-accent mt-2 text-center text-xs">
+				✓ Sealed on Solana: your squad is fixed and hidden until the bell.{" "}
+				<TxLink label="Proof" signature={myOnchain.sealSig} />
+			</p>
+		);
+	}
+
+	if (onchain.staked || !myOnchain || !canSeal) return null;
+
+	return (
+		<div className="border-line mt-2.5 border-t pt-2.5">
+			<button
+				className="desk-btn min-h-9 w-full"
+				disabled={sealing}
+				onClick={onSeal}
+				type="button"
+			>
+				{sealing
+					? "Approve in your wallet…"
+					: "Seal my squad on Solana (optional)"}
+			</button>
+			<p className="text-mute mt-1.5 text-center text-[11px]">
+				Records a fingerprint of your squad on Solana devnet, so anyone can
+				check it was fixed before the bell. Your picks stay hidden until then.
+				Costs a tiny amount of free devnet SOL.
+			</p>
+		</div>
+	);
+};
+
+/** Prize, refund or nothing, once a staked Run is over. */
+export const PayoutBanner = ({
+	onchain,
+	myOnchain,
+}: {
+	onchain: TOnchainBoard | null;
+	myOnchain: TRunState["myOnchain"];
+}) => {
+	if (!onchain?.staked || !myOnchain) return null;
+
+	if (myOnchain.status === "CANCELLED") {
+		return (
+			<p className="desk-panel border-warn/50 text-warn mb-3 px-3 py-2 text-xs">
+				Fewer than 2 players paid before the bell, so this Run was cancelled on
+				Solana and every entry fee was returned.{" "}
+				{myOnchain.joined ? (
+					myOnchain.payoutSig ? (
+						<>
+							Your {solLabel(onchain.entryFeeLamports)} devnet SOL is back.{" "}
+							<TxLink label="Refund" signature={myOnchain.payoutSig} />
+						</>
+					) : (
+						"Sending yours now…"
+					)
+				) : null}
+			</p>
+		);
+	}
+
+	if (!myOnchain.joined) return null;
+
+	if (myOnchain.status === "SETTLED" && myOnchain.prizeLamports) {
+		return (
+			<p className="desk-panel border-accent text-accent mb-3 px-3 py-2 text-xs">
+				You won {solLabel(myOnchain.prizeLamports)} devnet SOL. It was sent to
+				your wallet by the trade.run program.{" "}
+				{myOnchain.payoutSig ? (
+					<TxLink label="Payout" signature={myOnchain.payoutSig} />
+				) : (
+					"Sending it now…"
+				)}
+			</p>
+		);
+	}
+
+	return null;
+};
+
+/** Recomputes a hash in the browser and says whether it matches. */
+const HashCheck = ({ text, hash }: { text: string; hash: string }) => {
+	const [match, setMatch] = useState<boolean | null>(null);
+
+	useEffect(() => {
+		let live = true;
+		void sha256(text).then((digest) => {
+			if (live) setMatch(toHex(digest) === hash);
+		});
+		return () => {
+			live = false;
+		};
+	}, [text, hash]);
+
+	return match === null ? null : match ? (
+		<span className="text-accent">✓ matches</span>
+	) : (
+		<span className="text-down">✗ does not match</span>
+	);
+};
+
+const Row = ({
+	label,
+	hash,
+	text,
+	signature,
+}: {
+	label: string;
+	hash: string | null;
+	text?: string | null;
+	signature?: string | null;
+}) => (
+	<div className="border-line border-b px-3 py-2 last:border-b-0">
+		<div className="flex flex-wrap items-center justify-between gap-2">
+			<span className="desk-label">{label}</span>
+			{signature ? <TxLink label="Transaction" signature={signature} /> : null}
+		</div>
+		{hash ? (
+			<p className="mt-1 font-mono text-[11px] break-all">
+				{hash} {text ? <HashCheck hash={hash} text={text} /> : null}
+			</p>
+		) : (
+			<p className="text-mute mt-1 text-[11px]">Not recorded yet.</p>
+		)}
+		{text ? (
+			<details className="mt-1">
+				<summary className="text-dim cursor-pointer text-[11px]">
+					What was hashed
+				</summary>
+				<pre className="bg-line/30 mt-1 max-h-48 overflow-auto p-2 text-[10px] whitespace-pre-wrap">
+					{text}
+				</pre>
+			</details>
+		) : null}
+	</div>
+);
+
+/** The Verify area: every hash this Run put on Solana, with links and a re-check. */
+export const VerifyPanel = ({ runId }: { runId: string }) => {
+	const verify = api.run.verify.useQuery(
+		{ runId },
+		{ refetchInterval: 30_000 },
+	);
+	const data = verify.data;
+
+	if (!data) return null;
+
+	const mine = data.entries.find(({ isMe }) => isMe);
+
+	return (
+		<section className="desk-panel mt-3">
+			<h2 className="desk-head">
+				<span>Verify on Solana</span>
+				<a
+					className="hover:text-accent underline underline-offset-2"
+					href={explorerAccount(data.runAddress)}
+					rel="noreferrer"
+					target="_blank"
+				>
+					Run account ↗
+				</a>
+			</h2>
+
+			<p className="text-dim border-line border-b px-3 py-2 text-xs">
+				This Run is recorded on Solana devnet. The chain guarantees the board
+				was fixed when the Run opened, each sealed squad was fixed before the
+				bell
+				{data.staked
+					? ", entry fees are held by the program, and the 80/20 split and refunds"
+					: ""}
+				. It does not guarantee the scores: they are calculated by trade.run
+				from CoinGecko prices, and the house key reports the result. The result
+				hash makes that report tamper-evident.
+			</p>
+
+			<Row
+				hash={data.boardHash}
+				label="Board hash (recorded when the Run opened)"
+				signature={data.createSig}
+				text={data.boardPreimage}
+			/>
+
+			{mine ? (
+				<Row
+					hash={mine.commitment}
+					label="Your sealed squad"
+					signature={mine.sealSig}
+					text={mine.squadPreimage}
+				/>
+			) : null}
+
+			<Row
+				hash={data.resultHash}
+				label="Result hash (recorded at settlement)"
+				signature={data.settleSig}
+				text={data.resultPreimage}
+			/>
+
+			{data.entries.some(({ isMe, salt }) => !isMe && salt) ? (
+				<details className="px-3 py-2">
+					<summary className="text-dim cursor-pointer text-xs">
+						Everyone's sealed squads, revealed after the bell
+					</summary>
+					<ul className="mt-1">
+						{data.entries
+							.filter(({ isMe }) => !isMe)
+							.map((entry) => (
+								<li className="py-1 text-[11px]" key={entry.wallet}>
+									<span className="font-semibold">{entry.name}</span>{" "}
+									<span className="font-mono">
+										{entry.commitment ? short(entry.commitment) : "—"}
+									</span>{" "}
+									{entry.squadPreimage && entry.commitment ? (
+										<HashCheck
+											hash={entry.commitment}
+											text={entry.squadPreimage}
+										/>
+									) : null}{" "}
+									{entry.sealSig ? <TxLink signature={entry.sealSig} /> : null}
+									{entry.prizeLamports ? (
+										<span className="text-accent">
+											{" "}
+											won {solLabel(entry.prizeLamports)} SOL
+										</span>
+									) : null}
+								</li>
+							))}
+					</ul>
+				</details>
+			) : null}
+		</section>
+	);
+};

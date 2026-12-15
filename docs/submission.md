@@ -84,7 +84,7 @@ The on-chain megafilter endpoint made themed boards possible: each theme is one 
 
 **Before recording**
 
-- Record on the **live app**, never on localhost, and never with `MARKET_DATA_SOURCE=simulated`. If a "Simulated prices" banner is visible anywhere, stop: that recording cannot be submitted.
+- Record on the **live app** if it is up. If it is not, recording the app running on your own computer is acceptable, as long as it uses real CoinGecko data (`MARKET_DATA_SOURCE=coingecko`). Never record with `MARKET_DATA_SOURCE=simulated`: if a "Simulated prices" banner is visible anywhere, stop, because that recording cannot be submitted.
 - Browser at 1440 px wide or more, zoom 110 to 125%, bookmarks bar hidden, one tab, no other accounts or wallets with real names visible.
 - Have a wallet ready that is already signed in once, so the sign-in pop-up is quick.
 - Start recording about 3 to 5 minutes before a half hour (:25 or :55), so a Lobby bell rings during the take. Check the theme list on the Runs page and pick a slot with a theme that is easy to explain (Hot Hands, Comeback or Pump Grads).
@@ -179,7 +179,7 @@ Go through this on the day, top to bottom. Each line names who checks it.
 **Video**
 
 - [ ] 3:00 or shorter.
-- [ ] Recorded on the live app with real data; no simulated banner; attribution visible in at least one shot.
+- [ ] Recorded on the live app (or locally) with real CoinGecko data; no simulated banner; attribution visible in at least one shot.
 - [ ] Does not mention prizes or payouts; bots are called house bots.
 - [ ] Public or unlisted, plays in a private window.
 

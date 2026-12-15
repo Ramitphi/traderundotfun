@@ -1,5 +1,7 @@
 import {
+	createDuelInputSchema,
 	joinRunInputSchema,
+	leaderboardInputSchema,
 	runMoveInputSchema,
 	runSwapInputSchema,
 } from "@coinclash/packages";
@@ -10,12 +12,23 @@ import {
 	publicProcedure,
 } from "~/server/api/trpc";
 import {
+	FaucetError,
+	latestBlockhash,
+	topUpDevnetSol,
+} from "~/server/onchain/faucet";
+import { getHouse } from "~/server/onchain/house";
+import { hasOnchainEntry } from "~/server/onchain/runs";
+import { getLeaderboard } from "../services/leaderboard.service";
+import {
 	createDuel,
 	createPractice,
 	getRunBoard,
+	getRunPool,
 	getRunState,
+	getRunVerify,
 	joinRun,
 	listRuns,
+	onchainAvailable,
 	playPractice,
 	RunError,
 	swapPick,
@@ -72,6 +85,12 @@ export const runRouter = createTRPCRouter({
 		guard(async () => listRuns(await viewerId(ctx.user?.user_id))),
 	),
 
+	leaderboard: publicProcedure
+		.input(leaderboardInputSchema)
+		.query(async ({ ctx, input }) =>
+			getLeaderboard(input.period, await viewerId(ctx.user?.user_id)),
+		),
+
 	board: publicProcedure
 		.input(runIdSchema)
 		.query(({ input }) => guard(() => getRunBoard(input.runId))),
@@ -90,7 +109,7 @@ export const runRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const user = await requireUser(ctx.user.user_id);
 
-			return guard(() => joinRun(user, input.runId, input.picks));
+			return guard(() => joinRun(user, input.runId, input.picks, input.seal));
 		}),
 
 	takeProfit: protectedProcedure
@@ -111,11 +130,91 @@ export const runRouter = createTRPCRouter({
 			);
 		}),
 
-	createDuel: protectedProcedure.mutation(async ({ ctx }) => {
+	createDuel: protectedProcedure
+		.input(createDuelInputSchema)
+		.mutation(async ({ ctx, input }) => {
+			const user = await requireUser(ctx.user.user_id);
+
+			const stakeLamports = BigInt(
+				Math.round(Number(input?.stakeSol ?? "0") * 1_000_000_000),
+			);
+
+			return guard(() => createDuel(user, stakeLamports));
+		}),
+
+	/** Whether Solana features (sealing, staked Duels) are switched on. */
+	onchain: publicProcedure.query(async () => ({
+		available: await onchainAvailable(),
+	})),
+
+	/** A recent blockhash from the same network the program lives on. */
+	blockhash: protectedProcedure.query(() =>
+		guard(async () => {
+			try {
+				return await latestBlockhash();
+			} catch (error) {
+				if (error instanceof FaucetError) {
+					throw new RunError(error.message, "UNAVAILABLE");
+				}
+				throw error;
+			}
+		}),
+	),
+
+	/**
+	 * Whether the signed-in wallet already has an Entry on chain, so a retry
+	 * after a failed save updates the squad instead of paying again.
+	 */
+	myOnchainEntry: protectedProcedure
+		.input(runIdSchema)
+		.query(async ({ ctx, input }) => {
+			const user = await requireUser(ctx.user.user_id);
+
+			return {
+				exists: await hasOnchainEntry(input.runId, user.walletAddress),
+			};
+		}),
+
+	/** The signed-in player's devnet SOL balance, in lamports. */
+	devnetBalance: protectedProcedure.query(async ({ ctx }) => {
+		const user = await requireUser(ctx.user.user_id);
+		const house = await getHouse();
+
+		if (!house) return null;
+
+		const { value } = await house.rpc
+			.getBalance(user.walletAddress as never, { commitment: "confirmed" })
+			.send();
+
+		return { lamports: value.toString() };
+	}),
+
+	/** Sends a little free devnet SOL from the house to a new player's wallet. */
+	topUp: protectedProcedure.mutation(async ({ ctx }) => {
 		const user = await requireUser(ctx.user.user_id);
 
-		return guard(() => createDuel(user));
+		try {
+			return await topUpDevnetSol(user.walletAddress);
+		} catch (error) {
+			if (error instanceof FaucetError) {
+				throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+			}
+			throw error;
+		}
 	}),
+
+	/** A paid Run's pool and the 80% that goes to the winners, from Solana. */
+	pool: publicProcedure
+		.input(runIdSchema)
+		.query(({ input }) => guard(() => getRunPool(input.runId))),
+
+	verify: publicProcedure
+		.input(runIdSchema)
+		.query(({ ctx, input }) =>
+			guard(async () =>
+				getRunVerify(input.runId, await viewerId(ctx.user?.user_id)),
+			),
+		),
 
 	createPractice: publicProcedure.mutation(() => guard(() => createPractice())),
 

@@ -134,6 +134,7 @@ export const Navbar = () => {
 	});
 
 	const onRuns = pathname.startsWith("/runs");
+	const onLeaderboard = pathname.startsWith("/leaderboard");
 
 	return (
 		<header className="border-line bg-panel sticky top-0 z-50 border-b">
@@ -145,7 +146,7 @@ export const Navbar = () => {
 					trade<span className="text-accent">.run</span>
 				</Link>
 
-				<div className="flex h-full">
+				<div className="flex h-full min-w-0 [scrollbar-width:none] overflow-x-auto">
 					<Link
 						className={`${TAB} ${onRuns ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"}`}
 						href="/runs"
@@ -161,6 +162,13 @@ export const Navbar = () => {
 					>
 						{practice.isPending ? "Starting…" : "Time Machine"}
 					</button>
+
+					<Link
+						className={`${TAB} ${onLeaderboard ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"}`}
+						href="/leaderboard"
+					>
+						Leaderboard
+					</Link>
 
 					<Link
 						className={`${TAB} text-dim hover:text-ink hidden border-transparent sm:flex`}
