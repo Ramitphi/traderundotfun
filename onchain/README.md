@@ -95,6 +95,7 @@ The program id is fixed in `declare_id!` in `lib.rs`; a new program keypair mean
 
 - Admin (house, signs Run creation and settlement): `9F3YgyPhkGfVd5FY93j9X56mAC3op4qJP5igNSZcSsaK`
 - Treasury (receives 20%): `9Bk5xPVeVoKpVtJhCswwZ1BKKbUkFa9UfSXtgSEt1xub`
+- Program upgraded on 15 December 2026 (tx `43fXSHVA761ZazpKqQrW5xUPsdvuhwfEn8er9bJPU86HDW423tHFL2eetK2usoWgfA2nYYM8YAPSfBZ3oUyzzWHV`) so a paid Run with one payer can settle by paying back exactly the 80% (for Sprints). Same address, same accounts.
 - Upgrade authority: the deployer `G1sFLcLxFAz1NtbmbS6eziwWQDYPwct9XNEvkDeYei17`, held in the build session until the owner asks to move it to their wallet.
 
 Verified on devnet with real transactions before the admin was handed over (`src/onchain/devnet-live.e2e.ts`, real CoinGecko prices, through the game server): three players paid and sealed a paid Lobby with the browser's exact transaction; after the bell the Run was scored, settled on chain, the treasury received exactly 20% and the winners 50/30/20 of the 80% automatically; board, result and every revealed squad matched their hashes; a one-player paid Lobby was cancelled at the bell and the fee refunded.
