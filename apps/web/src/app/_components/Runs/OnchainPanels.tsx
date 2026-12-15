@@ -224,10 +224,13 @@ export const EntryFeeBox = ({
 	onchain,
 	joined,
 	players,
+	sprint = false,
 }: {
 	onchain: TOnchainBoard | null;
 	joined: boolean;
 	players: number;
+	/** A Sprint has house squads, no minimum and no cancellation. */
+	sprint?: boolean;
 }) => {
 	if (!onchain?.staked) {
 		return (
@@ -260,17 +263,20 @@ export const EntryFeeBox = ({
 
 			<p className="text-dim mt-2">
 				Devnet SOL is test money with no real value. Fees are held by the
-				trade.run program on Solana; winners get 80% (all of it with two
-				players, otherwise 50/30/20 to the top three) and 20% goes to the house.
+				trade.run program on Solana; {sprint ? "the paying players" : "winners"}{" "}
+				get 80% (all of it with two players, otherwise 50/30/20 to the top
+				three) and 20% goes to the house.
 				{joined
 					? " You can change your squad until the bell at no extra fee."
 					: ""}
 			</p>
 
 			<p className="text-warn mt-2">
-				{players < 2
-					? `${players === 0 ? "Nobody has" : "1 player has"} paid so far. If fewer than 2 players have paid by the bell, the Run is cancelled and every fee comes back automatically.`
-					: `${players} players have paid. No house bots in a paid Run.`}
+				{sprint
+					? `${players === 0 ? "Nobody has" : players === 1 ? "1 player has" : `${players} players have`} paid so far. House squads fill the room and compete for rank, but they are never paid. No minimum: if you are the only payer, the whole 80% comes back to you.`
+					: players < 2
+						? `${players === 0 ? "Nobody has" : "1 player has"} paid so far. If fewer than 2 players have paid by the bell, the Run is cancelled and every fee comes back automatically.`
+						: `${players} players have paid. No house bots in a paid Run.`}
 			</p>
 		</div>
 	);
@@ -547,3 +553,160 @@ export const VerifyPanel = ({ runId }: { runId: string }) => {
 		</section>
 	);
 };
+
+type TTimelineStep = {
+	label: string;
+	detail: string;
+	done: boolean;
+	links?: { label: string; signature: string | null | undefined }[];
+};
+
+/**
+ * A Sprint's whole on-chain life, lighting up step by step, so a player can
+ * watch each Solana transaction happen and open it in the explorer.
+ */
+export const SprintTimeline = ({
+	runId,
+	startsAt,
+	endsAt,
+	status,
+	myOnchain,
+}: {
+	runId: string;
+	startsAt: Date | null;
+	endsAt: Date | null;
+	status: TRunState["status"];
+	myOnchain: TRunState["myOnchain"];
+}) => {
+	const verify = api.run.verify.useQuery(
+		{ runId },
+		{ refetchInterval: 10_000 },
+	);
+	const data = verify.data;
+
+	if (!data) return null;
+
+	const mine = data.entries.find(({ isMe }) => isMe);
+	const now = Date.now();
+	const bellRang =
+		status !== "DRAFTING" || (startsAt !== null && now >= startsAt.getTime());
+	const ended = endsAt !== null && now >= endsAt.getTime();
+	const paidOut = Boolean(mine?.payoutSig);
+	const won = mine?.prizeLamports && mine.prizeLamports !== "0";
+
+	const steps: TTimelineStep[] = [
+		{
+			label: "Run opened on Solana",
+			detail:
+				"The house recorded this Sprint and a fingerprint of its 25-token board, so the board cannot change.",
+			done: Boolean(data.createSig),
+			links: [{ label: "Open", signature: data.createSig }],
+		},
+		{
+			label: "Your squad locked and fee paid",
+			detail: data.staked
+				? `Your wallet paid ${solLabel(data.entryFeeLamports)} devnet SOL into the program and sealed a fingerprint of your squad. Nobody can see or change it before the bell.`
+				: "Your wallet sealed a fingerprint of your squad. Nobody can see or change it before the bell.",
+			done: Boolean(mine?.sealSig || myOnchain?.sealSig),
+			links: [
+				{ label: "Seal", signature: mine?.sealSig ?? myOnchain?.sealSig },
+			],
+		},
+		{
+			label: "Bell: squads frozen",
+			detail:
+				"After the bell the program refuses any new entry or squad change. Squads are revealed so anyone can check them against their seals.",
+			done: bellRang,
+		},
+		{
+			label: "Result recorded",
+			detail:
+				"Scores come from CoinGecko prices, off-chain. The house recorded a fingerprint of the final ranking and each prize, and the program paid 20% of the pool to the treasury.",
+			done: Boolean(data.settleSig),
+			links: [{ label: "Result", signature: data.settleSig }],
+		},
+		{
+			label: won ? "Prize paid to you" : "Payouts",
+			detail: won
+				? `The program sent ${solLabel(mine?.prizeLamports ?? 0)} devnet SOL to your wallet. You did not need to sign anything.`
+				: "Prizes go only to paying players, ranked among themselves. House squads are never paid.",
+			done: won ? paidOut : Boolean(data.settleSig),
+			links: won ? [{ label: "Payout", signature: mine?.payoutSig }] : [],
+		},
+	];
+
+	const current = steps.findIndex(({ done }) => !done);
+
+	return (
+		<section className="desk-panel mb-3">
+			<h2 className="desk-head">
+				<span>On-chain timeline</span>
+				<span>Solana devnet · test SOL</span>
+			</h2>
+
+			<ol className="grid gap-px md:grid-cols-5">
+				{steps.map((step, index) => (
+					<li
+						className={`border-line border-b px-3 py-2.5 md:border-r md:border-b-0 ${
+							step.done
+								? "bg-accent/5"
+								: index === current
+									? "bg-warn/5"
+									: "opacity-60"
+						}`}
+						key={step.label}
+					>
+						<p
+							className={`font-mono text-[10px] font-semibold tracking-widest uppercase ${
+								step.done
+									? "text-accent"
+									: index === current
+										? "text-warn"
+										: "text-mute"
+							}`}
+						>
+							{step.done ? "✓" : index === current ? "…" : "○"} {index + 1}.{" "}
+							{step.label}
+						</p>
+						<p className="text-dim mt-1 text-[11px] leading-snug">
+							{step.detail}
+						</p>
+						{step.done
+							? step.links
+									?.filter(({ signature }) => signature)
+									.map(({ label, signature }) => (
+										<p className="mt-1 text-[11px]" key={label}>
+											<TxLink label={label} signature={signature ?? ""} />
+										</p>
+									))
+							: null}
+						{index === 2 && !step.done && startsAt ? (
+							<p className="text-mute mt-1 font-mono text-[10px]">
+								at {startsAt.toISOString().slice(11, 16)} UTC
+							</p>
+						) : null}
+						{index === 3 && !step.done && bellRang && !ended ? (
+							<p className="text-mute mt-1 font-mono text-[10px]">
+								after the Sprint ends
+							</p>
+						) : null}
+					</li>
+				))}
+			</ol>
+		</section>
+	);
+};
+
+/** Above a Sprint's leaderboard: who the house squads are, and that they are not paid. */
+export const HouseSquadsBanner = ({ paid }: { paid: boolean }) => (
+	<p className="desk-panel text-dim mb-3 px-3 py-2 text-xs">
+		<span className="text-ink font-semibold">
+			House squads are labelled BOT.
+		</span>{" "}
+		They fill empty seats so the leaderboard moves; in a busy Sprint these seats
+		are real players.
+		{paid
+			? " House squads are never paid: the prize pool goes only to players who paid in."
+			: ""}
+	</p>
+);

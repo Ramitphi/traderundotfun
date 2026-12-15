@@ -122,11 +122,19 @@ export const splitPrizes = <T>(
 	pool: bigint,
 	feeBps: number,
 	ranked: readonly T[],
+	/** A Sprint never cancels: a lone payer gets the whole 80% back. */
+	{ soloTakesAll = false }: { soloTakesAll?: boolean } = {},
 ): { player: T; lamports: bigint }[] => {
-	if (ranked.length < 2 || pool <= 0n) return [];
+	if (pool <= 0n || ranked.length === 0) return [];
 
 	const fee = (pool * BigInt(feeBps)) / 10_000n;
 	const prizePool = pool - fee;
+
+	if (ranked.length === 1) {
+		return soloTakesAll
+			? [{ player: ranked[0] as T, lamports: prizePool }]
+			: [];
+	}
 
 	const shares = ranked.length === 2 ? [100n] : [50n, 30n, 20n];
 

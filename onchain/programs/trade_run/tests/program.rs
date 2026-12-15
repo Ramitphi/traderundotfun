@@ -817,13 +817,56 @@ fn settle_rejects_an_account_that_is_not_an_entry() {
 }
 
 #[test]
-fn a_staked_run_with_one_player_cannot_be_settled() {
+fn a_staked_run_with_one_player_must_pay_back_the_whole_prize_share() {
     let mut env = Env::new();
-    env.create_run(RUN, FEE, 2);
+    env.create_run(RUN, FEE, 10);
     let player = env.player();
     env.join(RUN, &player, [3; 32]).unwrap();
     env.set_time(NOW + 1_200);
+
+    let share = FEE * 80 / 100;
+
+    // Keeping the pool, or paying less than the 80%, is refused.
     assert_eq!(env.settle(RUN, &[]), Err(custom(TradeRunError::NotEnoughPlayers)));
+    assert_eq!(
+        env.settle(RUN, &[(&player, share - 1)]),
+        Err(custom(TradeRunError::NotEnoughPlayers))
+    );
+    assert_eq!(
+        env.settle(RUN, &[(&player, share + 1)]),
+        Err(custom(TradeRunError::PrizesExceedPool))
+    );
+
+    // Exactly the 80% back to the one player: settles, 20% to the treasury.
+    env.settle(RUN, &[(&player, share)]).unwrap();
+    assert_eq!(env.balance(&env.treasury.clone()), FEE - share);
+    let before = env.balance(&player.pubkey());
+    let admin = env.admin.insecure_clone();
+    env.claim(RUN, &admin, &player.pubkey()).unwrap();
+    assert_eq!(env.balance(&player.pubkey()) - before, share);
+}
+
+#[test]
+fn a_staked_run_nobody_paid_into_settles_with_no_prizes() {
+    let mut env = Env::new();
+    env.create_run(RUN, FEE, 10);
+    env.set_time(NOW + 1_200);
+    env.settle(RUN, &[]).unwrap();
+    assert_eq!(env.run(&RUN).status, RunStatus::Settled);
+    assert_eq!(env.balance(&env.treasury.clone()), 0);
+}
+
+#[test]
+fn a_staked_run_with_one_player_can_still_be_cancelled_and_refunded() {
+    let mut env = Env::new();
+    env.create_run(RUN, FEE, 10);
+    let player = env.player();
+    env.join(RUN, &player, [3; 32]).unwrap();
+    let admin = env.admin.insecure_clone();
+    env.cancel(RUN, &admin).unwrap();
+    let before = env.balance(&player.pubkey());
+    env.refund(RUN, &admin, &player.pubkey()).unwrap();
+    assert!(env.balance(&player.pubkey()) - before > FEE);
 }
 
 #[test]

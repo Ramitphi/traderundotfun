@@ -249,9 +249,8 @@ const createRun = async ({
 		},
 	});
 
-	// The Time Machine replays the past and a Sprint is a free quick game:
-	// both stay off-chain.
-	if (format !== "PRACTICE" && format !== "SPRINT") {
+	// The Time Machine replays the past and stays off-chain.
+	if (format !== "PRACTICE") {
 		await anchorOnchain(run.id, entryFeeLamports > 0n, ifStakeFails);
 	}
 
@@ -647,8 +646,9 @@ const ensureBots = async (run: TLoadedRun) => {
 
 	if (claimed.count === 0) return false;
 
-	// House bots never play for money.
-	if (run.entryFeeLamports > 0n) return false;
+	// House bots never play for money. A paid Sprint still fills the room so the
+	// leaderboard moves, but its bots hold no on-chain entry and win nothing.
+	if (run.entryFeeLamports > 0n && run.format !== "SPRINT") return false;
 
 	const missing = RUN_FORMAT_CONFIG[run.format].minSquads - run.entries.length;
 
@@ -817,6 +817,7 @@ const needsOnchainSync = (run: TLoadedRun, now: number) => {
 		case "OPEN":
 			return (
 				(run.entryFeeLamports > 0n &&
+					run.format !== "SPRINT" &&
 					onchainPlayers < 2 &&
 					now >= run.startsAt.getTime()) ||
 				(run.settledAt !== null && now >= run.endsAt.getTime())
@@ -1282,6 +1283,9 @@ export const createDuel = async (user: TDbUser, stakeLamports = 0n) => {
  * sent there instead, so players share a room and boards are not built on
  * every click. House squads fill the room at the bell.
  */
+/** A Sprint's entry fee: 0.01 devnet SOL, small enough for one free top-up. */
+export const SPRINT_ENTRY_FEE_LAMPORTS = 10_000_000n;
+
 export const startSprint = async () => {
 	const now = Date.now();
 
@@ -1299,8 +1303,14 @@ export const startSprint = async () => {
 	const bell =
 		Math.ceil((now + SPRINT_DRAFT_MINUTES * MINUTE_MS) / MINUTE_MS) * MINUTE_MS;
 
+	// With on-chain Runs on, a Sprint is paid (a small fixed fee); without
+	// them, or if Solana cannot be reached, it opens free, as before.
+	const paid = (await onchainInfo()) !== null;
+
 	const run = await createRun({
 		format: "SPRINT",
+		entryFeeLamports: paid ? SPRINT_ENTRY_FEE_LAMPORTS : 0n,
+		ifStakeFails: "free",
 		// The theme of the Lobby slot playing now, so a Sprint feels like it.
 		theme: lobbyThemeAt(now),
 		name: (theme) => `${RUN_THEME_CONFIG[theme].label} Sprint`,

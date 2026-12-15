@@ -7,7 +7,12 @@ import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import DraftView from "./DraftView";
 import LiveView from "./LiveView";
-import { PayoutBanner, VerifyPanel } from "./OnchainPanels";
+import {
+	HouseSquadsBanner,
+	PayoutBanner,
+	SprintTimeline,
+	VerifyPanel,
+} from "./OnchainPanels";
 import { THEME_STYLES, ThemeFacts, ThemeTile } from "./runThemes";
 import { clock, SimulatedBanner, Stat } from "./runUi";
 
@@ -160,6 +165,20 @@ const RunView = ({ runId }: { runId: string }) => {
 				myOnchain={state.data.myOnchain}
 				onchain={board.data.onchain}
 			/>
+
+			{board.data.format === "SPRINT" && board.data.onchain ? (
+				<SprintTimeline
+					endsAt={board.data.endsAt}
+					myOnchain={state.data.myOnchain}
+					runId={runId}
+					startsAt={board.data.startsAt}
+					status={state.data.status}
+				/>
+			) : null}
+
+			{board.data.format === "SPRINT" && !drafting ? (
+				<HouseSquadsBanner paid={board.data.onchain?.staked ?? false} />
+			) : null}
 
 			{drafting || !state.data.live ? (
 				<DraftView

@@ -223,11 +223,6 @@ pub mod trade_run {
 
         require!(run.status == RunStatus::Open, TradeRunError::RunNotOpen);
         require!(now >= run.ends_at, TradeRunError::RunNotOver);
-        // A staked Run nobody else joined is cancelled and refunded, not settled.
-        require!(
-            run.entry_fee == 0 || run.player_count >= 2,
-            TradeRunError::NotEnoughPlayers
-        );
         require!(
             prizes.len() == ctx.remaining_accounts.len(),
             TradeRunError::PrizeAccountsMismatch
@@ -270,6 +265,14 @@ pub mod trade_run {
             .ok_or(TradeRunError::MathOverflow)?;
 
         require!(prizes_total <= max_prizes, TradeRunError::PrizesExceedPool);
+
+        // With fewer than two paying players there is nobody to beat, so a
+        // staked Run is either cancelled and refunded, or settled by paying the
+        // whole prize share back to its players: the house can never keep more
+        // than its fee from a Run nobody else paid into.
+        if run.entry_fee > 0 && run.player_count < 2 {
+            require!(prizes_total == max_prizes, TradeRunError::NotEnoughPlayers);
+        }
 
         // Whatever is not a prize goes to the treasury: the fee, plus rounding dust.
         let treasury_amount = run
@@ -695,7 +698,7 @@ pub enum TradeRunError {
     RunFull,
     #[msg("This Run has not ended yet")]
     RunNotOver,
-    #[msg("A staked Run needs at least two players; cancel it instead")]
+    #[msg("With fewer than two players, a staked Run must pay its whole prize share or be cancelled")]
     NotEnoughPlayers,
     #[msg("One Entry account is needed per prize")]
     PrizeAccountsMismatch,
