@@ -7,6 +7,7 @@ import {
 	validateSquad,
 } from "@coinclash/packages";
 import { useEffect, useMemo, useState } from "react";
+import CoinGeckoCredit from "~/app/_components/CoinGeckoCredit";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { sealErrorMessage, useSealSquad } from "~/app/_hooks/useSealSquad";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
@@ -248,7 +249,8 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 					checks.
 					{isPractice
 						? " These are today's numbers; the hour you will replay is a mystery hour from the last two days."
-						: ""}
+						: ""}{" "}
+					<CoinGeckoCredit prefix="On-chain data powered by" />.
 				</p>
 
 				<div className="overflow-x-auto">

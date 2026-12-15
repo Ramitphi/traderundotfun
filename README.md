@@ -1,6 +1,8 @@
-# trade.run — Runs
+# traderun.fun — Runs
 
 **A fantasy league for long-tail Solana tokens, scored minute by minute on CoinGecko API data.**
+
+**Live app: <https://traderun.fun>**
 
 Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room over the next 30 minutes. The Time Machine and a free Lobby every half hour are played for points. Paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
 
@@ -12,7 +14,7 @@ Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the Coin
 | **Live: leaderboard, squad and match centre** | **Result: the replayed hour is revealed** |
 | ![Live Run with leaderboard, squad scores and match-centre feed](docs/screenshots/live.png) | ![Final result of a Time Machine replay](docs/screenshots/result.png) |
 
-Screenshots are of the real app on live CoinGecko data (a Time Machine game against house bots).
+Screenshots are of the real app on live CoinGecko data, taken on 15 December: a Time Machine game against house bots. They were taken without the on-chain settings, so the Runs page shows only the free Lobbies; on the live site a paid Lobby appears next to each free one.
 
 ## How to play
 
@@ -33,7 +35,7 @@ Two guard rails keep one freak candle from deciding a Run: a token's gain counts
 | **Time Machine** | A past hour, replayed in 60 seconds | 1 minute | No, and free | The fastest way to try the game. Replays a hidden hour from the last two days. |
 | **Lobby** | 30 minutes | 1 minute | Yes | The main game. Every half hour two Lobbies open on the same themed board: a **free** one (points only, house bots fill the room) and a **paid** one (about $5 in devnet SOL, no bots). |
 | **Daily** | 24 hours | 5 minutes | Yes | One board for everyone. Bell at 14:30 UTC. Paid: about $5 in devnet SOL. |
-| **Sprint** | 10 minutes, bell 2 minutes after you start it | 1 minute | Yes, and free | For when you don't want to wait for the next Lobby bell. Anyone can start one; while one is still open for drafting, everyone who clicks joins the same room. House bots fill the seats. |
+| **Sprint** | 10 minutes, bell about 2 minutes after you start it | 1 minute | Yes | For when you don't want to wait for the next Lobby bell. Anyone can start one; while one is still open for drafting, everyone who clicks joins the same room. Entry is **0.01 devnet SOL**. House bots fill the room and rank, but are never paid: the 80% goes only to paying players (a lone payer gets 80% of their own fee back). Sprints are never cancelled. If Solana can't be reached, a Sprint opens free. |
 | **Duel** | 15 minutes | 1 minute | Yes | 1v1. Create one and send the link to a friend. The creator chooses free, 0.05 or 0.1 devnet SOL. |
 
 ### Board themes
@@ -59,7 +61,7 @@ How the data is used after it arrives, in [`packages/runs/board.ts`](packages/ru
 
 Responses are cached on the server (board inputs for 5 minutes, candles per pool per tick), so a live Run asks CoinGecko once per pool per minute however many people are watching.
 
-**Attribution:** "Data by CoinGecko API", linking to CoinGecko, is in the footer of every page.
+**Attribution:** "Powered by CoinGecko API", linking to CoinGecko, is in the footer of every page and next to the draft board and the live Board performance panel, worded as CoinGecko's attribution guide asks. Full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
 
 ## How Solana is used
 
@@ -70,6 +72,7 @@ Responses are cached on the server (board inputs for 5 minutes, candles per pool
   - **Squads are sealed before the bell.** On a paid Run, locking in a squad is a transaction from the player's wallet that pays the entry fee and stores a hash of their picks, roles and a secret salt. On a free Run the same seal is an optional extra step. After the bell the picks are revealed, and the Run's "Verify on Solana" panel re-checks the hash in the browser.
   - **Entry fees are held by the program**, in the Run's own account.
   - **The payout is enforced on-chain.** Winners get at most 80% of the pool (all of it with two players, otherwise 50/30/20 to the top three) and the rest goes to the treasury; the program refuses any other split. Prizes and refunds can only go to the wallet that joined, and the house sends them automatically, so a winner signs nothing.
+  - **Nobody has to wait on the page.** A background job on the server settles each paid Run after it ends and sends prizes and refunds. A **Claim** button on the result also lets a player trigger their own payout straight away; the house signs and pays the network fee, so the player signs nothing and needs no SOL, and the program refuses a second payment.
   - **Refunds.** A paid Run with fewer than two players at the bell is cancelled and every fee returned. If the house never settles a Run, anyone can cancel it a day after it ends and every player gets their fee back.
   - **Results are tamper-evident.** The house records a hash of the final result on-chain.
 - **Free devnet SOL.** A player whose wallet is low can get 0.25 devnet SOL from the house wallet with one click, so nobody needs to find a faucet first. The Run page offers it before asking to pay.
@@ -79,7 +82,7 @@ Responses are cached on the server (board inputs for 5 minutes, candles per pool
 
 ## Honest notes
 
-- **House bots.** Empty seats are filled with house squads so a Run always has opponents (a Lobby is topped up to 6 squads, a Time Machine replay has 9). They pick five random tokens that fit the budget, with a random Captain and Short, and are labelled **BOT** on the leaderboard. They are not real players, and they never join a paid Run.
+- **House bots.** Empty seats are filled with house squads so a Run always has opponents (a Lobby is topped up to 6 squads, a Time Machine replay has 9). They pick five random tokens that fit the budget, with a random Captain and Short, and are labelled **BOT** on the leaderboard. They are not real players. They never join a paid Lobby, the Daily or a Duel; in a paid Sprint they fill the room and rank, but they hold no on-chain entry and are never paid.
 - **Simulated mode.** Setting `MARKET_DATA_SOURCE=simulated` plays Runs on made-up prices so the app can be developed without an API key. Those Runs show a "Simulated prices" banner. The deployed app and the demo video use `MARKET_DATA_SOURCE=coingecko`, which is also the default.
 - **Not built:** a mainnet deployment or any real-money play, trustless scoring (see above), and a mobile app.
 - **What was tested where.** The full paid flow (three players pay and seal a paid Lobby, the Run is settled on-chain with 20% to the treasury and 50/30/20 of the rest to the winners, and a one-player paid Lobby is cancelled and refunded) was run on devnet with real transactions through the game server; see [`onchain/README.md`](onchain/README.md). The wallet pop-ups themselves are exercised by hand in a browser.
@@ -168,4 +171,4 @@ Stack: Next.js 15, tRPC, Prisma and Postgres, Tailwind, Privy, Bun.
 
 ---
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Powered by [CoinGecko API](https://www.coingecko.com/en/api?utm_source=traderun.fun&utm_medium=referral).

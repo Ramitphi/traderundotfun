@@ -142,6 +142,7 @@ export const Navbar = () => {
 	const onTimeMachine = runId !== undefined && openRun?.format === "PRACTICE";
 	const onRuns = pathname.startsWith("/runs") && !onTimeMachine;
 	const onLeaderboard = pathname.startsWith("/leaderboard");
+	const onHowItWorks = pathname.startsWith("/how-it-works");
 
 	return (
 		<header className="border-line bg-panel sticky top-0 z-50 border-b">
@@ -178,8 +179,8 @@ export const Navbar = () => {
 					</Link>
 
 					<Link
-						className={`${TAB} text-dim hover:text-ink hidden border-transparent sm:flex`}
-						href="/runs#how-it-works"
+						className={`${TAB} ${onHowItWorks ? "border-accent text-accent" : "text-dim hover:text-ink border-transparent"} whitespace-nowrap`}
+						href="/how-it-works"
 					>
 						How it works
 					</Link>

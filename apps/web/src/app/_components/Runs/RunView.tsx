@@ -47,7 +47,19 @@ const RunView = ({ runId }: { runId: string }) => {
 				const data = query.data;
 
 				if (!data) return 10_000;
-				if (data.status === "DRAFTING") return 10_000;
+
+				if (data.status === "DRAFTING") {
+					// Ask again right at the bell instead of up to 10 s after it, so
+					// the live scores show as soon as the Run starts.
+					const startsAt = board.data?.startsAt?.getTime();
+					if (!startsAt || board.data?.format === "PRACTICE") return 10_000;
+
+					const serverOffset = data.serverNow - query.dataUpdatedAt;
+					const untilBell = startsAt - (Date.now() + serverOffset);
+
+					if (untilBell <= 0) return 2_000;
+					return Math.min(10_000, untilBell + 300);
+				}
 				if (data.live?.settled) return false;
 
 				return 15_000;
