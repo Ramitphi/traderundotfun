@@ -61,7 +61,7 @@ How the data is used after it arrives, in [`packages/runs/board.ts`](packages/ru
 
 Responses are cached on the server (board inputs for 5 minutes, candles per pool per tick), so a live Run asks CoinGecko once per pool per minute however many people are watching.
 
-**Attribution:** "Data by CoinGecko API", linking to CoinGecko, is in the footer of every page.
+**Attribution:** "Powered by CoinGecko API", linking to CoinGecko, is in the footer of every page and next to the draft board and the live Board performance panel, worded as CoinGecko's attribution guide asks. Full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
 
 ## How Solana is used
 
@@ -171,4 +171,4 @@ Stack: Next.js 15, tRPC, Prisma and Postgres, Tailwind, Privy, Bun.
 
 ---
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Powered by [CoinGecko API](https://www.coingecko.com/en/api?utm_source=traderun.fun&utm_medium=referral).
