@@ -321,6 +321,17 @@ const LiveView = ({ board, live, status, claim }: Props) => {
 						</Stat>
 					) : null}
 
+					{showNextScores && live.tick === 0 ? (
+						<p className="border-line bg-accent/5 text-dim w-full border-t px-4 py-2.5 text-xs leading-relaxed">
+							<span className="text-accent font-semibold">
+								The bell just rang.
+							</span>{" "}
+							Every token starts at 0% because points count from its price at
+							the bell. The first minute&apos;s moves land when the countdown
+							above reaches zero, then the scores update every minute.
+						</p>
+					) : null}
+
 					{isPractice ? (
 						<div className="border-line ml-auto flex items-center border-l px-3">
 							<button
