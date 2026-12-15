@@ -365,8 +365,9 @@ export const PayoutBanner = ({
 	if (myOnchain.status === "CANCELLED") {
 		return (
 			<p className="desk-panel border-warn/50 text-warn mb-3 px-3 py-2 text-xs">
-				Fewer than 2 players paid before the bell, so this Run was cancelled on
-				Solana and every entry fee was returned.{" "}
+				{myOnchain.cancelReason === "MISSING_SQUAD"
+					? "A player paid on Solana but their squad never reached the game, so the Run could not be ranked fairly. It was cancelled on Solana and every entry fee was returned."
+					: "Fewer than 2 players paid before the bell, so this Run was cancelled on Solana and every entry fee was returned."}{" "}
 				{myOnchain.joined ? (
 					myOnchain.payoutSig ? (
 						<>

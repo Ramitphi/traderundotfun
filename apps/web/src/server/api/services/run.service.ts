@@ -1008,6 +1008,15 @@ export const getRunState = async (runId: string, viewer: IRunViewer) => {
 				sealSig: mineEntry?.sealSig ?? null,
 				prizeLamports: mineEntry?.prizeLamports?.toString() ?? null,
 				payoutSig: mineEntry?.payoutSig ?? null,
+				/** Why a cancelled Run was cancelled, for the banner. */
+				cancelReason:
+					run.onchainStatus !== "CANCELLED"
+						? null
+						: run.format !== "SPRINT" &&
+								run.entries.filter(({ onchainEntry }) => onchainEntry).length <
+									2
+							? ("FEW_PLAYERS" as const)
+							: ("MISSING_SQUAD" as const),
 			}
 		: null;
 
