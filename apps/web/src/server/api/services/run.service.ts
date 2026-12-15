@@ -497,7 +497,13 @@ const SWEEP_EVERY_MS = 20_000;
 const SWEEP_BATCH = 3;
 const SWEEP_RUN_TIMEOUT_MS = 12_000;
 
-const globalForSweep = globalThis as unknown as { lastOnchainSweep?: number };
+const globalForSweep = globalThis as unknown as {
+	lastOnchainSweep?: number;
+	/** When each Run was last swept here, so one stuck Run cannot starve the rest. */
+	sweptAt?: Map<string, number>;
+};
+
+const SWEEP_SAME_RUN_AFTER_MS = 2 * MINUTE_MS;
 
 /**
  * Moves paid Runs forward on Solana without waiting for someone to open them:
@@ -520,9 +526,14 @@ export const sweepOnchainRuns = async () => {
 	});
 
 	let handled = 0;
+	globalForSweep.sweptAt ??= new Map();
+	const sweptAt = globalForSweep.sweptAt;
 
 	for (const { id } of candidates) {
 		if (handled >= SWEEP_BATCH) break;
+
+		// Tried moments ago (still settling, or failing): give the others a turn.
+		if (now - (sweptAt.get(id) ?? 0) < SWEEP_SAME_RUN_AFTER_MS) continue;
 
 		const run = await loadRun(id);
 
@@ -534,6 +545,7 @@ export const sweepOnchainRuns = async () => {
 		if (!unsettledButOver && !needsOnchainSync(run, now)) continue;
 
 		handled++;
+		sweptAt.set(id, now);
 
 		try {
 			// The same path as opening the Run page: scores, settles and syncs.
@@ -551,26 +563,38 @@ export const sweepOnchainRuns = async () => {
 	return handled;
 };
 
-/** Runs the sweep after the response is sent, at most every 20 seconds per server. */
-const scheduleOnchainSweep = async () => {
-	const now = Date.now();
-	if (now - (globalForSweep.lastOnchainSweep ?? 0) < SWEEP_EVERY_MS) return;
-	if (!(await onchainInfo())) return;
-
-	globalForSweep.lastOnchainSweep = now;
-
-	const run = () =>
-		sweepOnchainRuns().catch((error) =>
-			console.error("[onchain] sweep failed", {
-				message: error instanceof Error ? error.message : "unknown",
-			}),
-		);
-
+/**
+ * Runs the sweep after the response is sent, at most every 20 seconds per
+ * server. Never throws and never delays the page: a slow or unreachable
+ * Solana only shows up in the logs. Two servers sweeping at once is safe: a
+ * Run is synced under a database lock, and the program refuses a second
+ * cancel, settle, claim or refund of the same thing.
+ */
+export const scheduleOnchainSweep = async () => {
 	try {
-		after(run);
-	} catch {
-		// Outside a request (scripts, tests): just run it.
-		void run();
+		const now = Date.now();
+		if (now - (globalForSweep.lastOnchainSweep ?? 0) < SWEEP_EVERY_MS) return;
+		if (!(await onchainInfo())) return;
+
+		globalForSweep.lastOnchainSweep = now;
+
+		const run = () =>
+			sweepOnchainRuns().catch((error) =>
+				console.error("[onchain] sweep failed", {
+					message: error instanceof Error ? error.message : "unknown",
+				}),
+			);
+
+		try {
+			after(run);
+		} catch {
+			// Outside a request (scripts, tests): just run it.
+			void run();
+		}
+	} catch (error) {
+		console.error("[onchain] could not schedule the sweep", {
+			message: error instanceof Error ? error.message : "unknown",
+		});
 	}
 };
 
@@ -678,6 +702,9 @@ const onchainSummary = async (run: {
 
 /** The board and settings of a Run. These never change after creation. */
 export const getRunBoard = async (runId: string) => {
+	// Someone landing on a shared Run link also moves overdue paid Runs along.
+	await scheduleOnchainSweep();
+
 	const run = await loadRun(runId);
 
 	const isUnplayedPractice = run.format === "PRACTICE" && !hasHuman(run);

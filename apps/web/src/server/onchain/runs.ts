@@ -344,7 +344,13 @@ const deliverPayouts = async (run: TSyncRun) => {
 	const cancelled = run.onchainStatus === "CANCELLED";
 	if (!settled && !cancelled) return;
 
-	const onchain = await fetchRunEntries(house.rpc, house.programId, run.id);
+	// Bounded: if the RPC is slow or rate-limited, the next pass retries.
+	const onchain = await Promise.race([
+		fetchRunEntries(house.rpc, house.programId, run.id, 3),
+		new Promise<never>((_, reject) =>
+			setTimeout(() => reject(new Error("reading entries timed out")), 10_000),
+		),
+	]);
 
 	const byWallet = new Map(
 		run.entries.flatMap((entry) =>

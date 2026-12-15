@@ -1,6 +1,6 @@
 import type { TLeaderboardPeriod } from "@coinclash/packages";
 import { db } from "~/server/db";
-import { getRunState } from "./run.service";
+import { getRunState, scheduleOnchainSweep } from "./run.service";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -65,6 +65,9 @@ export const getLeaderboard = async (
 	viewerUserId: string | null,
 ) => {
 	const now = Date.now();
+
+	// Paid Runs waiting on Solana (refunds, prizes) move along from here too.
+	await scheduleOnchainSweep();
 
 	await settleRecentRuns(now);
 

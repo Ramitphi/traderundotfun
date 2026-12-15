@@ -199,27 +199,30 @@ export const fetchRunEntries = async (
 	rpc: TSolanaRpc,
 	programId: Address,
 	runId: string,
+	attempts = 6,
 ) => {
 	const run = await findRunAddress(programId, runId);
 
-	const accounts = await withRpcRetry(() =>
-		rpc
-			.getProgramAccounts(programId, {
-				encoding: "base64",
-				commitment: "confirmed",
-				filters: [
-					{ dataSize: BigInt(ENTRY_ACCOUNT_SIZE) },
-					{
-						memcmp: {
-							offset: 8n,
-							// An address is its own base58 encoding.
-							bytes: run as unknown as Base58EncodedBytes,
-							encoding: "base58",
+	const accounts = await withRpcRetry(
+		() =>
+			rpc
+				.getProgramAccounts(programId, {
+					encoding: "base64",
+					commitment: "confirmed",
+					filters: [
+						{ dataSize: BigInt(ENTRY_ACCOUNT_SIZE) },
+						{
+							memcmp: {
+								offset: 8n,
+								// An address is its own base58 encoding.
+								bytes: run as unknown as Base58EncodedBytes,
+								encoding: "base58",
+							},
 						},
-					},
-				],
-			})
-			.send(),
+					],
+				})
+				.send(),
+		attempts,
 	);
 
 	return accounts.flatMap(({ account }) => {
