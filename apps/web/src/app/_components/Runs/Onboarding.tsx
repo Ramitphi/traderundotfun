@@ -247,34 +247,33 @@ const StartVisual = ({
 }: TTourActions) => (
 	<div className="mt-4 grid gap-2.5 sm:grid-cols-2">
 		<button
-			className="border-accent bg-accent/5 hover:bg-accent/10 flex cursor-pointer flex-col items-start gap-1 border p-3 text-left transition-colors disabled:cursor-wait"
-			disabled={busy}
-			onClick={onTimeMachine}
-			type="button"
-		>
-			<span className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
-				No wallet · 60 seconds
-			</span>
-			<span className="font-semibold">▶ Time Machine</span>
-			<span className="text-dim text-xs">
-				Replay a hidden past hour. Best for a first try.
-			</span>
-		</button>
-
-		<button
-			className="border-edge hover:border-accent flex cursor-pointer flex-col items-start gap-1 border p-3 text-left transition-colors disabled:cursor-wait"
+			className="border-accent bg-accent/10 hover:bg-accent/15 flex cursor-pointer flex-col items-start gap-1 border p-3 text-left transition-colors disabled:cursor-wait"
 			disabled={busy}
 			onClick={onSprint}
 			type="button"
 		>
-			<span className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
+			<span className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
 				{sprintPaid ? "On-chain · 0.01 devnet SOL" : "Live · bell in 2 min"}
 			</span>
-			<span className="font-semibold">▶ Sprint</span>
+			<span className="font-bold">▶ Sprint</span>
 			<span className="text-dim text-xs">
 				{sprintPaid
 					? "Bell in 2 minutes, 10 of live scoring. 80% of the pool goes to the paying players."
 					: "10 minutes of live scoring against a full room."}
+			</span>
+		</button>
+		<button
+			className="border-edge hover:border-accent flex cursor-pointer flex-col items-start gap-1 border p-3 text-left transition-colors disabled:cursor-wait"
+			disabled={busy}
+			onClick={onTimeMachine}
+			type="button"
+		>
+			<span className="text-dim font-mono text-[10px] font-semibold tracking-widest uppercase">
+				No wallet · 60 seconds
+			</span>
+			<span className="font-semibold">▶ Time Machine</span>
+			<span className="text-dim text-xs">
+				Practice first: replay a hidden past hour, no wallet needed.
 			</span>
 		</button>
 	</div>
@@ -303,7 +302,7 @@ const CARDS = [
 	},
 	{
 		title: "Ready? Pick a way in",
-		body: "Start with no wallet, or jump into a live room now. Lobbies open every 30 minutes too.",
+		body: "Jump into a live room now, or practise first with no wallet. Lobbies open every 30 minutes too.",
 		Visual: null,
 	},
 ] as const;

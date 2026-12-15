@@ -404,47 +404,22 @@ const RunsHome = () => {
 						</button>
 					</div>
 
-					<div className="grid gap-2.5 sm:grid-cols-2 lg:w-[540px] lg:shrink-0">
-						<div className="border-accent bg-accent/5 flex flex-col border p-3">
-							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
-								Try it now · no wallet
-							</p>
-							<p className="mt-1 font-semibold">Time Machine</p>
-							<p className="text-dim mb-2.5 flex-1 text-xs">
-								Replay a hidden past hour in 60 seconds.
-							</p>
-
-							<button
-								className="desk-btn desk-btn-primary w-full disabled:cursor-wait"
-								disabled={practice.isPending}
-								onClick={() => practice.mutate()}
-								type="button"
-							>
-								{practice.isPending ? "Starting…" : "▶ Start the Time Machine"}
-							</button>
-
-							{practice.error ? (
-								<p className="text-down mt-2 text-xs">
-									{practice.error.message}
-								</p>
-							) : null}
-						</div>
-
-						<div className="border-warn/60 bg-warn/5 relative flex flex-col border p-3">
+					<div className="grid gap-2.5 sm:grid-cols-[1.2fr_1fr] lg:w-[560px] lg:shrink-0">
+						<div className="border-accent bg-accent/10 relative flex flex-col border-2 p-3.5">
 							<SprintCue paid={sprintPaid} />
 
-							<p className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
+							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
 								{sprintPaid
 									? "Play live now · 0.01 devnet SOL"
 									: "Play live now · free"}
 							</p>
-							<p className="mt-1 font-semibold">Sprint</p>
+							<p className="mt-1 text-base font-bold">Sprint</p>
 							<p className="text-dim mb-2.5 flex-1 text-xs">
 								Bell in 2 minutes, then 10 minutes of live scoring.
 							</p>
 
 							<button
-								className="desk-btn w-full disabled:cursor-wait"
+								className="desk-btn desk-btn-primary min-h-10 w-full disabled:cursor-wait"
 								disabled={sprint.isPending}
 								onClick={() => sprint.mutate()}
 								type="button"
@@ -456,6 +431,30 @@ const RunsHome = () => {
 
 							{sprint.error ? (
 								<p className="text-down mt-2 text-xs">{sprint.error.message}</p>
+							) : null}
+						</div>
+						<div className="border-line bg-raised/60 flex flex-col border p-3">
+							<p className="text-dim font-mono text-[10px] font-semibold tracking-widest uppercase">
+								Practice · no wallet
+							</p>
+							<p className="mt-1 font-semibold">Time Machine</p>
+							<p className="text-dim mb-2.5 flex-1 text-xs">
+								Replay a hidden past hour in 60 seconds.
+							</p>
+
+							<button
+								className="desk-btn w-full disabled:cursor-wait"
+								disabled={practice.isPending}
+								onClick={() => practice.mutate()}
+								type="button"
+							>
+								{practice.isPending ? "Starting…" : "▶ Start the Time Machine"}
+							</button>
+
+							{practice.error ? (
+								<p className="text-down mt-2 text-xs">
+									{practice.error.message}
+								</p>
 							) : null}
 						</div>
 					</div>
