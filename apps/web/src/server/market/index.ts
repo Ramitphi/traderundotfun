@@ -110,9 +110,15 @@ export const getPoolCandles = (
 		);
 	}
 
+	// CoinGecko publishes a minute's candle a little after the minute closes,
+	// so a window that ends in the last few ticks may still be missing its
+	// newest candle. Keep those briefly, so live scores catch up within one
+	// poll; older windows no longer change and keep the long cache.
+	const recent = Date.now() / 1000 - toSec < 3 * tickSeconds;
+
 	return cached(
 		`candles:${poolAddress}:${tickSeconds}:${fromSec}:${toSec}`,
-		10 * MINUTE,
+		recent ? 15_000 : 10 * MINUTE,
 		() => fetchPoolCandles(poolAddress, fromSec, toSec, tickSeconds),
 		fresh,
 	);

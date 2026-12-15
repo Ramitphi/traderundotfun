@@ -20,6 +20,7 @@ import { getHouse } from "~/server/onchain/house";
 import { hasOnchainEntry } from "~/server/onchain/runs";
 import { getLeaderboard } from "../services/leaderboard.service";
 import {
+	claimPayout,
 	createDuel,
 	createPractice,
 	getRunBoard,
@@ -174,6 +175,18 @@ export const runRouter = createTRPCRouter({
 			return {
 				exists: await hasOnchainEntry(input.runId, user.walletAddress),
 			};
+		}),
+
+	/**
+	 * Sends the signed-in player's prize or refund for a finished paid Run now.
+	 * The house signs and pays the fee; calling it twice never pays twice.
+	 */
+	claim: protectedProcedure
+		.input(runIdSchema)
+		.mutation(async ({ ctx, input }) => {
+			const user = await requireUser(ctx.user.user_id);
+
+			return guard(() => claimPayout(user, input.runId));
 		}),
 
 	/** The signed-in player's devnet SOL balance, in lamports. */

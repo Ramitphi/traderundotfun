@@ -21,6 +21,7 @@ import {
 	type TRunTheme,
 	validateSquad,
 } from "@coinclash/packages";
+import { after } from "next/server";
 import { boardPreimage, resultPreimage, squadPreimage } from "~/onchain/hashes";
 import { db } from "~/server/db";
 import {
@@ -33,6 +34,7 @@ import {
 import { SOLANA_CLUSTER } from "~/server/onchain/house";
 import {
 	anchorRun,
+	LATE_SEAL_SAVE_MS,
 	onchainInfo,
 	readOnchainRun,
 	SealError,
@@ -249,9 +251,8 @@ const createRun = async ({
 		},
 	});
 
-	// The Time Machine replays the past and a Sprint is a free quick game:
-	// both stay off-chain.
-	if (format !== "PRACTICE" && format !== "SPRINT") {
+	// The Time Machine replays the past and stays off-chain.
+	if (format !== "PRACTICE") {
 		await anchorOnchain(run.id, entryFeeLamports > 0n, ifStakeFails);
 	}
 
@@ -493,8 +494,144 @@ export const ensureScheduledRuns = () => {
 	return ensuring;
 };
 
+const SWEEP_EVERY_MS = 20_000;
+const SWEEP_BATCH = 3;
+const SWEEP_RUN_TIMEOUT_MS = 12_000;
+
+const globalForSweep = globalThis as unknown as {
+	lastOnchainSweep?: number;
+	/** When each Run may be swept again here, so stuck Runs cannot starve the rest. */
+	sweepAgainAt?: Map<string, number>;
+};
+
+/** A Run the sweep worked on (settling, or failing) waits this long for its next turn. */
+const SWEEP_SAME_RUN_AFTER_MS = 2 * MINUTE_MS;
+/** A Run with nothing to do yet (live, or about to settle) is looked at again sooner. */
+const SWEEP_IDLE_RUN_AFTER_MS = 30_000;
+
+/**
+ * Moves paid Runs forward on Solana without waiting for someone to open them:
+ * cancels and refunds a Run too few paid into, settles a finished Run, and
+ * delivers prizes and refunds. A few Runs at a time, newest first (a bell or
+ * an end just passed); each Run waits its turn after being looked at, so
+ * older ones come round too.
+ */
+export const sweepOnchainRuns = async () => {
+	const now = Date.now();
+
+	globalForSweep.sweepAgainAt ??= new Map();
+	const sweepAgainAt = globalForSweep.sweepAgainAt;
+
+	// Runs looked at moments ago wait their turn, so a few stuck Runs can
+	// never starve new ones.
+	for (const [id, at] of sweepAgainAt) {
+		if (now >= at) sweepAgainAt.delete(id);
+	}
+
+	const bell = new Date(now);
+
+	// Only Runs that may have on-chain work left: open after the bell (a paid
+	// one may need cancelling; any one, settling once over), or settled or
+	// cancelled with a prize or refund not yet delivered.
+	const candidates = await db.run.findMany({
+		where: {
+			id: { notIn: [...sweepAgainAt.keys()] },
+			onchainAddress: { not: null },
+			startsAt: { lte: bell },
+			endsAt: { gt: new Date(now - 3 * 24 * 60 * MINUTE_MS) },
+			OR: [
+				{
+					onchainStatus: "OPEN",
+					OR: [{ entryFeeLamports: { gt: 0n } }, { endsAt: { lte: bell } }],
+				},
+				{
+					onchainStatus: "SETTLED",
+					entries: { some: { prizeLamports: { gt: 0n }, payoutSig: null } },
+				},
+				{
+					onchainStatus: "CANCELLED",
+					entries: { some: { onchainEntry: true, payoutSig: null } },
+				},
+			],
+		},
+		orderBy: { startsAt: "desc" },
+		select: { id: true },
+		take: SWEEP_BATCH * 6,
+	});
+
+	let handled = 0;
+
+	for (const { id } of candidates) {
+		if (handled >= SWEEP_BATCH) break;
+
+		sweepAgainAt.set(id, now + SWEEP_IDLE_RUN_AFTER_MS);
+
+		const run = await loadRun(id);
+
+		const unsettledButOver =
+			run.onchainStatus === "OPEN" &&
+			run.settledAt === null &&
+			now >= run.endsAt.getTime() + run.tickSeconds * 1000 + 15_000;
+
+		if (!unsettledButOver && !needsOnchainSync(run, now)) continue;
+
+		handled++;
+		sweepAgainAt.set(id, now + SWEEP_SAME_RUN_AFTER_MS);
+
+		try {
+			// The same path as opening the Run page: scores, settles and syncs.
+			await withTimeout(
+				getRunState(id, { userId: null }),
+				SWEEP_RUN_TIMEOUT_MS,
+			);
+		} catch (error) {
+			console.error(`[onchain] sweep could not move run ${id}`, {
+				message: error instanceof Error ? error.message : "unknown",
+			});
+		}
+	}
+
+	return handled;
+};
+
+/**
+ * Runs the sweep after the response is sent, at most every 20 seconds per
+ * server. Never throws and never delays the page: a slow or unreachable
+ * Solana only shows up in the logs. Two servers sweeping at once is safe: a
+ * Run is synced under a database lock, and the program refuses a second
+ * cancel, settle, claim or refund of the same thing.
+ */
+export const scheduleOnchainSweep = async () => {
+	try {
+		const now = Date.now();
+		if (now - (globalForSweep.lastOnchainSweep ?? 0) < SWEEP_EVERY_MS) return;
+		if (!(await onchainInfo())) return;
+
+		globalForSweep.lastOnchainSweep = now;
+
+		const run = () =>
+			sweepOnchainRuns().catch((error) =>
+				console.error("[onchain] sweep failed", {
+					message: error instanceof Error ? error.message : "unknown",
+				}),
+			);
+
+		try {
+			after(run);
+		} catch {
+			// Outside a request (scripts, tests): just run it.
+			void run();
+		}
+	} catch (error) {
+		console.error("[onchain] could not schedule the sweep", {
+			message: error instanceof Error ? error.message : "unknown",
+		});
+	}
+};
+
 export const listRuns = async (viewerUserId: string | null) => {
 	await ensureScheduledRuns();
+	await scheduleOnchainSweep();
 
 	const now = Date.now();
 
@@ -596,6 +733,9 @@ const onchainSummary = async (run: {
 
 /** The board and settings of a Run. These never change after creation. */
 export const getRunBoard = async (runId: string) => {
+	// Someone landing on a shared Run link also moves overdue paid Runs along.
+	await scheduleOnchainSweep();
+
 	const run = await loadRun(runId);
 
 	const isUnplayedPractice = run.format === "PRACTICE" && !hasHuman(run);
@@ -647,8 +787,9 @@ const ensureBots = async (run: TLoadedRun) => {
 
 	if (claimed.count === 0) return false;
 
-	// House bots never play for money.
-	if (run.entryFeeLamports > 0n) return false;
+	// House bots never play for money. A paid Sprint still fills the room so the
+	// leaderboard moves, but its bots hold no on-chain entry and win nothing.
+	if (run.entryFeeLamports > 0n && run.format !== "SPRINT") return false;
 
 	const missing = RUN_FORMAT_CONFIG[run.format].minSquads - run.entries.length;
 
@@ -817,6 +958,7 @@ const needsOnchainSync = (run: TLoadedRun, now: number) => {
 		case "OPEN":
 			return (
 				(run.entryFeeLamports > 0n &&
+					run.format !== "SPRINT" &&
 					onchainPlayers < 2 &&
 					now >= run.startsAt.getTime()) ||
 				(run.settledAt !== null && now >= run.endsAt.getTime())
@@ -866,6 +1008,15 @@ export const getRunState = async (runId: string, viewer: IRunViewer) => {
 				sealSig: mineEntry?.sealSig ?? null,
 				prizeLamports: mineEntry?.prizeLamports?.toString() ?? null,
 				payoutSig: mineEntry?.payoutSig ?? null,
+				/** Why a cancelled Run was cancelled, for the banner. */
+				cancelReason:
+					run.onchainStatus !== "CANCELLED"
+						? null
+						: run.format !== "SPRINT" &&
+								run.entries.filter(({ onchainEntry }) => onchainEntry).length <
+									2
+							? ("FEW_PLAYERS" as const)
+							: ("MISSING_SQUAD" as const),
 			}
 		: null;
 
@@ -1076,7 +1227,20 @@ export const joinRun = async (
 		throw new RunError("Use the Time Machine to play this run");
 	}
 
-	if (statusOf(run, Date.now(), true) !== "DRAFTING") {
+	const now = Date.now();
+
+	// A paid squad sealed on chain before the bell can still be saved for a
+	// minute after it (the wallet popup or the network was slow). The program
+	// refuses JoinRun and UpdateSquad after the bell and the seal is checked
+	// against that commitment, so this can only record a squad sealed in time.
+	const lateSeal =
+		seal !== undefined &&
+		run.entryFeeLamports > 0n &&
+		now >= run.startsAt.getTime() &&
+		now < run.startsAt.getTime() + LATE_SEAL_SAVE_MS &&
+		now < run.endsAt.getTime();
+
+	if (statusOf(run, now, true) !== "DRAFTING" && !lateSeal) {
 		throw new RunError("The bell has rung. Squads are locked.");
 	}
 
@@ -1282,6 +1446,9 @@ export const createDuel = async (user: TDbUser, stakeLamports = 0n) => {
  * sent there instead, so players share a room and boards are not built on
  * every click. House squads fill the room at the bell.
  */
+/** A Sprint's entry fee: 0.01 devnet SOL, small enough for one free top-up. */
+export const SPRINT_ENTRY_FEE_LAMPORTS = 10_000_000n;
+
 export const startSprint = async () => {
 	const now = Date.now();
 
@@ -1299,8 +1466,14 @@ export const startSprint = async () => {
 	const bell =
 		Math.ceil((now + SPRINT_DRAFT_MINUTES * MINUTE_MS) / MINUTE_MS) * MINUTE_MS;
 
+	// With on-chain Runs on, a Sprint is paid (a small fixed fee); without
+	// them, or if Solana cannot be reached, it opens free, as before.
+	const paid = (await onchainInfo()) !== null;
+
 	const run = await createRun({
 		format: "SPRINT",
+		entryFeeLamports: paid ? SPRINT_ENTRY_FEE_LAMPORTS : 0n,
+		ifStakeFails: "free",
 		// The theme of the Lobby slot playing now, so a Sprint feels like it.
 		theme: lobbyThemeAt(now),
 		name: (theme) => `${RUN_THEME_CONFIG[theme].label} Sprint`,
@@ -1326,6 +1499,98 @@ export const startSprint = async () => {
 
 /** Whether staked Duels can be offered: on-chain features are configured. */
 export const onchainAvailable = async () => (await onchainInfo()) !== null;
+
+export type TClaimResult = {
+	state: "PAID" | "REFUNDED" | "NO_PRIZE" | "PENDING";
+	/** The house's payout or refund transaction; null when the player claimed it themselves. */
+	signature: string | null;
+	lamports: string | null;
+};
+
+const CLAIM_WAIT_MS = 25_000;
+
+/**
+ * Sends the viewer's prize or refund now, instead of waiting for the sweep:
+ * scores, settles and pays exactly as the sweep and the Run page do, under
+ * the same database lock. The house signs and pays the fee; the player signs
+ * nothing. Safe to call twice or while the sweep runs: the program refuses a
+ * second claim or refund, and an entry already paid is reported as paid.
+ */
+export const claimPayout = async (
+	user: TDbUser,
+	runId: string,
+): Promise<TClaimResult> => {
+	const run = await loadRun(runId);
+	const mine = run.entries.find(({ userId }) => userId === user.id);
+
+	if (!run.onchainAddress || run.entryFeeLamports === 0n) {
+		throw new RunError("This is a free Run: points only, nothing to claim.");
+	}
+
+	if (!mine?.onchainEntry) {
+		throw new RunError("You did not pay into this Run.", "FORBIDDEN");
+	}
+
+	// Before the end, only a Run due to be cancelled (or already cancelled) has
+	// anything to send.
+	if (
+		Date.now() < run.endsAt.getTime() &&
+		run.onchainStatus !== "CANCELLED" &&
+		!needsOnchainSync(run, Date.now())
+	) {
+		throw new RunError("The Run is not over yet.");
+	}
+
+	const deadline = Date.now() + CLAIM_WAIT_MS;
+
+	for (;;) {
+		try {
+			// Moves the Run on Solana (settle, then pay or refund) when it needs it.
+			await getRunState(runId, { userId: user.id });
+		} catch (error) {
+			if (!(error instanceof RunError)) throw error;
+		}
+
+		const [now, entry] = await Promise.all([
+			db.run.findUniqueOrThrow({
+				where: { id: runId },
+				select: { onchainStatus: true },
+			}),
+			db.runEntry.findUniqueOrThrow({
+				where: { id: mine.id },
+				select: { payoutSig: true, prizeLamports: true },
+			}),
+		]);
+
+		const refund = now.onchainStatus === "CANCELLED";
+		const lamports = refund
+			? run.entryFeeLamports.toString()
+			: (entry.prizeLamports?.toString() ?? null);
+
+		if (entry.payoutSig) {
+			return {
+				state: refund ? "REFUNDED" : "PAID",
+				signature:
+					entry.payoutSig === "claimed-by-player" ? null : entry.payoutSig,
+				lamports,
+			};
+		}
+
+		if (
+			now.onchainStatus === "SETTLED" &&
+			!((entry.prizeLamports ?? 0n) > 0n)
+		) {
+			return { state: "NO_PRIZE", signature: null, lamports: null };
+		}
+
+		// Not settled on chain yet, or the sweep holds the lock: look again shortly.
+		if (Date.now() >= deadline) {
+			return { state: "PENDING", signature: null, lamports };
+		}
+
+		await new Promise((resolve) => setTimeout(resolve, 2000));
+	}
+};
 
 /**
  * Everything needed to check a Run against Solana by hand: the hashes, the

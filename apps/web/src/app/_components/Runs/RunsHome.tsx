@@ -341,6 +341,9 @@ const RunsHome = () => {
 	const tour = useWelcomeTour();
 
 	const onchain = api.run.onchain.useQuery(undefined, { staleTime: 300_000 });
+	// Sprints are paid on devnet while on-chain Runs are on (see startSprint).
+	const sprintPaid = onchain.data?.available === true;
+
 	const [stakeSol, setStakeSol] =
 		useState<(typeof DUEL_STAKES_SOL)[number]>("0");
 
@@ -363,6 +366,7 @@ const RunsHome = () => {
 						tour.close();
 						practice.mutate();
 					}}
+					sprintPaid={sprintPaid}
 				/>
 			) : null}
 
@@ -372,13 +376,13 @@ const RunsHome = () => {
 			</aside>
 
 			<div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-				<header className="desk-panel flex flex-col gap-5 p-4 md:flex-row md:items-center">
-					<div className="flex-1">
+				<header className="desk-panel flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
+					<div className="min-w-0 flex-1">
 						<p className="text-accent font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
 							Fantasy league for the long tail
 						</p>
 
-						<h1 className="my-1 text-2xl font-semibold tracking-tight">
+						<h1 className="my-1 text-xl font-semibold tracking-tight md:text-2xl">
 							Draft {RUN_RULES.squadSize} small Solana tokens. Outscore the
 							room.
 						</h1>
@@ -389,7 +393,7 @@ const RunsHome = () => {
 						</p>
 
 						<button
-							className="text-accent mt-3 inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase hover:underline"
+							className="text-accent mt-2 inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase hover:underline"
 							onClick={tour.show}
 							type="button"
 						>
@@ -397,39 +401,43 @@ const RunsHome = () => {
 						</button>
 					</div>
 
-					<div className="border-accent bg-accent/5 border p-3.5 md:w-[330px] md:shrink-0">
-						<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
-							Try it now · no wallet needed
-						</p>
-
-						<p className="mt-1 mb-2.5 text-[15px] font-semibold">
-							Time Machine: replay a hidden past hour in 60 seconds
-						</p>
-
-						<button
-							className="desk-btn desk-btn-primary w-full disabled:cursor-wait"
-							disabled={practice.isPending}
-							onClick={() => practice.mutate()}
-							type="button"
-						>
-							{practice.isPending
-								? "Starting the Time Machine…"
-								: "▶ Start the Time Machine"}
-						</button>
-
-						{practice.error ? (
-							<p className="text-down mt-2 text-xs">{practice.error.message}</p>
-						) : null}
-
-						<div className="border-accent/30 mt-3.5 border-t pt-3">
-							<SprintCue />
-
+					<div className="grid gap-2.5 sm:grid-cols-2 lg:w-[540px] lg:shrink-0">
+						<div className="border-accent bg-accent/5 flex flex-col border p-3">
 							<p className="text-accent font-mono text-[10px] font-semibold tracking-widest uppercase">
-								Play live now · free
+								Try it now · no wallet
+							</p>
+							<p className="mt-1 font-semibold">Time Machine</p>
+							<p className="text-dim mb-2.5 flex-1 text-xs">
+								Replay a hidden past hour in 60 seconds.
 							</p>
 
-							<p className="mt-1 mb-2.5 text-[15px] font-semibold">
-								Sprint: bell in 2 minutes, 10 minutes of live scoring
+							<button
+								className="desk-btn desk-btn-primary w-full disabled:cursor-wait"
+								disabled={practice.isPending}
+								onClick={() => practice.mutate()}
+								type="button"
+							>
+								{practice.isPending ? "Starting…" : "▶ Start the Time Machine"}
+							</button>
+
+							{practice.error ? (
+								<p className="text-down mt-2 text-xs">
+									{practice.error.message}
+								</p>
+							) : null}
+						</div>
+
+						<div className="border-warn/60 bg-warn/5 relative flex flex-col border p-3">
+							<SprintCue paid={sprintPaid} />
+
+							<p className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
+								{sprintPaid
+									? "Play live now · 0.01 devnet SOL"
+									: "Play live now · free"}
+							</p>
+							<p className="mt-1 font-semibold">Sprint</p>
+							<p className="text-dim mb-2.5 flex-1 text-xs">
+								Bell in 2 minutes, then 10 minutes of live scoring.
 							</p>
 
 							<button
@@ -517,8 +525,8 @@ const RunsHome = () => {
 										{stakeSol !== "0" ? (
 											<span className="text-mute block w-full text-[11px]">
 												Devnet SOL is test money with no real value. Winner gets
-												80% of the pot, paid by the trade.run program on Solana;
-												20% goes to the house.
+												80% of the pot, paid by the traderun.fun program on
+												Solana; 20% goes to the house.
 											</span>
 										) : null}
 									</span>

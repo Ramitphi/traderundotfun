@@ -5,19 +5,26 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { HeatChip, RoleTag } from "./runUi";
 
 /**
- * What the floating card next to the Sprint button says. Keep it true to
- * what a Sprint does today: change it to mention Solana devnet and the
- * devnet SOL fee only once Sprints really run through the program.
+ * What the floating card next to the Sprint button says. A Sprint is paid on
+ * Solana devnet while on-chain Runs are on, and opens free when they are off
+ * or Solana cannot be reached, so there is wording for both.
  */
 export const SPRINT_CUE = {
-	kicker: "New · Sprint",
-	title: "A full Run in 12 minutes",
-	body: "2 minutes to draft, then 10 minutes of live scoring on real CoinGecko prices. House squads fill the room, so ranks move from the first minute.",
-	foot: "Free · no wait for the next Lobby",
+	paid: {
+		kicker: "New · Sprint · on Solana devnet",
+		title: "A full on-chain Run in 12 minutes",
+		body: "2 minutes to draft, then 10 of live scoring on real CoinGecko prices. Pay 0.01 devnet SOL (test money) to lock in; the program holds the pool and pays 80% to the paying players. House squads fill empty seats so ranks move, but they are never paid.",
+		foot: "Play alone and still get 80% of your fee back",
+	},
+	free: {
+		kicker: "New · Sprint",
+		title: "A full Run in 12 minutes",
+		body: "2 minutes to draft, then 10 minutes of live scoring on real CoinGecko prices. House squads fill the room, so ranks move from the first minute.",
+		foot: "Free · no wait for the next Lobby",
+	},
 } as const;
 
 const TOUR_KEY = "traderun.tour.v1";
-const CUE_KEY = "traderun.sprintCue.v1";
 
 /** Reads a "seen" flag; treats a blocked localStorage as already seen. */
 const seen = (key: string) => {
@@ -218,8 +225,8 @@ const LeaderboardVisual = () => (
 			))}
 		</ol>
 		<p className="text-mute mt-3 text-[11px]">
-			Bot rows are house squads run by trade.run to fill the room. They are not
-			real players, and they never take a prize.
+			Bot rows are house squads run by traderun.fun to fill the room. They are
+			not real players, and they never take a prize.
 		</p>
 	</Example>
 );
@@ -228,9 +235,16 @@ type TTourActions = {
 	onTimeMachine: () => void;
 	onSprint: () => void;
 	busy: boolean;
+	/** Whether a Sprint opens paid on Solana devnet right now. */
+	sprintPaid: boolean;
 };
 
-const StartVisual = ({ onTimeMachine, onSprint, busy }: TTourActions) => (
+const StartVisual = ({
+	onTimeMachine,
+	onSprint,
+	busy,
+	sprintPaid,
+}: TTourActions) => (
 	<div className="mt-4 grid gap-2.5 sm:grid-cols-2">
 		<button
 			className="border-accent bg-accent/5 hover:bg-accent/10 flex cursor-pointer flex-col items-start gap-1 border p-3 text-left transition-colors disabled:cursor-wait"
@@ -254,11 +268,13 @@ const StartVisual = ({ onTimeMachine, onSprint, busy }: TTourActions) => (
 			type="button"
 		>
 			<span className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
-				Live · bell in 2 min
+				{sprintPaid ? "On-chain · 0.01 devnet SOL" : "Live · bell in 2 min"}
 			</span>
 			<span className="font-semibold">▶ Sprint</span>
 			<span className="text-dim text-xs">
-				10 minutes of live scoring against a full room.
+				{sprintPaid
+					? "Bell in 2 minutes, 10 of live scoring. 80% of the pool goes to the paying players."
+					: "10 minutes of live scoring against a full room."}
 			</span>
 		</button>
 	</div>
@@ -386,48 +402,44 @@ export const WelcomeTour = ({
 	);
 };
 
-/** The bobbing card above the Sprint button that says what a Sprint is. */
-export const SprintCue = () => {
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		if (!seen(CUE_KEY)) setVisible(true);
-	}, []);
-
-	if (!visible) return null;
+/**
+ * A small bobbing "New" badge on the Sprint card. Hovering it, or tapping it
+ * on a phone, opens a card that says what a Sprint is.
+ */
+export const SprintCue = ({ paid }: { paid: boolean }) => {
+	const cue = paid ? SPRINT_CUE.paid : SPRINT_CUE.free;
 
 	return (
-		<div className="cue-float relative mb-3">
-			<div className="border-warn/70 bg-raised relative border p-3 pr-7 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-				<button
-					aria-label="Hide this tip"
-					className="text-mute hover:text-ink absolute top-1.5 right-2 cursor-pointer font-mono text-sm"
-					onClick={() => {
-						markSeen(CUE_KEY);
-						setVisible(false);
-					}}
-					type="button"
-				>
-					×
-				</button>
+		<div className="group absolute -top-3 right-2 z-20">
+			<button
+				aria-describedby="sprint-cue"
+				className="cue-float border-warn bg-raised text-warn flex cursor-help items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest uppercase shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+				type="button"
+			>
+				<span className="bg-warn size-1.5 animate-pulse rounded-full" />
+				New · what's this?
+			</button>
 
-				<p className="text-warn flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-widest uppercase">
-					<span className="bg-warn size-1.5 animate-pulse rounded-full" />
-					{SPRINT_CUE.kicker}
-				</p>
-				<p className="mt-1 font-semibold">{SPRINT_CUE.title}</p>
-				<p className="text-dim mt-1 text-xs leading-relaxed">
-					{SPRINT_CUE.body}
-				</p>
-				<p className="text-mute mt-1.5 font-mono text-[10px] tracking-wider uppercase">
-					{SPRINT_CUE.foot}
-				</p>
+			<div
+				className="invisible absolute top-full right-0 mt-2 w-72 translate-y-1 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
+				id="sprint-cue"
+				role="tooltip"
+			>
+				<div className="border-warn/70 bg-raised relative border p-3 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+					<span
+						aria-hidden="true"
+						className="border-warn/70 bg-raised absolute -top-[5px] right-6 size-2.5 rotate-45 border-t border-l"
+					/>
+					<p className="text-warn font-mono text-[10px] font-semibold tracking-widest uppercase">
+						{cue.kicker}
+					</p>
+					<p className="mt-1 font-semibold">{cue.title}</p>
+					<p className="text-dim mt-1 text-xs leading-relaxed">{cue.body}</p>
+					<p className="text-mute mt-1.5 font-mono text-[10px] tracking-wider uppercase">
+						{cue.foot}
+					</p>
+				</div>
 			</div>
-
-			<span
-				aria-hidden="true"
-				className="border-warn/70 bg-raised absolute -bottom-[5px] left-8 size-2.5 rotate-45 border-r border-b"
-			/>
 		</div>
 	);
 };

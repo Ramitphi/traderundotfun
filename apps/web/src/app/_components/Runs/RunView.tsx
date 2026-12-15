@@ -7,7 +7,13 @@ import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import DraftView from "./DraftView";
 import LiveView from "./LiveView";
-import { PayoutBanner, VerifyPanel } from "./OnchainPanels";
+import {
+	ClaimBox,
+	HouseSquadsBanner,
+	PayoutBanner,
+	SprintJourney,
+	VerifyPanel,
+} from "./OnchainPanels";
 import { THEME_STYLES, ThemeFacts, ThemeTile } from "./runThemes";
 import { clock, SimulatedBanner, Stat } from "./runUi";
 
@@ -46,6 +52,9 @@ const RunView = ({ runId }: { runId: string }) => {
 
 				return 15_000;
 			},
+			// Keep scores moving when the tab is behind a screen share or
+			// another window, not only when it has focus.
+			refetchIntervalInBackground: true,
 			retry: 2,
 		},
 	);
@@ -161,6 +170,21 @@ const RunView = ({ runId }: { runId: string }) => {
 				onchain={board.data.onchain}
 			/>
 
+			{board.data.format === "SPRINT" ? (
+				<SprintJourney
+					endsAt={board.data.endsAt}
+					onchain={board.data.onchain}
+					runId={runId}
+					startsAt={board.data.startsAt}
+					state={state.data}
+					tickSeconds={board.data.tickSeconds}
+				/>
+			) : null}
+
+			{board.data.format === "SPRINT" && !drafting ? (
+				<HouseSquadsBanner paid={board.data.onchain?.staked ?? false} />
+			) : null}
+
 			{drafting || !state.data.live ? (
 				<DraftView
 					board={board.data}
@@ -170,6 +194,17 @@ const RunView = ({ runId }: { runId: string }) => {
 			) : (
 				<LiveView
 					board={board.data}
+					claim={
+						isPractice ? null : (
+							<ClaimBox
+								endsAt={board.data.endsAt}
+								myOnchain={state.data.myOnchain}
+								onchain={board.data.onchain}
+								runId={runId}
+								tickSeconds={board.data.tickSeconds}
+							/>
+						)
+					}
 					key={`${runId}-${entryId ?? ""}`}
 					live={state.data.live}
 					status={state.data.status === "LIVE" ? "LIVE" : "ENDED"}

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { type Address, address } from "@solana/kit";
+import { address } from "@solana/kit";
 import {
 	boardPreimage,
 	resultPreimage,
@@ -21,6 +21,7 @@ import {
 	confirmSignature,
 	fetchEntry,
 	fetchRun,
+	fetchRunEntries,
 	sendInstructions,
 } from "~/onchain/send";
 import { db } from "~/server/db";
@@ -30,6 +31,17 @@ import { getHouse, readConfig } from "./house";
 export class SealError extends Error {}
 
 const MINUTE_MS = 60_000;
+
+/**
+ * How long after the bell joinRun still accepts a squad whose seal was
+ * confirmed on chain before the bell. Safe: the program refuses JoinRun and
+ * UpdateSquad once the bell has rung, and verifySeal checks the squad against
+ * that commitment, so a late save can only record a squad sealed in time.
+ */
+export const LATE_SEAL_SAVE_MS = MINUTE_MS;
+
+/** After the late-save window plus a slow seal check, a payer the game has not seen is unknown. */
+const UNKNOWN_PAYER_AFTER_MS = 2 * MINUTE_MS;
 
 const loadForBoard = (runId: string) =>
 	db.run.findUniqueOrThrow({
@@ -211,7 +223,39 @@ export const syncRun = async (runId: string) => {
 		if (chain.status === "OPEN") {
 			const bellRang = now >= run.startsAt;
 
-			if (staked && bellRang && chain.playerCount < 2) {
+			const knownPayers = run.entries.filter(
+				(entry) => !entry.isBot && entry.onchainEntry,
+			).length;
+
+			// Someone paid on chain but their squad has not reached the game.
+			const unknownPayer =
+				staked && bellRang && chain.playerCount > knownPayers;
+
+			// A JoinRun that confirmed just before the bell may still be saving
+			// (wallet popup, slow network): joinRun accepts it for
+			// LATE_SEAL_SAVE_MS after the bell. Until that window and the seal
+			// check have passed, do nothing and look again later.
+			if (
+				unknownPayer &&
+				now.getTime() < run.startsAt.getTime() + UNKNOWN_PAYER_AFTER_MS
+			) {
+				return;
+			}
+
+			// Still missing after that: they cannot be ranked, so nobody is
+			// settled against them. The Run is cancelled and every fee refunded.
+			if (unknownPayer) {
+				console.error(
+					`[onchain] run ${run.id}: ${chain.playerCount} paid on chain, ${knownPayers} in the game; cancelling and refunding`,
+				);
+			}
+
+			// A Sprint never cancels for having few players: it settles even with
+			// one payer (or none).
+			if (
+				unknownPayer ||
+				(staked && bellRang && chain.playerCount < 2 && run.format !== "SPRINT")
+			) {
 				await sendInstructions(house.rpc, house.signer, [
 					await cancelRunInstruction({
 						programId: house.programId,
@@ -251,7 +295,9 @@ const settle = async (run: TSyncRun, pool: bigint, feeBps: number) => {
 
 	const prizes =
 		run.entryFeeLamports > 0n
-			? splitPrizes(pool, feeBps, rankedOnchainPlayers(run))
+			? splitPrizes(pool, feeBps, rankedOnchainPlayers(run), {
+					soloTakesAll: run.format === "SPRINT",
+				})
 			: [];
 
 	const prizeOf = new Map(
@@ -307,56 +353,74 @@ const settle = async (run: TSyncRun, pool: bigint, feeBps: number) => {
  * The house sends each prize and refund itself, so a player new to crypto gets
  * paid without signing anything. The program only lets these lamports go to
  * the wallet that joined.
+ *
+ * Works from the Entry accounts on chain, not only from the database, so a
+ * player whose payment landed but whose squad failed to save is still refunded
+ * or paid.
  */
 const deliverPayouts = async (run: TSyncRun) => {
 	const house = await getHouse();
 	if (!house) return;
 
-	const due =
-		run.onchainStatus === "SETTLED"
-			? run.entries.filter(
-					(entry) =>
-						(entry.prizeLamports ?? 0n) > 0n && !entry.payoutSig && entry.user,
-				)
-			: run.onchainStatus === "CANCELLED"
-				? run.entries.filter(
-						(entry) => entry.onchainEntry && !entry.payoutSig && entry.user,
-					)
-				: [];
+	const settled = run.onchainStatus === "SETTLED";
+	const cancelled = run.onchainStatus === "CANCELLED";
+	if (!settled && !cancelled) return;
 
-	for (const entry of due) {
-		const player = address(entry.user?.walletAddress ?? "") as Address;
+	// Bounded: if the RPC is slow or rate-limited, the next pass retries.
+	const onchain = await Promise.race([
+		fetchRunEntries(house.rpc, house.programId, run.id, 3),
+		new Promise<never>((_, reject) =>
+			setTimeout(() => reject(new Error("reading entries timed out")), 10_000),
+		),
+	]);
 
-		const onchain = await fetchEntry(
-			house.rpc,
-			house.programId,
-			run.id,
-			player,
-		);
+	const byWallet = new Map(
+		run.entries.flatMap((entry) =>
+			entry.user ? [[entry.user.walletAddress, entry] as const] : [],
+		),
+	);
 
-		// Already claimed or refunded by the player themself.
-		const done =
-			run.onchainStatus === "SETTLED" ? (onchain?.claimed ?? true) : !onchain;
+	const sent = new Map<string, string>();
 
-		const signature = done
-			? "claimed-by-player"
-			: await sendInstructions(house.rpc, house.signer, [
-					run.onchainStatus === "SETTLED"
-						? await claimPrizeInstruction({
-								programId: house.programId,
-								runId: run.id,
-								player,
-							})
-						: await refundInstruction({
-								programId: house.programId,
-								runId: run.id,
-								player,
-							}),
-				]);
+	for (const entry of onchain) {
+		// A cancelled Run's open Entry is refunded (refund closes it); a settled
+		// Run's unclaimed prize is paid.
+		const due = cancelled || (entry.prize > 0n && !entry.claimed);
+		if (!due) continue;
+
+		const player = entry.player;
+		const signature = await sendInstructions(house.rpc, house.signer, [
+			cancelled
+				? await refundInstruction({
+						programId: house.programId,
+						runId: run.id,
+						player,
+					})
+				: await claimPrizeInstruction({
+						programId: house.programId,
+						runId: run.id,
+						player,
+					}),
+		]);
+		sent.set(player, signature);
+	}
+
+	// Record what happened against the players the game knows about.
+	for (const [wallet, entry] of byWallet) {
+		if (entry.payoutSig) continue;
+
+		const signature = sent.get(wallet);
+		const owed = settled
+			? (entry.prizeLamports ?? 0n) > 0n
+			: entry.onchainEntry;
+
+		if (!signature && !owed) continue;
 
 		await db.runEntry.update({
 			where: { id: entry.id },
-			data: { payoutSig: signature },
+			// Nothing sent now but nothing left on chain: the player already
+			// collected it themself.
+			data: { payoutSig: signature ?? "claimed-by-player" },
 		});
 	}
 };

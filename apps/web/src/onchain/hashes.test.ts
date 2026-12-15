@@ -156,6 +156,17 @@ describe("prize split", () => {
 	test("one player wins nothing (the Run is cancelled instead)", () => {
 		expect(splitPrizes(100n, 2000, ["a"])).toEqual([]);
 	});
+
+	test("a Sprint's lone payer gets the whole 80% back, exactly", () => {
+		expect(
+			splitPrizes(10_000_000n, 2000, ["a"], { soloTakesAll: true }),
+		).toEqual([{ player: "a", lamports: 8_000_000n }]);
+		// The program requires pool minus fee exactly, including rounding.
+		const pool = 10_000_003n;
+		const [only] = splitPrizes(pool, 2000, ["a"], { soloTakesAll: true });
+		expect(only?.lamports).toBe(pool - (pool * 2000n) / 10_000n);
+		expect(splitPrizes(0n, 2000, [], { soloTakesAll: true })).toEqual([]);
+	});
 });
 
 test("uuidToBytes", () => {

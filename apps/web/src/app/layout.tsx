@@ -8,7 +8,7 @@ import { HydrateClient } from "../trpc/server";
 import ProviderWrapper from "./_providers/ProviderWrapper";
 
 export const metadata: Metadata = {
-	title: "trade.run: fantasy league for small Solana tokens",
+	title: "traderun.fun: fantasy league for small Solana tokens",
 	description:
 		"Draft five small Solana tokens under a heat budget, name a Captain and a Short, and outscore the room in a 30-minute live Run. Free Runs, plus paid Runs on Solana devnet: no real money at stake. Data by CoinGecko API.",
 };

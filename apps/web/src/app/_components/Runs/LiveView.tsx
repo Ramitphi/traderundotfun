@@ -2,7 +2,13 @@
 
 import { pickPointsAt, type TRunEvent } from "@coinclash/packages";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import {
@@ -22,6 +28,8 @@ interface Props {
 	board: TRunBoard;
 	live: TLiveState;
 	status: "LIVE" | "ENDED";
+	/** Shown under "You finished #x": claim a prize or refund, or where to win one. */
+	claim?: ReactNode;
 }
 
 const EVENT_STYLES: Record<
@@ -45,7 +53,44 @@ const EndCountdown = ({ endsAt }: { endsAt: Date }) => {
 	return <span className="tabular-nums">{formattedTime}</span>;
 };
 
-const LiveView = ({ board, live, status }: Props) => {
+/**
+ * Counts down to the end of the current minute, when the next scores land, and
+ * asks for them right away instead of waiting for the next poll.
+ */
+const NextScores = ({ at, onDue }: { at: number; onDue: () => void }) => {
+	const [left, setLeft] = useState(() => Math.max(0, at - Date.now()));
+
+	useEffect(() => {
+		let fired = false;
+
+		const update = () => {
+			const remaining = Math.max(0, at - Date.now());
+			setLeft(remaining);
+
+			if (!fired && remaining === 0) {
+				fired = true;
+				onDue();
+			}
+		};
+
+		update();
+		const timer = setInterval(update, 1000);
+
+		return () => clearInterval(timer);
+	}, [at, onDue]);
+
+	const seconds = Math.ceil(left / 1000);
+
+	return left > 0 ? (
+		<span className="tabular-nums">
+			{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+		</span>
+	) : (
+		<span className="text-dim animate-pulse text-sm">updating…</span>
+	);
+};
+
+const LiveView = ({ board, live, status, claim }: Props) => {
 	const utils = api.useUtils();
 
 	const isPractice = board.format === "PRACTICE";
@@ -198,10 +243,23 @@ const LiveView = ({ board, live, status }: Props) => {
 	const minutesPerTick = live.tickSeconds / 60;
 
 	const shareText = me
-		? `I finished #${me.rank} of ${standings.length} in a trade.run ${formatLabel(board.format)} on ${signed(me.total)} points. Fantasy league for long-tail Solana tokens, data by @coingecko. @superteam`
+		? `I finished #${me.rank} of ${standings.length} in a traderun.fun ${formatLabel(board.format)} on ${signed(me.total)} points. Fantasy league for long-tail Solana tokens, data by @coingecko. @superteam`
 		: "";
 
 	const minuteNow = Math.round(tick * minutesPerTick);
+
+	// The end of the minute being played now, plus the 15 seconds the server
+	// waits for CoinGecko to publish it (DATA_LAG_SECONDS in run.service).
+	const nextScoresAt =
+		live.startsAt.getTime() +
+		(live.tick + 1) * live.tickSeconds * 1000 +
+		15_000;
+	const showNextScores =
+		status === "LIVE" && !isPractice && live.tick < live.totalTicks;
+	const refreshScores = useCallback(
+		() => void utils.run.state.invalidate(),
+		[utils],
+	);
 	const boardAvgNow = live.boardAvg[tick] ?? 0;
 	const biggestTotal = Math.max(
 		1,
@@ -242,6 +300,12 @@ const LiveView = ({ board, live, status }: Props) => {
 							{signed(boardAvgNow)}%
 						</span>
 					</Stat>
+
+					{showNextScores ? (
+						<Stat label="Next scores in">
+							<NextScores at={nextScoresAt} onDue={refreshScores} />
+						</Stat>
+					) : null}
 
 					{status === "LIVE" ? (
 						<Stat label="Ends in">
@@ -324,6 +388,8 @@ const LiveView = ({ board, live, status }: Props) => {
 								Play another
 							</Link>
 						</div>
+
+						{claim ? <div className="basis-full">{claim}</div> : null}
 					</div>
 				) : null}
 			</section>

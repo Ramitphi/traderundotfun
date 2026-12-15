@@ -1,6 +1,7 @@
 import {
 	type Address,
 	appendTransactionMessageInstructions,
+	type Base58EncodedBytes,
 	compileTransaction,
 	createNoopSigner,
 	createTransactionMessage,
@@ -19,6 +20,7 @@ import {
 	type TransactionSigner,
 } from "@solana/kit";
 import {
+	ACCOUNT_DISCRIMINATORS,
 	decodeEntry,
 	decodeRun,
 	findEntryAddress,
@@ -187,4 +189,47 @@ export const fetchEntry = async (
 		await findEntryAddress(programId, run, player),
 	);
 	return data ? decodeEntry(data) : null;
+};
+
+/** Size of an Entry account: 8-byte discriminator + run, player, commitment, prize, claimed, sealedAt, bump. */
+const ENTRY_ACCOUNT_SIZE = 8 + 32 + 32 + 32 + 8 + 1 + 8 + 1;
+
+/** Every Entry account in a Run, read from chain: who paid, and their prize. */
+export const fetchRunEntries = async (
+	rpc: TSolanaRpc,
+	programId: Address,
+	runId: string,
+	attempts = 6,
+) => {
+	const run = await findRunAddress(programId, runId);
+
+	const accounts = await withRpcRetry(
+		() =>
+			rpc
+				.getProgramAccounts(programId, {
+					encoding: "base64",
+					commitment: "confirmed",
+					filters: [
+						{ dataSize: BigInt(ENTRY_ACCOUNT_SIZE) },
+						{
+							memcmp: {
+								offset: 8n,
+								// An address is its own base58 encoding.
+								bytes: run as unknown as Base58EncodedBytes,
+								encoding: "base58",
+							},
+						},
+					],
+				})
+				.send(),
+		attempts,
+	);
+
+	return accounts.flatMap(({ account }) => {
+		const data = getBase64Encoder().encode(account.data[0]);
+		if (!ACCOUNT_DISCRIMINATORS.Entry.every((byte, i) => data[i] === byte)) {
+			return [];
+		}
+		return [decodeEntry(data)];
+	});
 };

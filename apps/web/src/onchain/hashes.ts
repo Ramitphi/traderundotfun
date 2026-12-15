@@ -1,5 +1,5 @@
 /**
- * The hashes trade.run records on Solana, and the prize split.
+ * The hashes traderun.fun records on Solana (the "trade.run … v1" labels below are fixed: changing them would break checking past Runs), and the prize split.
  *
  * Every hash is sha256 over a plain text "preimage" whose format is fixed here,
  * so anyone holding the same data can rebuild the text and check the hash.
@@ -122,11 +122,19 @@ export const splitPrizes = <T>(
 	pool: bigint,
 	feeBps: number,
 	ranked: readonly T[],
+	/** A Sprint never cancels: a lone payer gets the whole 80% back. */
+	{ soloTakesAll = false }: { soloTakesAll?: boolean } = {},
 ): { player: T; lamports: bigint }[] => {
-	if (ranked.length < 2 || pool <= 0n) return [];
+	if (pool <= 0n || ranked.length === 0) return [];
 
 	const fee = (pool * BigInt(feeBps)) / 10_000n;
 	const prizePool = pool - fee;
+
+	if (ranked.length === 1) {
+		return soloTakesAll
+			? [{ player: ranked[0] as T, lamports: prizePool }]
+			: [];
+	}
 
 	const shares = ranked.length === 2 ? [100n] : [50n, 30n, 20n];
 
