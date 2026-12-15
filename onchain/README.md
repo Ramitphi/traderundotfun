@@ -88,6 +88,16 @@ solana program set-upgrade-authority <program-id> --new-upgrade-authority <owner
 
 The program id is fixed in `declare_id!` in `lib.rs`; a new program keypair means updating it and rebuilding.
 
+### Live state (15 December 2026)
+
+- Admin (house, signs Run creation and settlement): `9F3YgyPhkGfVd5FY93j9X56mAC3op4qJP5igNSZcSsaK`
+- Treasury (receives 20%): `9Bk5xPVeVoKpVtJhCswwZ1BKKbUkFa9UfSXtgSEt1xub`
+- Upgrade authority: the deployer `G1sFLcLxFAz1NtbmbS6eziwWQDYPwct9XNEvkDeYei17`, held in the build session until the owner asks to move it to their wallet.
+
+Verified on devnet with real transactions before the admin was handed over (`src/onchain/devnet-live.e2e.ts`, real CoinGecko prices, through the game server): three players paid and sealed a paid Lobby with the browser's exact transaction; after the bell the Run was scored, settled on chain, the treasury received exactly 20% and the winners 50/30/20 of the 80% automatically; board, result and every revealed squad matched their hashes; a one-player paid Lobby was cancelled at the bell and the fee refunded.
+
+**If the house key in Vercel does not match the admin**, Solana refuses the house's transactions (Anchor error 6000, `Unauthorized`, shown in the Vercel logs as `[onchain] could not record run … on Solana`). Players then see no paid Lobby, a free Daily, and "Could not open a staked Run on Solana right now" when creating a staked Duel; free play is unaffected.
+
 ## Before recording: the wallet test (on your Mac, about 25 minutes)
 
 Use two browsers (or one normal and one private window), logged in as two different accounts, A and B. The fastest paid Run is a Duel: its bell rings 5 minutes after creation and it lasts 15 minutes.
