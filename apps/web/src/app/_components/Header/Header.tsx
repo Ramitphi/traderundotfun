@@ -4,6 +4,7 @@ import { RUN_THEME_CONFIG } from "@coinclash/packages";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCountdown } from "~/app/_hooks/useCountdown";
+import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
 import { api } from "~/trpc/react";
 import { THEME_STYLES } from "../Runs/runThemes";
 import { clock, signed } from "../Runs/runUi";
@@ -11,6 +12,31 @@ import ConnectBtn from "./ConnectBtn";
 
 const TAB =
 	"flex h-full cursor-pointer items-center border-b-2 px-3.5 font-mono text-xs font-medium tracking-wider whitespace-nowrap uppercase transition-colors";
+
+/** Free devnet SOL for paid Runs. Copies the player's address for the faucet form. */
+const FaucetLink = () => {
+	const { address } = useTradeWallet();
+
+	return (
+		<a
+			className="border-edge text-dim hover:border-accent hover:text-accent flex h-8 items-center border px-2 font-mono text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase transition-colors sm:px-2.5"
+			href="https://faucet.solana.com/"
+			onClick={() => {
+				if (address) void navigator.clipboard?.writeText(address);
+			}}
+			rel="noreferrer"
+			target="_blank"
+			title={
+				address
+					? "Get free devnet SOL (test money) at faucet.solana.com. Your wallet address is copied: paste it there."
+					: "Get free devnet SOL (test money) at faucet.solana.com"
+			}
+		>
+			<span aria-hidden="true">💧</span>
+			<span className="sr-only sm:not-sr-only sm:ml-1.5">Devnet faucet ↗</span>
+		</a>
+	);
+};
 
 const BellIn = ({ startsAt }: { startsAt: Date }) => (
 	<b className="text-ink font-semibold tabular-nums">
@@ -188,7 +214,8 @@ export const Navbar = () => {
 
 				<Ticker />
 
-				<div className="ml-auto shrink-0">
+				<div className="ml-auto flex shrink-0 items-center gap-2">
+					<FaucetLink />
 					<ConnectBtn />
 				</div>
 			</nav>
