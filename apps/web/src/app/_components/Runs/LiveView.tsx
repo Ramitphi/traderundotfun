@@ -235,7 +235,7 @@ const LiveView = ({ board, live, status }: Props) => {
 	const minutesPerTick = live.tickSeconds / 60;
 
 	const shareText = me
-		? `I finished #${me.rank} of ${standings.length} in a trade.run ${formatLabel(board.format)} on ${signed(me.total)} points. Fantasy league for long-tail Solana tokens, data by @coingecko. @superteam`
+		? `I finished #${me.rank} of ${standings.length} in a traderun.fun ${formatLabel(board.format)} on ${signed(me.total)} points. Fantasy league for long-tail Solana tokens, data by @coingecko. @superteam`
 		: "";
 
 	const minuteNow = Math.round(tick * minutesPerTick);

@@ -225,8 +225,8 @@ const LeaderboardVisual = () => (
 			))}
 		</ol>
 		<p className="text-mute mt-3 text-[11px]">
-			Bot rows are house squads run by trade.run to fill the room. They are not
-			real players, and they never take a prize.
+			Bot rows are house squads run by traderun.fun to fill the room. They are
+			not real players, and they never take a prize.
 		</p>
 	</Example>
 );

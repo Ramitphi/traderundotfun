@@ -263,9 +263,9 @@ export const EntryFeeBox = ({
 
 			<p className="text-dim mt-2">
 				Devnet SOL is test money with no real value. Fees are held by the
-				trade.run program on Solana; {sprint ? "the paying players" : "winners"}{" "}
-				get 80% (all of it with two players, otherwise 50/30/20 to the top
-				three) and 20% goes to the house.
+				traderun.fun program on Solana;{" "}
+				{sprint ? "the paying players" : "winners"} get 80% (all of it with two
+				players, otherwise 50/30/20 to the top three) and 20% goes to the house.
 				{joined
 					? " You can change your squad until the bell at no extra fee."
 					: ""}
@@ -387,7 +387,7 @@ export const PayoutBanner = ({
 		return (
 			<p className="desk-panel border-accent text-accent mb-3 px-3 py-2 text-xs">
 				You won {solLabel(myOnchain.prizeLamports)} devnet SOL. It was sent to
-				your wallet by the trade.run program.{" "}
+				your wallet by the traderun.fun program.{" "}
 				{myOnchain.payoutSig ? (
 					<TxLink label="Payout" signature={myOnchain.payoutSig} />
 				) : (
@@ -490,7 +490,7 @@ export const VerifyPanel = ({ runId }: { runId: string }) => {
 				{data.staked
 					? ", entry fees are held by the program, and the 80/20 split and refunds"
 					: ""}
-				. It does not guarantee the scores: they are calculated by trade.run
+				. It does not guarantee the scores: they are calculated by traderun.fun
 				from CoinGecko prices, and the house key reports the result. The result
 				hash makes that report tamper-evident.
 			</p>
