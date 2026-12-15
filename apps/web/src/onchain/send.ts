@@ -33,6 +33,30 @@ export type TBlockhash = Awaited<
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const isRateLimited = (error: unknown) =>
+	typeof error === "object" &&
+	error !== null &&
+	((error as { context?: { statusCode?: number } }).context?.statusCode ===
+		429 ||
+		/429|Too Many Requests/.test(String((error as Error).message)));
+
+/**
+ * Runs an RPC call, waiting and retrying when the node answers 429 Too Many
+ * Requests (the public devnet endpoint rate-limits). A rate-limited request
+ * was not processed, so repeating it is safe, including sendTransaction,
+ * which is idempotent for the same signed transaction anyway.
+ */
+export const withRpcRetry = async <T>(call: () => Promise<T>, attempts = 6) => {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await call();
+		} catch (error) {
+			if (!isRateLimited(error) || attempt >= attempts - 1) throw error;
+			await sleep(1000 * 2 ** attempt);
+		}
+	}
+};
+
 /** Waits until a transaction is confirmed. Throws if it failed or did not land in time. */
 export const confirmSignature = async (
 	rpc: TSolanaRpc,
@@ -42,9 +66,11 @@ export const confirmSignature = async (
 	const deadline = Date.now() + timeoutMs;
 
 	while (Date.now() < deadline) {
-		const { value } = await rpc
-			.getSignatureStatuses([signature], { searchTransactionHistory: true })
-			.send();
+		const { value } = await withRpcRetry(() =>
+			rpc
+				.getSignatureStatuses([signature], { searchTransactionHistory: true })
+				.send(),
+		);
 
 		const status = value[0];
 
@@ -61,7 +87,7 @@ export const confirmSignature = async (
 			return signature;
 		}
 
-		await sleep(800);
+		await sleep(1200);
 	}
 
 	throw new Error(`Transaction ${signature} was not confirmed in time`);
@@ -73,7 +99,9 @@ export const sendInstructions = async (
 	payer: TransactionSigner,
 	instructions: Instruction[],
 ) => {
-	const { value: blockhash } = await rpc.getLatestBlockhash().send();
+	const { value: blockhash } = await withRpcRetry(() =>
+		rpc.getLatestBlockhash().send(),
+	);
 
 	const message = appendTransactionMessageInstructions(
 		instructions,
@@ -89,12 +117,14 @@ export const sendInstructions = async (
 	const transaction = await signTransactionMessageWithSigners(message);
 	const signature = getSignatureFromTransaction(transaction);
 
-	await rpc
-		.sendTransaction(getBase64EncodedWireTransaction(transaction), {
-			encoding: "base64",
-			preflightCommitment: "confirmed",
-		})
-		.send();
+	await withRpcRetry(() =>
+		rpc
+			.sendTransaction(getBase64EncodedWireTransaction(transaction), {
+				encoding: "base64",
+				preflightCommitment: "confirmed",
+			})
+			.send(),
+	);
 
 	return confirmSignature(rpc, signature);
 };
@@ -125,9 +155,11 @@ export const buildWalletTransaction = (
 };
 
 const readAccount = async (rpc: TSolanaRpc, account: Address) => {
-	const { value } = await rpc
-		.getAccountInfo(account, { encoding: "base64", commitment: "confirmed" })
-		.send();
+	const { value } = await withRpcRetry(() =>
+		rpc
+			.getAccountInfo(account, { encoding: "base64", commitment: "confirmed" })
+			.send(),
+	);
 
 	if (!value) return null;
 

@@ -60,21 +60,27 @@ Paste the file's contents into Vercel as `ONCHAIN_HOUSE_SECRET`. Never paste it 
 ## Build and test
 
 ```sh
-./setup-toolchain.sh                     # Solana CLI 2.3.13 + platform tools v1.52 from GitHub releases
+./setup-toolchain.sh                     # Solana CLI 4.5.0 + platform tools v1.54 from GitHub releases
 export PATH=/opt/sol/solana-release/bin:$PATH
-cargo-build-sbf --tools-version v1.52 --manifest-path programs/trade_run/Cargo.toml
+# Devnet only accepts SBPF v3 programs (SIMD-0500), so that is the deployed build:
+cargo-build-sbf --tools-version v1.54 --arch v3 --manifest-path programs/trade_run/Cargo.toml
+# The unit tests run in LiteSVM 0.7, which cannot load v3, so they use a v1 build of the same source:
+cargo-build-sbf --tools-version v1.54 --arch v1 --manifest-path programs/trade_run/Cargo.toml --sbf-out-dir target/deploy-v1
 cargo test -p trade_run --test program   # 41 tests: every instruction and failure path
-./scripts/e2e.sh                         # TypeScript client against a local validator
+./scripts/e2e.sh                         # TypeScript client against a local Agave 4.5 validator (v3 build)
 DATABASE_URL=postgresql://... ./scripts/server-e2e.sh   # the game server against a local validator (throwaway database)
 ```
 
 ## Deploy to devnet
 
+Deployed at **`7zfnrxrxjBmXk2jTTprdmVdtMjuewbqgUMar8KQzPix`** (SBPF v3) on 15 December 2026. The public devnet RPC does not take websocket connections through some proxies, so deploy with `--use-rpc`:
+
 ```sh
 solana config set -u https://api.devnet.solana.com -k deployer.json
-solana program deploy target/deploy/trade_run.so --program-id program-keypair.json --max-len 400000
+solana program deploy target/deploy/trade_run.so --program-id program-keypair.json --use-rpc
 cd ../apps/web
 bun scripts/onchain-initialize.ts https://api.devnet.solana.com <program-id> deployer.json <house-address> <treasury-address>
+bun scripts/onchain-devnet-smoke.ts https://api.devnet.solana.com <program-id> <payer.json> <house.json>
 solana program set-upgrade-authority <program-id> --new-upgrade-authority <owner-wallet> --skip-new-upgrade-authority-signer-check
 ```
 

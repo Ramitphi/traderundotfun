@@ -63,11 +63,13 @@ impl Env {
         let admin = Keypair::new();
         let treasury = Pubkey::new_unique();
 
+        // LiteSVM 0.7 cannot load SBPF v3, so the tests run an `--arch v1` build
+        // of the same source (see setup-toolchain.sh); devnet gets the v3 build.
         let elf = std::fs::read(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../target/deploy/trade_run.so"
+            "/../../target/deploy-v1/trade_run.so"
         ))
-        .expect("build the program with cargo-build-sbf first");
+        .expect("build with: cargo-build-sbf --arch v1 --sbf-out-dir target/deploy-v1");
 
         let rent = Rent::default();
 
