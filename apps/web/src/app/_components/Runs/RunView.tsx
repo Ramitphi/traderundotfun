@@ -7,6 +7,7 @@ import { useCountdown } from "~/app/_hooks/useCountdown";
 import { api } from "~/trpc/react";
 import DraftView from "./DraftView";
 import LiveView from "./LiveView";
+import { PayoutBanner, VerifyPanel } from "./OnchainPanels";
 import { THEME_STYLES, ThemeFacts, ThemeTile } from "./runThemes";
 import { clock, SimulatedBanner, Stat } from "./runUi";
 
@@ -155,6 +156,11 @@ const RunView = ({ runId }: { runId: string }) => {
 
 			<SimulatedBanner dataSource={board.data.dataSource} />
 
+			<PayoutBanner
+				myOnchain={state.data.myOnchain}
+				onchain={board.data.onchain}
+			/>
+
 			{drafting || !state.data.live ? (
 				<DraftView
 					board={board.data}
@@ -169,6 +175,8 @@ const RunView = ({ runId }: { runId: string }) => {
 					status={state.data.status === "LIVE" ? "LIVE" : "ENDED"}
 				/>
 			)}
+
+			{board.data.onchain ? <VerifyPanel runId={runId} /> : null}
 
 			{state.isError && state.data ? (
 				<p className="text-warn mt-4 text-center text-xs">

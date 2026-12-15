@@ -23,6 +23,8 @@ export interface IBoardRuleOverrides {
 export interface IRunThemeConfig {
   value: TRunTheme;
   label: string;
+  /** Entry fee in US dollars for a Lobby with this board (see RUN_FORMAT_CONFIG). */
+  entryFeeUsd: number;
   /** One line a player reads on the card to know what this board is. */
   tagline: string;
   /** Short facts shown as chips, e.g. the rule that defines the board. */
@@ -52,6 +54,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   CLASSIC: {
     value: "CLASSIC",
     label: "Classic",
+    entryFeeUsd: 5,
     tagline: "A mixed board: trending, new and moving tokens together.",
     facts: ["Mixed board"],
     mixSources: true,
@@ -59,6 +62,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   MICRO_CAPS: {
     value: "MICRO_CAPS",
     label: "Micro Caps",
+    entryFeeUsd: 5,
     tagline: "Only tiny tokens. Small money moves them a long way.",
     facts: ["Valued under $1M"],
     rules: { minLiquidityUsd: 25_000, minVolume24hUsd: 50_000 },
@@ -69,6 +73,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   HOT_HANDS: {
     value: "HOT_HANDS",
     label: "Hot Hands",
+    entryFeeUsd: 5,
     tagline: "The best performers of the last 24 hours. Do they keep running?",
     facts: ["Top 24h gainers"],
     accepts: ({ change24hPct }) => change24hPct > 0,
@@ -78,6 +83,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   PUMP_GRADS: {
     value: "PUMP_GRADS",
     label: "Pump Grads",
+    entryFeeUsd: 5,
     tagline: "Tokens that graduated from pump.fun and kept trading.",
     facts: ["pump.fun graduates"],
     accepts: ({ dex }) => dex === THEME_LIMITS.pumpDex,
@@ -86,6 +92,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   COMEBACK: {
     value: "COMEBACK",
     label: "Comeback",
+    entryFeeUsd: 5,
     tagline: "The worst performers of the last 24 hours. Pick who bounces.",
     facts: ["Top 24h losers"],
     accepts: ({ change24hPct }) => change24hPct < 0,
@@ -95,6 +102,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   SURVIVORS: {
     value: "SURVIVORS",
     label: "Survivors",
+    entryFeeUsd: 5,
     tagline: "Tokens that are months old and still alive.",
     facts: [`${THEME_LIMITS.survivorMinAgeDays}+ days old`],
     accepts: (candidate, now) =>
@@ -104,6 +112,7 @@ export const RUN_THEME_CONFIG: Record<TRunTheme, IRunThemeConfig> = {
   FRESH: {
     value: "FRESH",
     label: "Fresh Launches",
+    entryFeeUsd: 5,
     tagline: "Launched in the last three days. The wildest board.",
     facts: ["Under 72 hours old"],
     rules: { minLiquidityUsd: 25_000, minVolume24hUsd: 50_000 },

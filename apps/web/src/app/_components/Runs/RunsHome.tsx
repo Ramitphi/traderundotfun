@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	DUEL_STAKES_SOL,
 	LOBBY_SLOT_MS,
 	RUN_FORMAT_CONFIG,
 	RUN_RULES,
@@ -13,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCountdown } from "~/app/_hooks/useCountdown";
 import { useTradeWallet } from "~/app/_hooks/useTradeWallet";
+import { solLabel } from "~/onchain/seal";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { THEME_STYLES, ThemeFacts, ThemeIcon, ThemeTile } from "./runThemes";
 import { clock } from "./runUi";
@@ -70,8 +72,15 @@ const RunRow = ({ run }: { run: TRunSummary }) => {
 							<ThemeFacts theme={run.theme} />
 						</div>
 
-						<h3 className="text-ink truncate text-[17px] leading-tight font-semibold">
-							{isLobby ? theme.label : run.name}
+						<h3 className="text-ink flex items-center gap-2 truncate text-[17px] leading-tight font-semibold">
+							{isLobby ? theme.label : run.name.replace(" · Paid", "")}
+							{run.entryFeeLamports !== "0" ? (
+								<span className="desk-tag border-warn/60 text-warn text-[10px]">
+									Paid · devnet SOL
+								</span>
+							) : isLobby ? (
+								<span className="desk-tag text-dim text-[10px]">Free</span>
+							) : null}
 						</h3>
 
 						<p className="text-dim text-xs">
@@ -128,10 +137,17 @@ const RunRow = ({ run }: { run: TRunSummary }) => {
 					</div>
 
 					<div className={CELL}>
-						<span className="desk-label">Board</span>
-						<span className="text-ink font-mono font-semibold tabular-nums">
-							{run.tokenCount} tokens
-						</span>
+						<span className="desk-label">Entry</span>
+						{run.entryFeeLamports !== "0" ? (
+							<span className="text-ink font-mono font-semibold tabular-nums">
+								{solLabel(run.entryFeeLamports)} SOL
+								<span className="text-mute block text-[10px] font-normal">
+									devnet{run.entryFeeUsd ? ` · ≈$${run.entryFeeUsd}` : ""}
+								</span>
+							</span>
+						) : (
+							<span className="text-accent font-mono font-semibold">Free</span>
+						)}
 					</div>
 
 					<div className="border-line col-span-2 flex items-center border-t p-3 sm:col-span-1 sm:border-t-0 sm:border-l">
@@ -317,6 +333,10 @@ const RunsHome = () => {
 		onSuccess: ({ runId }) => router.push(`/runs/${runId}`),
 	});
 
+	const onchain = api.run.onchain.useQuery(undefined, { staleTime: 300_000 });
+	const [stakeSol, setStakeSol] =
+		useState<(typeof DUEL_STAKES_SOL)[number]>("0");
+
 	const open = runs?.filter(({ status }) => status !== "ENDED") ?? [];
 	const lobbies = open.filter(({ format }) => format === "LOBBY");
 	const others = open.filter(({ format }) => format !== "LOBBY");
@@ -423,6 +443,29 @@ const RunsHome = () => {
 
 							<span className="min-w-48 flex-1">
 								Challenge a friend by link. Same board, two squads.
+								{onchain.data?.available ? (
+									<span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+										<span className="text-dim">Stake:</span>
+										{DUEL_STAKES_SOL.map((stake) => (
+											<button
+												aria-pressed={stakeSol === stake}
+												className={`desk-btn min-h-7 px-2 ${stakeSol === stake ? "border-accent text-accent" : "text-dim"}`}
+												key={stake}
+												onClick={() => setStakeSol(stake)}
+												type="button"
+											>
+												{stake === "0" ? "Free" : `${stake} devnet SOL`}
+											</button>
+										))}
+										{stakeSol !== "0" ? (
+											<span className="text-mute block w-full text-[11px]">
+												Devnet SOL is test money with no real value. Winner gets
+												80% of the pot, paid by the trade.run program on Solana;
+												20% goes to the house.
+											</span>
+										) : null}
+									</span>
+								) : null}
 								{duel.error ? (
 									<span className="text-down block text-xs">
 										{duel.error.message}
@@ -433,7 +476,11 @@ const RunsHome = () => {
 							<button
 								className="desk-btn disabled:cursor-wait"
 								disabled={duel.isPending}
-								onClick={() => (isConnected ? duel.mutate() : connect())}
+								onClick={() =>
+									isConnected
+										? duel.mutate(stakeSol === "0" ? undefined : { stakeSol })
+										: connect()
+								}
 								type="button"
 							>
 								{duel.isPending

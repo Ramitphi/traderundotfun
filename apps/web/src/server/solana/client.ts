@@ -1,8 +1,8 @@
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
-import { env } from "~/env";
+import { serverRpcUrl, serverWssUrl } from "~/onchain/network";
 
-export const solanaRpc = createSolanaRpc(env.SOLANA_RPC_URL);
+export const solanaRpc = createSolanaRpc(serverRpcUrl());
 
 export const solanaRpcSubscripiton = createSolanaRpcSubscriptions(
-	env.SOLANA_WSS_RPC_URL,
+	serverWssUrl(),
 );

@@ -4,6 +4,10 @@ import { PrivyProvider } from "@privy-io/react-auth";
 import { toSolanaWalletConnectors } from "@privy-io/react-auth/solana";
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import { env } from "~/env";
+import {
+	SOLANA_DEVNET_RPC_URL,
+	SOLANA_DEVNET_WSS_URL,
+} from "~/onchain/network";
 import { UserSync } from "../_components/UserSync";
 
 interface Props {
@@ -18,9 +22,9 @@ const ProviderWrapper: React.FC<Props> = ({ children }) => {
 				solana: {
 					rpcs: {
 						"solana:devnet": {
-							rpc: createSolanaRpc("https://api.devnet.solana.com"),
+							rpc: createSolanaRpc(SOLANA_DEVNET_RPC_URL),
 							rpcSubscriptions: createSolanaRpcSubscriptions(
-								"wss://api.devnet.solana.com",
+								SOLANA_DEVNET_WSS_URL,
 							),
 						},
 					},
