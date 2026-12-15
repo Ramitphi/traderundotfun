@@ -537,7 +537,7 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 							{isPractice
 								? "You play against nine house squads. No wallet needed."
 								: staked
-									? "Changes until the bell need one wallet approval and no extra fee."
+									? "Paying is your lock-in. Changes until the bell are free (one wallet approval)."
 									: `${state.players} ${state.players === 1 ? "player" : "players"} in so far. House bots fill empty seats at the bell.`}
 						</p>
 					)}
