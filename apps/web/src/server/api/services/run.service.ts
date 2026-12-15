@@ -8,6 +8,7 @@ import {
 	LOBBY_SLOT_MS,
 	lobbyThemeAt,
 	RUN_FORMAT_CONFIG,
+	RUN_REWARD_CONFIG,
 	RUN_RULES,
 	RUN_THEME_CONFIG,
 	rankAt,
@@ -28,6 +29,7 @@ import {
 	type TMarketSource,
 } from "~/server/market";
 import { Prisma } from "../../../../generated/prisma";
+import { getRunTotalCollection } from "../modules/run.repository";
 import { calculateSolFee } from "./token.service";
 
 export type TRunErrorCode =
@@ -1015,5 +1017,23 @@ export const calculateRunEntryFee = async (runId: string) => {
 		feeUsd,
 		lamports,
 		solUsdPrice,
+	};
+};
+
+export const calculateRunPrizePool = async (runId: string) => {
+	const { paidPlayers, totalLamports } = await getRunTotalCollection(runId);
+
+	const rewardPercentage = BigInt(RUN_REWARD_CONFIG.prizePoolPercentage);
+
+	const prizePoolLamports = (totalLamports * rewardPercentage) / 100n;
+
+	const platformFeeLamports = totalLamports - prizePoolLamports;
+
+	return {
+		runId,
+		paidPlayers,
+		totalLamports,
+		prizePoolLamports,
+		platformFeeLamports,
 	};
 };

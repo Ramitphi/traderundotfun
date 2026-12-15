@@ -13,6 +13,7 @@ import { api } from "~/trpc/react";
 import { useGenerateRunEntryQuote } from "../../_hooks/useGenerateRunEntryQuote";
 import { useRunEntryFee } from "../../_hooks/useRunEntryFee";
 import { useRunPayment } from "../../_hooks/useRunPayment";
+import { useRunPrizePool } from "../../_hooks/useRunPrizePool";
 import { PaymentCancelledError } from "../../_hooks/useTeamPayment";
 import {
 	ageLabel,
@@ -78,6 +79,9 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 		useGenerateRunEntryQuote();
 
 	const { executeRunPayment, isVerifying } = useRunPayment();
+
+	const { isPrizePoolError, isPrizePoolLoading, prizePoolData } =
+		useRunPrizePool(board.id);
 
 	const isPaidRun = board.entryFeeUsd > 0 && !isPractice;
 
@@ -635,6 +639,42 @@ const DraftView = ({ board, state, onPracticePlayed }: Props) => {
 
 											<p className="text-mute font-mono text-xs">
 												= ${data.feeUsd.toFixed(2)} USD
+											</p>
+										</>
+									)}
+								</div>
+							</div>
+						</div>
+					)}
+
+					{!isPractice && board.entryFeeUsd > 0 && (
+						<div className="border-line mb-3 rounded-md border px-3 py-3">
+							<div className="flex items-center justify-between">
+								<div>
+									<span className="desk-label">Prize pool</span>
+								</div>
+
+								<div className="text-right">
+									{isPrizePoolLoading ? (
+										<span className="text-mute animate-pulse text-xs">
+											Calculating...
+										</span>
+									) : isPrizePoolError || !prizePoolData ? (
+										<span className="text-down text-xs">
+											Prize pool unavailable
+										</span>
+									) : (
+										<>
+											<p className="text-accent font-mono text-lg font-semibold tabular-nums">
+												{(
+													Number(prizePoolData.prizePoolLamports) /
+													1_000_000_000
+												).toFixed(6)}{" "}
+												SOL
+											</p>
+
+											<p className="text-mute font-mono text-xs">
+												{prizePoolData.paidPlayers} paid participants
 											</p>
 										</>
 									)}

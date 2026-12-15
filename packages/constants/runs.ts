@@ -108,3 +108,8 @@ export type THeatBand = (typeof HEAT_BANDS)[number]["value"];
 
 export const heatBand = (heat: number) =>
   HEAT_BANDS.find((band) => heat <= band.max) ?? HEAT_BANDS[2];
+
+export const RUN_REWARD_CONFIG = {
+  prizePoolPercentage: 80,
+  platformFeePercentage: 20,
+};

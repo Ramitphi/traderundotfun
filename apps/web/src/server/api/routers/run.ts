@@ -18,6 +18,7 @@ import {
 } from "../services/payment.service";
 import {
 	calculateRunEntryFee,
+	calculateRunPrizePool,
 	createDuel,
 	createPractice,
 	getRunBoard,
@@ -194,5 +195,11 @@ export const runRouter = createTRPCRouter({
 			});
 
 			return runEntryId;
+		}),
+
+	getPrizePool: publicProcedure
+		.input(z.object({ runId: z.string() }))
+		.query(async ({ input }) => {
+			return await calculateRunPrizePool(input.runId);
 		}),
 });

@@ -142,3 +142,26 @@ export const createRunEntryWithPayment = async ({
 		},
 	);
 };
+
+export const getRunTotalCollection = async (runId: string) => {
+	const result = await db.runPayment.aggregate({
+		where: {
+			runId,
+			status: "CONFIRMED",
+			runEntryId: {
+				not: null,
+			},
+		},
+		_sum: {
+			lamports: true,
+		},
+		_count: {
+			_all: true,
+		},
+	});
+
+	return {
+		totalLamports: result._sum.lamports ?? 0n,
+		paidPlayers: result._count._all,
+	};
+};
