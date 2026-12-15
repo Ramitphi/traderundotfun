@@ -4,16 +4,24 @@
 
 **Live app: <https://traderun.fun>**
 
-> **Judges: try it in 60 seconds, no wallet needed.**
-> 1. Open <https://traderun.fun> and press **▶ Start the Time Machine**.
-> 2. Press **Quick pick** for a ready squad (5 tokens, a Captain and a Short), then **Start the Time Machine**.
-> 3. Watch a hidden real hour of CoinGecko prices replay in 60 seconds, then see your rank and which hour it was.
->
-> Then press **▶ Start or join a Sprint** for a live 10-minute game (sign in through Privy; if you have no Solana wallet, one is created for you). A Sprint costs 0.01 **devnet** SOL, which is test money: if your wallet has none, the page offers **Get free devnet SOL** in one click before you pay, and your wallet must be set to Solana devnet. The full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
-
-Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room over the next 30 minutes. The Time Machine and a free Lobby every half hour are played for points. Paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
+Pick five small Solana tokens, name a Captain and a Short, and try to outscore the room: in a 10-minute **Sprint** you can start any time, or a 30-minute **Lobby** that opens every half hour. The Time Machine and the free Lobbies are played for points. Sprints and paid Runs take an entry fee in **Solana devnet SOL (test money with no real value)**, held and paid out by a Solana program.
 
 Built for [Long Tail](https://superteam.fun/earn/hackathon/long-tail/), the CoinGecko API x Superteam hackathon (Consumer Apps track).
+
+## Quick start: play a Sprint on demand
+
+**A Sprint is a live game you can start any time.** It starts **2 minutes** after you click and lasts **10 minutes**, so a full game takes about 12 minutes. Anyone who clicks Sprint in those 2 minutes joins the same room, and house squads (marked **Bot**) fill the empty seats.
+
+1. Open <https://traderun.fun> and press **▶ Start or join a Sprint** (the first card on the home page).
+2. **Sign in** through Privy. If you have no Solana wallet, one is made for you.
+3. **Draft:** press **Quick pick** for a ready squad (5 tokens under the 100-heat budget, with a Captain and a Short), or pick your own.
+4. **Pay 0.01 devnet SOL & lock in.** Devnet SOL is test money with no real value. If your wallet is empty, press **Get free devnet SOL** on the same page, or use the **💧 Devnet faucet** button in the top bar. If you use your own wallet app (for example Phantom), switch it to devnet.
+5. **At the bell,** every token starts at 0%. Scores update every minute on CoinGecko's 1-minute candles; the page shows a **Next scores in** countdown. You get one **Take Profit** and one **Swap** during the game.
+6. **When it ends,** press **Claim** to get your prize. Playing alone, you get 80% of your fee back. With two paying players the winner gets 80% of the pool; with three or more, the top three split it 50/30/20. Prizes are also sent automatically if you don't press Claim. The payment links to Solana Explorer.
+
+**No wallet, or only a minute?** Press **▶ Start the Time Machine** instead: **Quick pick**, then **Start the Time Machine**. It replays a hidden real hour of CoinGecko prices in 60 seconds, then shows your rank and which hour it was.
+
+The full rules are on the in-app [How it works](https://traderun.fun/how-it-works) page.
 
 | Runs home: Lobbies on rotating board themes | Draft: 5 tokens under a 100-heat budget |
 |---|---|
